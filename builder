@@ -2,7 +2,7 @@
 
 # Define OS name and version
 # Read docs
-OSNAME="CustomOS"
+OSNAME="BeneOS"
 OSVERSION="0.0.0a-DEV-pregit+kernel+boot~git"
 
 function genIso  {
