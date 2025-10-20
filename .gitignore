@@ -1,0 +1,11 @@
+.vscode/*
+.vscode/**/*
+build/**/*
+build/*
+iso/**/*
+iso/*
+os.iso
+disassembly.s
+symbols.txt
+VM/*
+VM/**/*/
