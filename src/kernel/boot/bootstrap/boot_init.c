@@ -6,7 +6,7 @@
 #include <kernel/boot/boot_drivers/vga_text/vga_text.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
-#include <kernel/boot/bootstrap/descriptor_tables/gdt/gdt.h>
+#include <kernel/boot/bootstrap/gdt/gdt.h>
 #include <kernel/kernelMain.h>
 
 multiboot_info_t* mbd;
@@ -16,15 +16,38 @@ unsigned int magic;
 
 void Start(multiboot_info_t* _mbd, unsigned int _magic) {
     b_GDT_Initialize();
+
     magic = _magic;
     mbd = _mbd;
+
+    if(magic != MULTIBOOT_BOOTLOADER_MAGIC) {
+        // Something went wrong
+        // Change screen color to red with black text
+        uint16_t* scPointer = (uint16_t*)0xB8000;
+
+        // Prepare color mask
+        uint8_t color = 0xFF;
+
+        uint16_t dat = color << 8| 0x00;
+        for(int i = 0; i < MAX_COLUMNS * MAX_ROWS; i++) {
+            scPointer[i] |= dat;
+        }
+        
+        // Apply color mask
+        color = 0x40; // Red background, Black foreground
+        dat = color << 8| 0xFF;
+        for(int i = 0; i < MAX_COLUMNS * MAX_ROWS; i++) {
+            scPointer[i] &= dat;
+        }
+
+        while(1);
+    }
+
     b_sc_clear();
 
     b_sc_kprintf("Booting %s", OSNAME);
     b_sc_kprintf("Version: %s", OSVERSION);
     
-
-
     b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", mbd->mem_upper*1024, mbd->mem_upper, mbd->mem_upper/1024);
     if(mbd->mem_upper < 32*1024) {
         // A lot of print statements lol
@@ -55,10 +78,8 @@ void Start(multiboot_info_t* _mbd, unsigned int _magic) {
         b_sc_kprintf("");
         b_sc_kprintf("Remember: Don't download RAM from the internet. Unless you want");
         b_sc_kprintf("to give your computer a virus, and scammers your information.");
-        for(int i = 0; i < 0xFFFFFFFF; i++);
-        for(int i = 0; i < 0xFFFFFFFF; i++);
-        for(int i = 0; i < 0xFFFFFFFF; i++);
-        for(int i = 0; i < 0xFFFFFFFF; i++);
+
+        /*
 
         // Shrek ascii art
         // Shrek is love, Shrek is life
@@ -81,29 +102,30 @@ void Start(multiboot_info_t* _mbd, unsigned int _magic) {
         b_sc_kprintf("");
         b_sc_kprintf("");
         b_sc_kprintf("SHREK IS LOVE. SHREK IS LIFE.");
-
+        */
 
         while(1);
     }
 
+    mmu_data_t * mmu_dat;
 
-
-
-    mem_manager_data_t * mmdat;
-    mmdat = init_mem_man(mbd); 
+    // Memory manager init
+    mmu_dat = b_mmu_init(mbd); 
     
     b_sc_kprintf("");
     b_sc_kprintf("Paging is enabled!, trying to jump from prekernel to main");
     
-    //for(int i = 0; i < 0xFFFFFFFF; i++);
+    
     // test kMain
-    if(((uint32_t*)kMain)[0] == 0x83E58955) {
+    if(((uint32_t*)kMain)[0] == 0x83E58955) { // 0x55 0x89 0xE5 0x83 is the first 4 bytes of a standard function in x86.
         b_sc_kprintf("Hey! kMain seems like a valid function!");
-        sc_clear();
-        kMain(mbd, mmdat);
+
+        kMain(mbd, mmu_dat);
     }
     else {
+        // Fucked up somehow
         b_sc_kprintf("kMain does not seem like a valid function! Halting!");
+        b_sc_kprintf("Did we change anything in the paging setup or the linker script?");
     }
 
 

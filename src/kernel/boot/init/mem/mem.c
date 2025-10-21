@@ -13,7 +13,7 @@
 
 #define PAGE_SIZE   4096
 
-memory_block_t* _memory_blocks;
+mmu_memblk_t* _memory_blocks;
 
 /// Page Directory and Page Tables
 uint32_t* _PageDirectory;
@@ -94,7 +94,7 @@ void* get_next_free_page() {
     return (void*)vAddr;
 }
 
-void mem_migrate(mem_manager_data_t* mmdat) { 
+void mem_migrate(mmu_data_t* mmdat) { 
     freelist_head = mmdat->freelist_head;
     
     _PageDirectory = mmdat->PageDirectory;

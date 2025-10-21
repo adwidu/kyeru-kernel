@@ -1,4 +1,4 @@
-#include <kernel/boot/bootstrap/descriptor_tables/gdt/gdt.h>
+#include <kernel/boot/bootstrap/gdt/gdt.h>
 
 struct GDT_entry  __attribute__((aligned(16))) b_gdt[3];  // Create three GDT entries for null, code, and data segments
 

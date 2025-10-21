@@ -1,7 +1,6 @@
-#include <kernel/boot/bootstrap/cpuio.h>
+#include <kernel/cpuio.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
-#include <kernel/boot/bootstrap/int_handle/int_handle.h>
-
+#include <kernel/descriptor_tables/int_handle/int_handle.h>
 void interrupt_handler(struct interrupt_data data) {
     switch (data.interrupt_number)
     {

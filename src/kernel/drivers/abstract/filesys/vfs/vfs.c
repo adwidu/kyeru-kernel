@@ -11,7 +11,6 @@ void vfs_init() {
 
 path_t* vfs_parse_path (char* path) {
 
-    sc_kprintf("Parsing path: %s", path);
     if (path == NULL) {
         static path_t null_path = {0};
         return &null_path;
@@ -30,7 +29,7 @@ path_t* vfs_parse_path (char* path) {
     char** _paths = kmalloc(0x1000);
     p->part_count = 0;
     p->parts = _paths;
-    p->parse_error = false;
+    p->parse_correct = true;
     uint32_t path_char = 0;
 
     int i = 0;
@@ -46,7 +45,7 @@ path_t* vfs_parse_path (char* path) {
 
                 if(path_part_char == 2 && _path[0] == '.' && _path[1] == '.') {
                     if(p->part_count == 0) {
-                        p->parse_error = true;
+                        p->parse_correct = false;
                         break;
                     }
                     path_char++;

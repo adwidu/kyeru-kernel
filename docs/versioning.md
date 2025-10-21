@@ -12,9 +12,9 @@
 
 The official format is:
 
-**`x.y.z-FIX{[-devtype1+devtype2...]}{~git}`**
+**`x.y.z-FIX{[-devtype1+devtype2...]}{~git}-date`**
 
-> Example: **`0.0.0a-DEV-pregit+kernel+boot~git`**
+> Example: **`0.0.0a-DEV-pregit+kernel+boot~git20251021`**
 
 ---
 
@@ -27,7 +27,8 @@ Before using the format, it’s important to understand what each part means:
 | **x.y.z** | Standard version numbering: **Major**, **Minor**, and **Patch**. |
 | **-FIX** | Development stage or release type suffix. See [Fix Type Suffixes](#fix-type-suffixes). |
 | **{[-devtype1+devtype2...] }** | List of modules added, fixed, or removed. Use `-` before a module name if it was removed. |
-| **{~git}** | Optional metadata. Usually indicates a Git build snapshot. Avoid in stable releases. |
+| **{~git}** | Indicates a Git build snapshot. Avoid in stable releases. |
+| **-date** | Date of build using YYYYMMDD format |
 
 ---
 

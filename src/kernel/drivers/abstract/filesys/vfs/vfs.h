@@ -7,7 +7,7 @@ typedef int64_t  fileoff_t;
 
 typedef struct path {
     bool is_absolute;
-    bool parse_error;
+    bool parse_correct;
     char** parts;
     uint32_t part_count;
 } path_t;

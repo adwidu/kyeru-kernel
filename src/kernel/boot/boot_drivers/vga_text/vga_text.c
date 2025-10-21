@@ -1,38 +1,42 @@
-// Even me, dont know what the fuck is going on, but it works
-// It looks pretty bad but at least i made some defines to make it prettier lol
-
-
-#define REG_SCREEN_CTRL 0x3D4
-#define REG_SCREEN_DATA 0x3D5
-
-#define SCREEN_ADDRESS (unsigned char*)0x000B8000
+// VGA Text Mode Driver for Pre-Kernel Environment
+// Provides basic text output functionalities using VGA text mode.
+// Direct driver, intended to use during boot before higher-level drivers are initialized
+// Doesnt use a direct "driver model" or video buffer, it just uses the default BIOS VGA text memory location.
 
 #include <kernel/boot/boot_drivers/vga_text/vga_text.h>
 #include <kernel/boot/bootstrap/cpuio.h>
 
-uint16_t B_CURSOR_POSITION = 0;
-char* b_table = "0123456789ABCDEF";
+#define SCR_CTRL 0x3D4
+#define SCR_DATA 0x3D5
+
+#define SCR_ADDR (unsigned char*)0x000B8000
+
+
+uint16_t b_cur_pos = 0;
 
 uint16_t b_sc_get_cursor_position() {
-    return B_CURSOR_POSITION;
+    return b_cur_pos;
 }
 
+
+// Print a character at a specific position with given background and foreground colors
 void b_sc_print_char(char toPrint, uint32_t positionX, uint32_t positionY, SCREEN_COLOR_BACKGROUND bgColor, SCREEN_COLOR_FOREGROUND fgColor) {
     uint32_t position = positionY * MAX_COLUMNS + positionX;
     
     uint8_t attribute = bgColor | fgColor;
-    uint16_t* scPointer = (uint16_t*)SCREEN_ADDRESS;
+    uint16_t* scPointer = (uint16_t*)SCR_ADDR;
 
     uint16_t dat = attribute << 8 | toPrint;
 
     scPointer[position] = dat;
 }
 
+// print a character at the current cursor position with given background and foreground colors
 void b_sc_print_char_at_cursor(char toPrint, SCREEN_COLOR_BACKGROUND bgColor, SCREEN_COLOR_FOREGROUND fgColor) {
-    uint32_t position = B_CURSOR_POSITION;
+    uint32_t position = b_cur_pos;
 
     uint8_t attribute = bgColor | fgColor;
-    uint16_t* scPointer = (uint16_t*)SCREEN_ADDRESS;
+    uint16_t* scPointer = (uint16_t*)SCR_ADDR;
 
     unsigned short dat = attribute << 8 | toPrint;
     switch (toPrint)
@@ -56,19 +60,20 @@ void b_sc_print_char_at_cursor(char toPrint, SCREEN_COLOR_BACKGROUND bgColor, SC
     }
 
     // Set cursor position without calling sc_set_cursor_pos (Too Slow)
-    B_CURSOR_POSITION = ++position;
+    b_cur_pos = ++position;
     
-    b_outb(REG_SCREEN_CTRL, 14);
-    b_outb(REG_SCREEN_DATA, ((position>>8) & 0x00FF));
-    b_outb(REG_SCREEN_CTRL, 15);
-    b_outb(REG_SCREEN_DATA, (position & 0x00FF));
+    b_outb(SCR_CTRL, 14);
+    b_outb(SCR_DATA, ((position>>8) & 0x00FF));
+    b_outb(SCR_CTRL, 15);
+    b_outb(SCR_DATA, (position & 0x00FF));
+
     return;
 }
 
 void b_sc_print_string(char* string, uint32_t positionX, uint32_t positionY, SCREEN_COLOR_BACKGROUND bgColor, SCREEN_COLOR_FOREGROUND fgColor) {
     uint32_t position = (positionY * MAX_COLUMNS + positionX);
     uint8_t attribute = bgColor | fgColor;
-    uint16_t* scPointer = (unsigned short*)SCREEN_ADDRESS;
+    uint16_t* scPointer = (unsigned short*)SCR_ADDR;
     int i = 0;
 
     while(string[i] != 0x0) {
@@ -89,7 +94,7 @@ void b_sc_print_string_length(char* string, uint32_t len, uint32_t positionX, ui
     uint32_t position = (positionY * MAX_COLUMNS + positionX);
     
     uint8_t attribute = bgColor | fgColor;
-    uint16_t* scPointer = (uint16_t*)SCREEN_ADDRESS;
+    uint16_t* scPointer = (uint16_t*)SCR_ADDR;
     int i = 0;
 
     while(string[i] != 0x0) {
@@ -109,6 +114,7 @@ void b_sc_print_string_length(char* string, uint32_t len, uint32_t positionX, ui
 }
 
 void b_sc_print_hex(uint32_t toPrint, uint32_t positionX, uint32_t positionY, SCREEN_COLOR_BACKGROUND bgColor, SCREEN_COLOR_FOREGROUND fgColor) {
+    char* b_table = "0123456789ABCDEF";
     uint8_t* a,*b,*c,*d,*e,*f,*g,*h;
     a = ((toPrint >> 28) & 0x0F) + b_table;     
     b = ((toPrint >> 24) & 0x0F) + b_table;     
@@ -204,10 +210,10 @@ void b_sc_print_int_at_cursor(uint32_t toPrint, SCREEN_COLOR_BACKGROUND bgColor,
 }
 
 void b_sc_print_string_at_cursor(char* string, SCREEN_COLOR_BACKGROUND bgColor, SCREEN_COLOR_FOREGROUND fgColor) {
-    uint32_t position = B_CURSOR_POSITION;
+    uint32_t position = b_cur_pos;
     
     uint8_t attribute = bgColor | fgColor;
-    uint16_t* scPointer = (uint16_t*)SCREEN_ADDRESS;
+    uint16_t* scPointer = (uint16_t*)SCR_ADDR;
     int i = 0;
 
     while(string[i] != 0x0) {
@@ -225,67 +231,68 @@ void b_sc_print_string_at_cursor(char* string, SCREEN_COLOR_BACKGROUND bgColor, 
     position = position+i;
 
     // Set cursor position without calling sc_set_cursor_pos
-    B_CURSOR_POSITION = position;
-    b_outb(REG_SCREEN_CTRL, 14);
-    b_outb(REG_SCREEN_DATA, ((position>>8) & 0x00FF));
-    b_outb(REG_SCREEN_CTRL, 15);
-    b_outb(REG_SCREEN_DATA, (position & 0x00FF));
+    b_cur_pos = position;
+    b_outb(SCR_CTRL, 14);
+    b_outb(SCR_DATA, ((position>>8) & 0x00FF));
+    b_outb(SCR_CTRL, 15);
+    b_outb(SCR_DATA, (position & 0x00FF));
 }
 
 void b_sc_set_cursor_pos(int x, int y) {
 
     short newPos = y*MAX_COLUMNS+x;
 
-    B_CURSOR_POSITION = newPos;
-    b_outb(REG_SCREEN_CTRL, 14);
-    b_outb(REG_SCREEN_DATA, ((newPos>>8) & 0x00FF));
-    b_outb(REG_SCREEN_CTRL, 15);
-    b_outb(REG_SCREEN_DATA, (newPos & 0x00FF));
+    b_cur_pos = newPos;
+    b_outb(SCR_CTRL, 14);
+    b_outb(SCR_DATA, ((newPos>>8) & 0x00FF));
+    b_outb(SCR_CTRL, 15);
+    b_outb(SCR_DATA, (newPos & 0x00FF));
 }
 void b_sc_set_cursor_pos_pre(int newPos) {
 
-    B_CURSOR_POSITION = newPos;
-    b_outb(REG_SCREEN_CTRL, 14);
-    b_outb(REG_SCREEN_DATA, ((newPos>>8) & 0x00FF));
-    b_outb(REG_SCREEN_CTRL, 15);
-    b_outb(REG_SCREEN_DATA, (newPos & 0x00FF));
+    b_cur_pos = newPos;
+    b_outb(SCR_CTRL, 14);
+    b_outb(SCR_DATA, ((newPos>>8) & 0x00FF));
+    b_outb(SCR_CTRL, 15);
+    b_outb(SCR_DATA, (newPos & 0x00FF));
 }
 
 void b_sc_scroll_down() {
     for (int y = 0; y < MAX_ROWS-1; y++) {
         for (int x = 0; x < MAX_COLUMNS; x++) {
-            ((uint16_t*)SCREEN_ADDRESS)[y*MAX_COLUMNS + x] = ((uint16_t*)SCREEN_ADDRESS)[(y+1)*MAX_COLUMNS + x];
+            ((uint16_t*)SCR_ADDR)[y*MAX_COLUMNS + x] = ((uint16_t*)SCR_ADDR)[(y+1)*MAX_COLUMNS + x];
 
         }
     }
 
     for(int j = 0; j < MAX_COLUMNS-1; j++) {
-        ((uint16_t*)SCREEN_ADDRESS)[MAX_COLUMNS * (MAX_ROWS-1) + j] = 0x0720;
+        ((uint16_t*)SCR_ADDR)[MAX_COLUMNS * (MAX_ROWS-1) + j] = 0x0720;
     }
-    B_CURSOR_POSITION = MAX_COLUMNS * (MAX_ROWS-1);
-    b_outb(REG_SCREEN_CTRL, 14);
-    b_outb(REG_SCREEN_DATA, ((B_CURSOR_POSITION >>8) & 0x00FF));
-    b_outb(REG_SCREEN_CTRL, 15);
-    b_outb(REG_SCREEN_DATA, (B_CURSOR_POSITION  & 0x00FF));
+    b_cur_pos = MAX_COLUMNS * (MAX_ROWS-1);
+    b_outb(SCR_CTRL, 14);
+    b_outb(SCR_DATA, ((b_cur_pos >>8) & 0x00FF));
+    b_outb(SCR_CTRL, 15);
+    b_outb(SCR_DATA, (b_cur_pos  & 0x00FF));
 
 }
 
 void b_sc_clear(void) {
-    uint16_t* scPointer = (uint16_t*)SCREEN_ADDRESS;
+    uint16_t* scPointer = (uint16_t*)SCR_ADDR;
     uint16_t dat = 0x0F20;
 
     for(int i = 0; i < MAX_COLUMNS * MAX_ROWS; i++) {
         scPointer[i] = dat;
     }
 
-    B_CURSOR_POSITION = 0;
-    b_outb(REG_SCREEN_CTRL, 14);
-    b_outb(REG_SCREEN_DATA, ((B_CURSOR_POSITION >>8) & 0x00FF));
-    b_outb(REG_SCREEN_CTRL, 15);
-    b_outb(REG_SCREEN_DATA, (B_CURSOR_POSITION  & 0x00FF));
+    b_cur_pos = 0;
+    b_outb(SCR_CTRL, 14);
+    b_outb(SCR_DATA, ((b_cur_pos >>8) & 0x00FF));
+    b_outb(SCR_CTRL, 15);
+    b_outb(SCR_DATA, (b_cur_pos  & 0x00FF));
 }
 void b_sc_clear_color(unsigned char bgColor, unsigned char fgColor) {
-    uint16_t* scPointer = (uint16_t*)SCREEN_ADDRESS;
+    
+    uint16_t* scPointer = (uint16_t*)SCR_ADDR;
     uint8_t color = bgColor | fgColor;
     uint16_t dat = color << 8| 0x20;
     for(int i = 0; i < MAX_COLUMNS * MAX_ROWS; i++) {
@@ -343,7 +350,7 @@ void b_sc_kprintf(const char* buffer, ...) {
         }
     }
     b_sc_print_char_at_cursor('\n', SCR_CB_BLACK, SCR_CF_BWHITE);
-    uint32_t position = B_CURSOR_POSITION;
+    uint32_t position = b_cur_pos;
     if(position+1 >= MAX_ROWS * MAX_COLUMNS) {
         b_sc_scroll_down();
         position = MAX_COLUMNS * (MAX_ROWS-1);

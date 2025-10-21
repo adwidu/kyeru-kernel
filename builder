@@ -3,7 +3,7 @@
 # Define OS name and version
 # Read docs
 OSNAME="BeneOS"
-OSVERSION="0.0.0a-DEV-pregit+kernel+boot~git"
+OSVERSION="0.0.0a-REFACTOR-pregit+-b_IDT+-b_INT_HANDLER~git20251021"
 
 function genIso  {
         genisoimage -R                                 \
@@ -52,21 +52,14 @@ else
         gcc $CFlags src/kernel/boot/bootstrap/cpuio.c -o build/boot/b_cpuio.o
         gcc $CFlags src/kernel/boot/init/mem/b_mem.c -o build/boot/b_mem.o
         
-        gcc $CFlags src/kernel/boot/bootstrap/descriptor_tables/gdt/gdt.c -o build/boot/b_gdt.o
+        gcc $CFlags src/kernel/boot/bootstrap/gdt/gdt.c -o build/boot/b_gdt.o
 
-        nasm src/kernel/boot/bootstrap/descriptor_tables/gdt/gdt.asm  -f elf32 -o build/boot/_b_gdt.o 
+        nasm src/kernel/boot/bootstrap/gdt/gdt.asm  -f elf32 -o build/boot/_b_gdt.o 
         nasm src/kernel/boot/init/mem/page_init.asm  -f elf32 -o build/boot/_b_page_init.o
-
-                                                                                                    
-
-        gcc $CFlags src/kernel/boot/bootstrap/int_handle/int_handle.c -o build/boot/b_int_handle.o
-        nasm src/kernel/boot/bootstrap/int_handle/int_handle.asm  -f elf32 -o build/boot/_b_int_handle.o 
-
 
         gcc $CFlags src/kernel/boot/boot_drivers/vga_text/vga_text.c -o build/boot/b_vga_text_driver.o
         gcc $CFlags src/kernel/boot/boot_drivers/memUsage/kstdmem.c -o build/boot/b_kstdmem.o
         gcc $CFlags src/kernel/boot/boot_drivers/memUsage/kstring.c -o build/boot/b_kstring.o
-
 
         # Kernel
         gcc $CFlags src/kernel/kernelMain.c -o build/kernelMain.o
@@ -103,8 +96,6 @@ else
                                                                                                     build/boot/b_kstdmem.o \
                                                                                                     build/boot/b_gdt.o \
                                                                                                     build/boot/_b_gdt.o \
-                                                                                                    build/boot/b_int_handle.o \
-                                                                                                    build/boot/_b_int_handle.o \
                                                                                                     \
                                                                                                     build/kernelMain.o\
                                                                                                     build/cpuio.o\

@@ -11,7 +11,6 @@ SECTIONS {
     }
 
     .boot : {
-        *(.boot)
         KEEP(build/boot/b_init.o(*.text))
         KEEP(build/boot/b_cpuio.o(*.text))
         KEEP(build/boot/b_vga_text_driver.o(*.text))
@@ -28,19 +27,6 @@ SECTIONS {
     
     .b_bss : {
 
-        KEEP(build/boot/boot.o(*COMMON))
-        KEEP(build/boot/b_init.o(*COMMON))
-        KEEP(build/boot/b_cpuio.o(*COMMON))
-        KEEP(build/boot/b_vga_text_driver.o(*COMMON))
-        KEEP(build/boot/b_kstring.o(*.COMMON))
-        KEEP(build/boot/b_kstdmem.o(*COMMON))
-        KEEP(build/boot/b_idt.o(*COMMON))
-        KEEP(build/boot/b_gdt.o(*COMMON))
-        KEEP(build/boot/_b_idt.o(*COMMON))
-        KEEP(build/boot/_b_gdt.o(*COMMON))
-        KEEP(build/boot/b_int_handle.o(*COMMON))
-        KEEP(build/boot/_b_int_handle.o(*COMMON))
-        KEEP(build/boot/b_mem.o(*COMMON))
 
         KEEP(build/boot/boot.o(*.bss))
         KEEP(build/boot/b_init.o(*.bss))
