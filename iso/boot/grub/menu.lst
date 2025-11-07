@@ -1,0 +1,5 @@
+default=0
+timeout=0
+
+title AdwiduOS
+kernel /boot/kernel.elf
