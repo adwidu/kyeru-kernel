@@ -16,12 +16,8 @@ SECTIONS {
         KEEP(build/boot/b_vga_text_driver.o(*.text))
         KEEP(build/boot/b_kstring.o(*.text))
         KEEP(build/boot/b_kstdmem.o(*.text))
-        KEEP(build/boot/b_idt.o(*.text))
         KEEP(build/boot/b_gdt.o(*.text))
-        KEEP(build/boot/_b_idt.o(*.text))
         KEEP(build/boot/_b_gdt.o(*.text))
-        KEEP(build/boot/b_int_handle.o(*.text))
-        KEEP(build/boot/_b_int_handle.o(*.text))
         KEEP(build/boot/b_mem.o(*.text))
     }
     
@@ -34,12 +30,8 @@ SECTIONS {
         KEEP(build/boot/b_vga_text_driver.o(*.bss))
         KEEP(build/boot/b_kstring.o(*.bss))
         KEEP(build/boot/b_kstdmem.o(*.bss))
-        KEEP(build/boot/b_idt.o(*.bss))
         KEEP(build/boot/b_gdt.o(*.bss))
-        KEEP(build/boot/_b_idt.o(*.bss))
         KEEP(build/boot/_b_gdt.o(*.bss))
-        KEEP(build/boot/b_int_handle.o(*.bss))
-        KEEP(build/boot/_b_int_handle.o(*.bss))
         KEEP(build/boot/b_mem.o(*.bss))
 
     }
@@ -50,12 +42,7 @@ SECTIONS {
         KEEP(build/boot/b_vga_text_driver.o(*.rodata))
         KEEP(build/boot/b_kstring.o(*.rodata))
         KEEP(build/boot/b_kstdmem.o(*.rodata))
-        KEEP(build/boot/b_idt.o(*.rodata))
         KEEP(build/boot/b_gdt.o(*.rodata))
-        KEEP(build/boot/_b_idt.o(*.rodata))
-        KEEP(build/boot/_b_gdt.o(*.rodata))
-        KEEP(build/boot/b_int_handle.o(*.rodata))
-        KEEP(build/boot/_b_int_handle.o(*.rodata))
         KEEP(build/boot/b_mem.o(*.rodata))
     }
     .b_data : { 
@@ -64,12 +51,7 @@ SECTIONS {
         KEEP(build/boot/b_vga_text_driver.o(*.data))
         KEEP(build/boot/b_kstring.o(*.data))
         KEEP(build/boot/b_kstdmem.o(*.data))
-        KEEP(build/boot/b_idt.o(*.data))
         KEEP(build/boot/b_gdt.o(*.data))
-        KEEP(build/boot/_b_idt.o(*.data))
-        KEEP(build/boot/_b_gdt.o(*.data))
-        KEEP(build/boot/b_int_handle.o(*.data))
-        KEEP(build/boot/_b_int_handle.o(*.data))
         KEEP(build/boot/b_mem.o(*.data))
 
     }
@@ -79,12 +61,8 @@ SECTIONS {
         KEEP(build/boot/b_vga_text_driver.o(*.eh_frame))
         KEEP(build/boot/b_kstring.o(*.eh_frame))
         KEEP(build/boot/b_kstdmem.o(*.eh_frame))
-        KEEP(build/boot/b_idt.o(*.eh_frame))
         KEEP(build/boot/b_gdt.o(*.eh_frame))
-        KEEP(build/boot/_b_idt.o(*.eh_frame))
         KEEP(build/boot/_b_gdt.o(*.eh_frame))
-        KEEP(build/boot/b_int_handle.o(*.eh_frame))
-        KEEP(build/boot/_b_int_handle.o(*.eh_frame))
         KEEP(build/boot/b_mem.o(*.eh_frame))
     }
 
