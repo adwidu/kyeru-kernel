@@ -1,8 +1,7 @@
 .vscode/*
 .vscode/**/*
-build/**/*
-build/*
-os.iso
+build/*.o
+build/**/*.o
 disassembly.s
 symbols.txt
 VM/*

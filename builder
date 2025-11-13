@@ -40,52 +40,60 @@ else
                  "build/stdlib/scanf.o"\
                  "build/stdlib/dev.o")
     
-    if [[ $1 != "programs" ]] then
+    
+    echo "Cleaning previous build files"
+    rm -rf build/*
+    mkdir -p build/boot
+    mkdir build/drivers
+    mkdir build/stdlib
+    
 
-        echo "Building $OSNAME kernel"
 
-        # Compile pre paging kernel (PREKERNEL)
-        nasm src/kernel/boot/grub/grub_entry.asm -f elf32 -o build/boot/boot.o 
-        nasm src/kernel/boot/grub/multiboot_head.asm -f elf32 -o build/boot/multiboot_head.o 
 
-        gcc $CFlags src/kernel/boot/bootstrap/boot_init.c -o build/boot/b_init.o
-        gcc $CFlags src/kernel/boot/bootstrap/cpuio.c -o build/boot/b_cpuio.o
-        gcc $CFlags src/kernel/boot/init/mem/b_mem.c -o build/boot/b_mem.o
+    echo "Building $OSNAME kernel"
+
+    # Compile pre paging kernel (PREKERNEL)
+    nasm src/kernel/boot/grub/grub_entry.asm -f elf32 -o build/boot/boot.o 
+    nasm src/kernel/boot/grub/multiboot_head.asm -f elf32 -o build/boot/multiboot_head.o 
+
+    gcc $CFlags src/kernel/boot/bootstrap/boot_init.c -o build/boot/b_init.o
+    gcc $CFlags src/kernel/boot/bootstrap/cpuio.c -o build/boot/b_cpuio.o
+    gcc $CFlags src/kernel/boot/init/mem/b_mem.c -o build/boot/b_mem.o
         
-        gcc $CFlags src/kernel/boot/bootstrap/gdt/gdt.c -o build/boot/b_gdt.o
+    gcc $CFlags src/kernel/boot/bootstrap/gdt/gdt.c -o build/boot/b_gdt.o
 
-        nasm src/kernel/boot/bootstrap/gdt/gdt.asm  -f elf32 -o build/boot/_b_gdt.o 
-        nasm src/kernel/boot/init/mem/page_init.asm  -f elf32 -o build/boot/_b_page_init.o
+    nasm src/kernel/boot/bootstrap/gdt/gdt.asm  -f elf32 -o build/boot/_b_gdt.o 
+    nasm src/kernel/boot/init/mem/page_init.asm  -f elf32 -o build/boot/_b_page_init.o
 
-        gcc $CFlags src/kernel/boot/boot_drivers/vga_text/vga_text.c -o build/boot/b_vga_text_driver.o
-        gcc $CFlags src/kernel/boot/boot_drivers/memUsage/kstdmem.c -o build/boot/b_kstdmem.o
-        gcc $CFlags src/kernel/boot/boot_drivers/memUsage/kstring.c -o build/boot/b_kstring.o
+    gcc $CFlags src/kernel/boot/boot_drivers/vga_text/vga_text.c -o build/boot/b_vga_text_driver.o
+    gcc $CFlags src/kernel/boot/boot_drivers/memUsage/kstdmem.c -o build/boot/b_kstdmem.o
+    gcc $CFlags src/kernel/boot/boot_drivers/memUsage/kstring.c -o build/boot/b_kstring.o
 
-        # Kernel
-        gcc $CFlags src/kernel/kernelMain.c -o build/kernelMain.o
-        gcc $CFlags src/kernel/cpuio.c -o build/cpuio.o
+    # Kernel
+    gcc $CFlags src/kernel/kernelMain.c -o build/kernelMain.o
+    gcc $CFlags src/kernel/cpuio.c -o build/cpuio.o
 
-        # IDT / GDT / Interrupt handlers
-        gcc $CFlags src/kernel/descriptor_tables/gdt/gdt.c -o build/gdt.o
-        gcc $CFlags src/kernel/descriptor_tables/idt/idt.c -o build/idt.o
-        gcc $CFlags src/kernel/descriptor_tables/int_handle/int_handle.c -o build/int_handle.o
-        nasm src/kernel/descriptor_tables/gdt/gdt.asm  -f elf32 -o build/_gdt.o 
-        nasm src/kernel/descriptor_tables/idt/idt.asm  -f elf32 -o build/_idt.o 
-        nasm src/kernel/descriptor_tables/int_handle/int_handle.asm  -f elf32 -o build/_int_handle.o 
+    # IDT / GDT / Interrupt handlers
+    gcc $CFlags src/kernel/descriptor_tables/gdt/gdt.c -o build/gdt.o
+    gcc $CFlags src/kernel/descriptor_tables/idt/idt.c -o build/idt.o
+    gcc $CFlags src/kernel/descriptor_tables/int_handle/int_handle.c -o build/int_handle.o
+    nasm src/kernel/descriptor_tables/gdt/gdt.asm  -f elf32 -o build/_gdt.o 
+    nasm src/kernel/descriptor_tables/idt/idt.asm  -f elf32 -o build/_idt.o 
+    nasm src/kernel/descriptor_tables/int_handle/int_handle.asm  -f elf32 -o build/_int_handle.o 
 
-        # Kernel Memory handlers
-        gcc $CFlags src/kernel/boot/init/mem/mem.c -o build/mem.o
-        gcc $CFlags src/kernel/mem/kstdmem.c -o build/kstdmem.o
-        gcc $CFlags src/kernel/mem/kstring.c -o build/kstring.o
+    # Kernel Memory handlers
+    gcc $CFlags src/kernel/boot/init/mem/mem.c -o build/mem.o
+    gcc $CFlags src/kernel/mem/kstdmem.c -o build/kstdmem.o
+    gcc $CFlags src/kernel/mem/kstring.c -o build/kstring.o
 
-        # Filesystem
-        gcc $CFlags src/kernel/drivers/abstract/filesys/vfs/vfs.c -o build/vfs.o
+    # Filesystem
+    gcc $CFlags src/kernel/drivers/abstract/filesys/vfs/vfs.c -o build/vfs.o
         
-        # Drivers
-        gcc $CFlags src/kernel/drivers/direct/vga_text/vga_text.c -o build/drivers/vga_text.o
+    # Drivers
+    gcc $CFlags src/kernel/drivers/direct/vga_text/vga_text.c -o build/drivers/vga_text.o
 
-        # Link kernel
-        ld -T linkerfile.ld -melf_i386 -o iso/boot/kernel.elf     build/boot/multiboot_head.o \
+    # Link kernel
+    ld -T linkerfile.ld -melf_i386 -o iso/boot/kernel.elf     build/boot/multiboot_head.o \
                                                                                                     build/boot/boot.o \
                                                                                                     build/boot/b_init.o \
                                                                                                     build/boot/b_mem.o \
@@ -119,10 +127,7 @@ else
                                                                                                     
                                                                                                     
                                                                                                     
-    fi
-    if [[ $1 == "kernelOnly" ]] then
-        genIso
-    fi
+    genIso
     # Compile standard library 
     echo "Compiling standard library"
 
@@ -131,18 +136,10 @@ else
     gcc $CFlags --shared -fPIC src/lib/clrscr.c -o build/stdlib/clrscr.o
     gcc $CFlags --shared -fPIC src/lib/dev.c -o build/stdlib/dev.o
 
-    # Compile external programs
-    echo "Compiling external programs"
-
-
-#    objcopy -v -O binary iso/programs/boot.elf iso/programs/boot
-#    rm iso/programs/boot.elf                              
-
     rm disassembly.s                              
     rm symbols.txt                         
 
     objdump -M intel -D iso/boot/kernel.elf >> disassembly.s
     readelf -Ws  iso/boot/kernel.elf >> symbols.txt
     genIso
-    
 fi
