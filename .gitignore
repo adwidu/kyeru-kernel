@@ -6,3 +6,5 @@ disassembly.s
 symbols.txt
 VM/*
 VM/**/*/
+iso/**/*
+iso/*
