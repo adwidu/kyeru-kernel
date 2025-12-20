@@ -38,7 +38,9 @@ void* get_unallocated_virtual_address_high();
 void mem_migrate(mmu_data_t* mmdat);
 bool mem_check_allocated(uint32_t addr);
 void map_page(uint32_t phys_addr, uint32_t virt_addr, uint32_t flags);
+void map_page_noset(uint32_t phys_addr, uint32_t virt_addr, uint32_t flags);
 void free_page(uint32_t virt_addr);
+void free_page_noset(uint32_t virt_addr);
 
 
 

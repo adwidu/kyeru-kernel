@@ -99,8 +99,6 @@ void mem_migrate(mmu_data_t* mmdat) {
     
     _PageDirectory = mmdat->PageDirectory;
     _PageTables = mmdat->PageTables;
-    sc_kprintf("mmdat: %x", (uint32_t)mmdat);
-    sc_kprintf("freelist: %x", (uint32_t)freelist_head);
 }
 
 void map_page(uint32_t phys_addr, uint32_t virt_addr, uint32_t flags) {
@@ -114,6 +112,24 @@ void map_page(uint32_t phys_addr, uint32_t virt_addr, uint32_t flags) {
     } else {
         page_table = (uint32_t*)_PageTables[pd_index];
         memset(page_table, 0, PAGE_SIZE);
+
+        _PageDirectory[pd_index] = ((uint32_t)page_table) | flags | PAGE_PRESENT;
+    }
+
+    page_table[pt_index] = (phys_addr & 0xFFFFF000) | (flags & 0xFFF) | PAGE_PRESENT;
+}
+
+
+void map_page_noset(uint32_t phys_addr, uint32_t virt_addr, uint32_t flags) {
+    uint32_t pd_index = virt_addr >> 22;         // Top 10 bits
+    uint32_t pt_index = (virt_addr >> 12) & 0x3FF; // Next 10 bits
+
+    // Get the page table address from the page directory
+    uint32_t* page_table;
+    if (_PageDirectory[pd_index] & PAGE_PRESENT) {
+        page_table = (uint32_t*)(_PageDirectory[pd_index] & 0xFFFFF000);
+    } else {
+        page_table = (uint32_t*)_PageTables[pd_index];
 
         _PageDirectory[pd_index] = ((uint32_t)page_table) | flags | PAGE_PRESENT;
     }
@@ -139,15 +155,30 @@ void free_page(uint32_t virt_addr) {
     page_table[pt_index] = 0x00000000;
 }
 
+void free_page_noset(uint32_t virt_addr) {
+    uint32_t pd_index = virt_addr >> 22;         // Top 10 bits
+    uint32_t pt_index = (virt_addr >> 12) & 0x3FF; // Next 10 bits
+
+    // Get the page table address from the page directory
+    uint32_t* page_table;
+    if (_PageDirectory[pd_index] & PAGE_PRESENT) {
+        page_table = (uint32_t*)(_PageDirectory[pd_index] & 0xFFFFF000);
+    } else {
+        page_table = (uint32_t*)_PageTables[pd_index];
+
+        _PageDirectory[pd_index] = ((uint32_t)page_table);
+    }
+
+    page_table[pt_index] = 0x00000000;
+}
+
 uint32_t* allocate_page() {
     // This function allocates a page from the freelist
 
     freelist_entry_t* current = (freelist_entry_t*)freelist_head;
-    sc_kprintf("freelist entry at %x", (uint32_t)current);
     while(current->next != 0) {
         current = current->next;
     }
-    sc_kprintf("Allocating page from freelist entry at %x", (uint32_t)current);
     if(current->prev != 0) {
         current->prev->next = 0;
     }

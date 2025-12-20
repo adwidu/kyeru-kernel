@@ -7,22 +7,31 @@
 
 // Driver/Core includes
 #include <kernel/mem/kstdmem.h>
+#include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/drivers/direct/sysclock/sysclock.h>
 #include <kernel/core/sched/sched.h>
 
+#include <testTasks/tasks.h>
 
 void kMain(void* mbd,void* mmdat) {
-
-    sc_clear();
-    sc_kprintf("Welcome to %s!", OSNAME);
-    sc_kprintf("Loading version: %s", OSVERSION);
-
+    
 
     GDT_Initialize();
     IDT_Initialize();
 
     mem_migrate(mmdat); 
+    tty_handle_t* tty = tty_get_new_handle();
+    tty->current_screen_color = SCR_C_BLACK << 8 | SCR_C_LGREEN;
+    tty_clear(tty);
+
+    disable_interrupts();
+    kprintf("Welcome to %s!\n", OSNAME);
+    kprintf("Loading version: %s\n", OSVERSION);
+    
+    sc_poll_tty_buf();
+    
+
     // kernel memory allocator SELF TEST 1:
     // using allocated memory test
     
@@ -42,7 +51,8 @@ void kMain(void* mbd,void* mmdat) {
     void* mem2 = kmalloc(4096 * 3);
 
     if(mem != mem2) {
-        sc_kprintf("Got a different address! Allocator seems to work, but is not reusing freed memory!");
+        kprintf("Got a different address! Allocator seems to work, but is not reusing freed memory\n");
+    sc_poll_tty_buf();
         while(1);
     }
     for(int i = 0; i < 3; i++) {
@@ -68,7 +78,8 @@ void kMain(void* mbd,void* mmdat) {
     kfree((uint32_t)mem2, 4096 * 3);
     // Filesystem init routine
 
-    sc_kprintf("FileSystems....");
+    kprintf("FileSystems....\n");
+    sc_poll_tty_buf();
 /*
     vfs_init();
     
@@ -82,25 +93,18 @@ void kMain(void* mbd,void* mmdat) {
     vfs_free_path(parsed);
 
     
-*/
-    sc_kprintf("Scheduler....");
+
+    */
+    kprintf("Scheduler....\n");
     sysclock_init();
     sched_Initialize();
+    sched_AddProc(&sc_poll_tty_buf);
     sched_AddProc(&testTask_1);
-    sched_AddProc(&testTask_2);
-    __asm__ volatile("sti");
-    while(1);
-}
-
-
-
-void testTask_1() {
+    enable_interrupts();
     while(1) {
-        sc_kprintf("Task 1");
+        halt_cpu();
     }
 }
-void testTask_2() {
-    while(1) {
-        sc_kprintf("Task 2");
-    }
-}
+
+
+

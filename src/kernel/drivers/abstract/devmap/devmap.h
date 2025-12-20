@@ -8,7 +8,7 @@ typedef struct devdriver {
 
 typedef struct device {
     unsigned int device_class; // Magic number to identify the device type
-    unsigned int port; // Port number for device communication
+    unsigned int port; // Port number for device communication, if applicable, if not, memory address
     unsigned int flags; // Flags for device configuration
     char name[256]; // Name of the device
     unsigned int major; // Major number for device identification

@@ -2,7 +2,9 @@
 #define SCHED_H
 
 typedef struct sched_process {
-    void* proc_entrypoint;
+    void* proc_entrypoint_virtual;
+    void* proc_entrypoint_physical;
+    uint32_t proc_size; // in pages
     struct sched_task* task;
     struct sched_process* next;
     struct sched_process* last;
@@ -20,9 +22,7 @@ typedef struct sched_task {
     uint32_t edx;    // Data Register
     uint32_t ecx;    // Counter Register
     uint32_t eax;    // Accumulator Register
-    uint32_t size; // in pages
-    uint32_t physical_address;
-    uint32_t virtual_address;
+
 } sched_task_t;
 
 
@@ -32,5 +32,7 @@ void sched_Initialize();
 void sched_AddProc(void* proc_entrypoint);
 void sched_hook(void*, void*);
 uint32_t sched_get_call_count_internal();
+void sched_mem_map_proc(sched_process_t*);
+void sched_mem_unmap_proc(sched_process_t*);
 
 #endif

@@ -3,7 +3,7 @@
 # Define OS name and version
 # Read docs
 OSNAME="BeneOS"
-OSVERSION="0.0.0a-REFACTOR-git+scheduler~git20251220"
+OSVERSION="0.0.0a-ADD-git+scheduler+tty~git20251220b"
 
 function genIso  {
         genisoimage -R                                 \
@@ -26,14 +26,16 @@ then
     virtualboxvm --startvm testOS
 else
     # Put GCC flags inside a variable
-    CFlags=(-m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -c -Wdiv-by-zero -Wno-pointer-to-int-cast -fno-pic -fno-pie \
+    CFlags=(-m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -c -Wdiv-by-zero -Wno-pointer-to-int-cast -Waddress-of-packed-member -fno-pic -fno-pie \
                     -I./src/\
                     -include ./src/kernel/common/flags.h\
                     -include ./src/kernel/common/asm_wrap/asm_int.h\
                     -include ./src/kernel/common/asm_wrap/asm_hlt.h\
+                    -include ./src/kernel/common/asm_wrap/asm_interrupts.h\
                     -include ./src/kernel/common/defines.h\
                     -DOSNAME=\"$OSNAME\" \
-                    -DOSVERSION=\"$OSVERSION\")
+                    -DOSVERSION=\"$OSVERSION\" \
+                    -DHANG_ON_EXCEPTION)
 
     stdlib=("build/stdlib/printf.o"\
                  "build/stdlib/clrscr.o"\
@@ -47,6 +49,7 @@ else
     mkdir build/drivers
     mkdir build/stdlib
     mkdir build/core
+    mkdir build/test
     
 
 
@@ -75,6 +78,7 @@ else
     gcc $CFlags src/kernel/cpuio.c -o build/cpuio.o
 
     gcc $CFlags src/kernel/core/sched/sched.c -o build/core/sched.o
+    gcc $CFlags src/testTasks/tasks.c -o build/test/tasks.o
 
     # IDT / GDT / Interrupt handlers
     gcc $CFlags src/kernel/descriptor_tables/gdt/gdt.c -o build/gdt.o
@@ -96,6 +100,7 @@ else
     gcc $CFlags src/kernel/drivers/direct/vga_text/vga_text.c -o build/drivers/vga_text.o
     gcc $CFlags src/kernel/drivers/direct/sysclock/sysclock.c -o build/drivers/sysclock.o
     gcc $CFlags src/kernel/drivers/direct/pit/pit.c -o build/drivers/pit.o
+    gcc $CFlags src/kernel/drivers/abstract/tty/tty.c -o build/drivers/tty.o
 
     # Link kernel
     ld -T linkerfile.ld -melf_i386 -o iso/boot/kernel.elf     build/boot/multiboot_head.o \
@@ -129,6 +134,9 @@ else
                                                                                                     build/drivers/vga_text.o\
                                                                                                     build/drivers/sysclock.o\
                                                                                                     build/drivers/pit.o\
+                                                                                                    build/drivers/tty.o\
+                                                                                                    \
+                                                                                                    build/test/tasks.o\
 
 
 

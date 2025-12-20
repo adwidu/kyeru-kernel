@@ -1,5 +1,5 @@
 #include <kernel/cpuio.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/descriptor_tables/int_handle/int_handle.h>
 #include <kernel/core/sched/sched.h>
 int_handle_call hooks[256];
@@ -27,10 +27,23 @@ void int_handle_internal(struct interrupt_data data) {
 }
 void int_err_handle_internal(struct exception_data data) {
 
-    
-    sc_print_string("KERNEL EXCEPTION OCCURED: CODE           INT ", 0, 0, SCR_CB_BLACK, SCR_CF_RED);
+    tty_handle_t* current_tty = tty_get_current_handle();
+    current_tty->current_screen_color = 0x4F; // Red background, white foreground
+    kprintf("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x", data.error_code, data.interrupt_number);
 
-    sc_print_hex(data.error_code, 31,0,SCR_CB_BLACK, SCR_CF_RED);
-    sc_print_hex(data.interrupt_number, 45,0,SCR_CB_BLACK, SCR_CF_RED);
+    kprintf("%x", data.error_code, 31,0);
+    kprintf("%x", data.interrupt_number, 45,0);
+    if(data.interrupt_number == 0x0E) {
+        __asm__ __volatile__ (
+            "mov %%cr2, %%eax\n"
+            "mov %%eax, %0\n"
+            : "=r" (data.eax)
+        );
+        kprintf("cr2: %x", data.eax);
+    }
+
+    if(HANG_ON_EXCEPTION) {
+        while(1);
+    }
     
 }

@@ -25,8 +25,8 @@ struct exception_data {
     uint32_t ecx;    // Counter Register
     uint32_t eax;    // Accumulator Register
 
-    uint32_t interrupt_number; // The interrupt number
     uint32_t error_code;       // Error code (0 if no error)
+    uint32_t interrupt_number; // The interrupt number
 }__attribute__((packed));
 
 typedef void (*int_handle_call)(void*, void*);
