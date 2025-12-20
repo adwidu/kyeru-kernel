@@ -3,7 +3,7 @@
 # Define OS name and version
 # Read docs
 OSNAME="BeneOS"
-OSVERSION="0.0.0a-REFACTOR-pregit+-b_IDT+-b_INT_HANDLER~git20251021"
+OSVERSION="0.0.0a-REFACTOR-git+scheduler~git20251220"
 
 function genIso  {
         genisoimage -R                                 \
@@ -46,6 +46,7 @@ else
     mkdir -p build/boot
     mkdir build/drivers
     mkdir build/stdlib
+    mkdir build/core
     
 
 
@@ -73,6 +74,8 @@ else
     gcc $CFlags src/kernel/kernelMain.c -o build/kernelMain.o
     gcc $CFlags src/kernel/cpuio.c -o build/cpuio.o
 
+    gcc $CFlags src/kernel/core/sched/sched.c -o build/core/sched.o
+
     # IDT / GDT / Interrupt handlers
     gcc $CFlags src/kernel/descriptor_tables/gdt/gdt.c -o build/gdt.o
     gcc $CFlags src/kernel/descriptor_tables/idt/idt.c -o build/idt.o
@@ -91,6 +94,8 @@ else
         
     # Drivers
     gcc $CFlags src/kernel/drivers/direct/vga_text/vga_text.c -o build/drivers/vga_text.o
+    gcc $CFlags src/kernel/drivers/direct/sysclock/sysclock.c -o build/drivers/sysclock.o
+    gcc $CFlags src/kernel/drivers/direct/pit/pit.c -o build/drivers/pit.o
 
     # Link kernel
     ld -T linkerfile.ld -melf_i386 -o iso/boot/kernel.elf     build/boot/multiboot_head.o \
@@ -114,12 +119,16 @@ else
                                                                                                     build/int_handle.o\
                                                                                                     build/_int_handle.o\
                                                                                                     \
+                                                                                                    build/core/sched.o\
+                                                                                                    \
                                                                                                     build/vfs.o\
                                                                                                     build/mem.o\
                                                                                                     build/kstdmem.o\
                                                                                                     build/kstring.o\
                                                                                                     \
                                                                                                     build/drivers/vga_text.o\
+                                                                                                    build/drivers/sysclock.o\
+                                                                                                    build/drivers/pit.o\
 
 
 
@@ -127,7 +136,6 @@ else
                                                                                                     
                                                                                                     
                                                                                                     
-    genIso
     # Compile standard library 
     echo "Compiling standard library"
 

@@ -6,7 +6,7 @@
 
 
 void vfs_init() {
-
+//    vfs_mount("/");
 }
 
 path_t* vfs_parse_path (char* path) {
@@ -94,4 +94,7 @@ void vfs_free_path(path_t* p) {
     }
     kfree((uint32_t)p->parts,0x1000);
     kfree((uint32_t)p,0x1000);
+}
+void vfs_mount(path_t* mount_path) {
+    
 }

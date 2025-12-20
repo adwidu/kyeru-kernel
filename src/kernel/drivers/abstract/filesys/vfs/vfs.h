@@ -51,8 +51,8 @@ typedef struct dentry {
     struct dentry* children;
     struct dentry* next_sibling;
 } dentry_t;
-
 path_t* vfs_parse_path (char* path);
 void vfs_free_path (path_t*);
 void vfs_init();
+void vfs_mount(path_t*);
 #endif

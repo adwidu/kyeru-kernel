@@ -12,7 +12,7 @@ void CMOS_select(unsigned char reg);
 
 unsigned int BCD_to_bin(unsigned int val);
 
-void read_CMOS_time();
+void read_CMOS_time(void*,void*);
 char* sysclock_get_string();
 typedef struct system_date {
     unsigned char second;

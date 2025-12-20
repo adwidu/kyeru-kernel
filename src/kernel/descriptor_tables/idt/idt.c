@@ -586,7 +586,9 @@ void IDT_Initialize() {
 
     for (int i = 0; i < 256; i++) {
         IDT_SetGate(i, (unsigned int)(interrupt_handlers[i]), 0x08, 0x8E);
+
     }
+	int_init_call_hook_array();
 
     // PIC Initialization
     outb(PIC_MASTER_COMMAND, ICW1_INIT | ICW1_ICW4);

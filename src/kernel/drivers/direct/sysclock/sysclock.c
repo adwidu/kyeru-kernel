@@ -1,16 +1,20 @@
 #include <kernel/drivers/direct/sysclock/sysclock.h>
+#include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/descriptor_tables/int_handle/int_handle.h>
 #include <kernel/cpuio.h>
-#include <kernel/memUsage/kstdmem.h>
+#include <kernel/mem/kstdmem.h>
 
 #define NMI_MASK 1<<7
 system_date_t* sysclock;
-char* time_string = "dd/MM/yyyy hh:mm:ss";
+char* time_string;
 void sysclock_init() {
-    return;
 
-    sysclock = kmalloc(sizeof(system_date_t));
-    time_string = kmalloc(20);
 
+    sysclock = kmalloc(sizeof(system_date_t) + 0x21);
+    time_string = (void*)sysclock + sizeof(system_date_t);
+    time_string = "dd/MM/yyyy hh:mm:ss";
+
+    // Init thingy
     outb(0x70, 0x8B);
     unsigned char prev = CMOS_read();
     
@@ -19,10 +23,18 @@ void sysclock_init() {
     
     outb(0x70, 0x0C);
     inb(0x71);	
+    // Set 1 hz rate
+
+    outb(0x70, 0x8A);		// set index to register A, disable NMI
+    prev=inb(0x71);	// get initial value of register A
+    outb(0x70, 0x8A);		// reset index to A
+    outb(0x71, (prev & 0xF0) | 0x0F); //write only our rate to A. Note, rate is the bottom 4 bits.
+
+
+    int_hook_call(0x28, &read_CMOS_time);
 }
 
-void read_CMOS_time() {
-    return;
+void read_CMOS_time(void* irqContext, void* irqDat) {
     bool UpdateInProgress = false;
     CMOS_select(0x0A);
     if(CMOS_read() & 0x80) {
@@ -89,8 +101,12 @@ void read_CMOS_time() {
         CMOS_select(0x32);
         sysclock->century = BCD_to_bin(CMOS_read());
     }
+    
     sysclock->weekday = (sysclock->day + 13*(sysclock->month + 1)/5 + sysclock->year + sysclock->year/4 + sysclock->century/4 + 5*sysclock->century) % 7;
-
+    
+    // Reenable IRQ 8
+    outb(0x70, 0x0C);	// select register C
+    inb(0x71);	// read and throw away
 }
 
 

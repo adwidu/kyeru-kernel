@@ -1,14 +1,15 @@
 
 // Init includes
 #include <kernel/kernelMain.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/descriptor_tables/gdt/gdt.h>
 #include <kernel/descriptor_tables/idt/idt.h>
 #include <kernel/boot/init/mem/mem.h>
 
-// Driver/Driverlike includes
-#include <kernel/drivers/abstract/filesys/vfs/vfs.h>
+// Driver/Core includes
 #include <kernel/mem/kstdmem.h>
+#include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/drivers/direct/sysclock/sysclock.h>
+#include <kernel/core/sched/sched.h>
 
 
 void kMain(void* mbd,void* mmdat) {
@@ -22,7 +23,6 @@ void kMain(void* mbd,void* mmdat) {
     IDT_Initialize();
 
     mem_migrate(mmdat); 
-
     // kernel memory allocator SELF TEST 1:
     // using allocated memory test
     
@@ -43,6 +43,7 @@ void kMain(void* mbd,void* mmdat) {
 
     if(mem != mem2) {
         sc_kprintf("Got a different address! Allocator seems to work, but is not reusing freed memory!");
+        while(1);
     }
     for(int i = 0; i < 3; i++) {
         for(int j = 0; j < 4096; j++) {
@@ -68,7 +69,7 @@ void kMain(void* mbd,void* mmdat) {
     // Filesystem init routine
 
     sc_kprintf("FileSystems....");
-
+/*
     vfs_init();
     
     path_t* parsed = vfs_parse_path("/this/is/the/..///./a/test/path");
@@ -81,10 +82,25 @@ void kMain(void* mbd,void* mmdat) {
     vfs_free_path(parsed);
 
     
-
-    while(1);
-
+*/
+    sc_kprintf("Scheduler....");
+    sysclock_init();
+    sched_Initialize();
+    sched_AddProc(&testTask_1);
+    sched_AddProc(&testTask_2);
     __asm__ volatile("sti");
+    while(1);
+}
 
 
+
+void testTask_1() {
+    while(1) {
+        sc_kprintf("Task 1");
+    }
+}
+void testTask_2() {
+    while(1) {
+        sc_kprintf("Task 2");
+    }
 }
