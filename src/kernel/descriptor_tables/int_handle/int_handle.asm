@@ -1,39 +1,6 @@
 extern int_handle_internal
 extern int_err_handle_internal
 
-%macro no_error_code_interrupt_handler 1
-global interrupt_handler_%1
-interrupt_handler_%1:
-    push dword 0x00000000   ; push 0 as error code
-    push dword %1                    ; push the interrupt number
-    jmp common_int_handle_internal    ; jump to the common handler
-%endmacro
-
-common_exception_handler:               ; the common parts of the generic interrupt handler
-    ; save the registers
-    push eax                         ; Save eax (accumulator register)
-    push ecx                         ; Save ecx (Counter register)
-    push edx                         ; Save edx (Data register)
-    push ebx                         ; Save ebx (base register)
-    push esp                         ; Save esi (source index register)
-    push ebp                         ; Save ebp (base pointer)
-    push [esp-4]
-
-    ; call the C function
-    call int_err_handle_internal
-
-    ; restore the registers
-    add esp, 4                         ; Restore eip
-    pop ebp                         ; Restore ebp (base pointer)
-    pop esp                         ; Restore edi (destination index)
-    pop ebx                         ; Restore esi (source index)
-    pop edx                         ; Restore edx (data register)
-    pop ecx                         ; Restore ecx (counter register)
-    pop eax                         ; Restore eax (accumulator)
-
-    add esp, 8
-    iret
-
 %macro error_code_interrupt_handler 1
 global interrupt_handler_%1
 interrupt_handler_%1:
@@ -41,39 +8,34 @@ interrupt_handler_%1:
     jmp common_exception_handler    ; jump to the common handler
 %endmacro
 
-common_int_handle_internal:               ; the common parts of the generic interrupt handler
+common_exception_handler:               ; the common parts of the generic interrupt handler
     ; save the registers
-    sti
-    
-    push eax                         ; Save eax (accumulator register)
-    push ebx                         ; Save ebx (base register)
-    push ecx                         ; Save ecx (counter register)
-    push edx                         ; Save edx (data register)
-    push esi                         ; Save esi (source index register)
-    push edi                         ; Save edi (destination index register)
-    push ebp                         ; Save ebp (base pointer)
-    push [esp+36]           ; Save eip
-    
-    
-    ; call the C function
-    call int_handle_internal
+    pusha
 
+    call int_err_handle_internal
 
     ; restore the registers
-    pop eax
-    mov [esp+36], eax                  ; Restore eip
-
-    pop ebp                         ; Restore ebp (base pointer)
-    pop edi                         ; Restore edi (destination index)
-    pop esi                         ; Restore esi (source index)
-    pop edx                         ; Restore edx (data register)
-    pop ecx                         ; Restore ecx (counter register)
-    pop ebx                         ; Restore ebx (base register)
-    pop eax                         ; Restore eax (accumulator)
+    popa
 
     add esp, 8
-    
-    iret
+    iretd
+%macro no_error_code_interrupt_handler 1
+global interrupt_handler_%1
+interrupt_handler_%1:
+    push dword 0x00000000   ; push 0 as error code
+    push dword %1                    ; push the interrupt number
+    jmp common_int_handle_internal    ; jump to the common handler
+%endmacro
+common_int_handle_internal:               ; the common parts of the generic interrupt handler
+    ; save the registers
+    pusha
+
+    call int_handle_internal
+
+    ; restore the registers
+    popa
+    add esp, 8
+    iretd
 error_code_interrupt_handler 0
 error_code_interrupt_handler 1
 error_code_interrupt_handler 2

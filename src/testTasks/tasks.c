@@ -2,18 +2,14 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 void testTask_1() {
-    void* tty = tty_get_new_handle();
-    sc_request_show_tty(tty);
     while(1) {
-        tty_kprintf(tty,"Task 1\n");
-        halt_cpu();
+        kprintf("A");
+        sc_poll_tty_buf();
     }
-    tty_release_handle(tty);
 }
 void testTask_2() {
-    void* tty = tty_get_new_handle();
     while(1) {
-        tty_kprintf(tty,"Task 2");
+        kprintf("B");
+        sc_poll_tty_buf();
     }
-    tty_release_handle(tty);
 }

@@ -16,20 +16,21 @@
 
 void kMain(void* mbd,void* mmdat) {
     
+    disable_interrupts();
+
+
+    mem_migrate(mmdat); 
 
     GDT_Initialize();
     IDT_Initialize();
 
-    mem_migrate(mmdat); 
     tty_handle_t* tty = tty_get_new_handle();
-    tty->current_screen_color = SCR_C_BLACK << 8 | SCR_C_LGREEN;
+    tty->current_screen_color = SCR_C_BLACK << 8 | SCR_C_BWHITE;
     tty_clear(tty);
 
-    disable_interrupts();
     kprintf("Welcome to %s!\n", OSNAME);
     kprintf("Loading version: %s\n", OSVERSION);
     
-    sc_poll_tty_buf();
     
 
     // kernel memory allocator SELF TEST 1:
@@ -52,7 +53,7 @@ void kMain(void* mbd,void* mmdat) {
 
     if(mem != mem2) {
         kprintf("Got a different address! Allocator seems to work, but is not reusing freed memory\n");
-    sc_poll_tty_buf();
+        sc_poll_tty_buf();
         while(1);
     }
     for(int i = 0; i < 3; i++) {
@@ -95,14 +96,24 @@ void kMain(void* mbd,void* mmdat) {
     
 
     */
-    kprintf("Scheduler....\n");
     sysclock_init();
+    kprintf("Scheduler....\n");
     sched_Initialize();
-    sched_AddProc(&sc_poll_tty_buf);
-    sched_AddProc(&testTask_1);
+
+
+    sched_AddProc(&testTask_1, "test1");
+    sched_AddProc(&testTask_2, "test2");
+    sched_AddProc(&sc_poll_tty_buf, "ttyPoll");
+
+    kprintf("Added tasks...\n");
+    sc_poll_tty_buf();
+
     enable_interrupts();
+    
     while(1) {
-        halt_cpu();
+    kprintf("Running kMain...\n");
+    sc_poll_tty_buf();
+    
     }
 }
 

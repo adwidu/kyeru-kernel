@@ -24,6 +24,7 @@ typedef enum SCREEN_COLOR {
 typedef struct tty_handle {
     struct tty_handle* prev;
     struct tty_handle* next;
+    bool buf_blocked;
     SCREEN_COLOR current_screen_color;
     uint32_t cursor_x;
     uint32_t cursor_y;

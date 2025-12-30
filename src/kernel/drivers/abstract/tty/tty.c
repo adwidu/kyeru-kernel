@@ -17,7 +17,6 @@ void tty_set_current_handle(void* handle) {
     tty_current_handle = (tty_handle_t*)handle;
 }
 void* tty_get_new_handle() {
-    disable_interrupts();
     if(global_tty_handles == 0x00) {
         global_tty_handles = kmalloc(sizeof(tty_handle_t));
         global_tty_handles->prev = 0x00;
@@ -47,7 +46,6 @@ void* tty_get_new_handle() {
             newHandle->scroll_offset = 0;
             for(int i = 0; i < 80*25*2; i++)
                 newHandle->buf[i] = 0x0F20;
-            enable_interrupts();
             return newHandle;
 
         }
@@ -195,13 +193,18 @@ void tty_clear_color(tty_handle_t* tty_current_handle, unsigned char bgColor, un
 
 void kprintf(const char* buffer, ...) 
 {
-
+    tty_handle_t* tty_current_handle = tty_get_current_handle();
+    if(tty_current_handle->buf_blocked) {
+        return;
+    }
     __builtin_va_list args;   
     __builtin_va_start(args, buffer);
     
     if(buffer == 0x00) {
         return;
     }
+    tty_current_handle->buf_blocked = true;
+
     for(int i = 0; buffer[i] != 0x00; i++) {
         void* value = 0x00;
         if(buffer[i] != '%') {
@@ -272,7 +275,7 @@ void kprintf(const char* buffer, ...)
                 case 'x': 
                     value = (void*)__builtin_va_arg(args, unsigned int);
                     tty_print_hex(tty_current_handle, (unsigned int)value, tty_current_handle->cursor_x, tty_current_handle->cursor_y, tty_current_handle->current_screen_color, tty_current_handle->current_screen_color);
-                    tty_current_handle->cursor_x+=4;
+                    tty_current_handle->cursor_x+=8;
                     if(tty_current_handle->cursor_x >= MAX_COLUMNS) {
                         tty_current_handle->cursor_x = 0;
                         tty_current_handle->cursor_y++;
@@ -292,22 +295,31 @@ void kprintf(const char* buffer, ...)
         }
     }
 
-    uint32_t position = tty_current_handle->cursor_y * MAX_ROWS + tty_current_handle->cursor_x ;
-    if(position+1 >= MAX_ROWS * MAX_COLUMNS) {
+    tty_current_handle->buf_blocked = false;
+    uint32_t position = (tty_current_handle->cursor_y * MAX_ROWS) + tty_current_handle->cursor_x ;
+    while(position >= MAX_ROWS * MAX_COLUMNS / 2) {
         tty_current_handle->scroll_offset++;
         tty_current_handle->cursor_y--;
-
+        tty_current_handle->cursor_x=0;
+        if(tty_current_handle->scroll_offset >= MAX_ROWS) {
+            tty_current_handle->scroll_offset = 0;
+            tty_current_handle->cursor_y = 0;
+            tty_clear(tty_current_handle);
+        }
     }
 
 }
 void tty_kprintf(tty_handle_t* handle, char* buffer, ...) {
-
+    if(handle->buf_blocked) {
+        return;
+    }
     __builtin_va_list args;   
     __builtin_va_start(args, buffer);
     
     if(buffer == 0x00) {
         return;
     }
+    handle->buf_blocked = true;
     for(int i = 0; buffer[i] != 0x00; i++) {
         void* value = 0x00;
         if(buffer[i] != '%') {
@@ -378,7 +390,7 @@ void tty_kprintf(tty_handle_t* handle, char* buffer, ...) {
                 case 'x': 
                     value = (void*)__builtin_va_arg(args, unsigned int);
                     tty_print_hex(handle, (unsigned int)value, handle->cursor_x, handle->cursor_y, handle->current_screen_color, handle->current_screen_color);
-                    handle->cursor_x+=4;
+                    handle->cursor_x+=8;
                     if(handle->cursor_x >= MAX_COLUMNS) {
                         handle->cursor_x = 0;
                         handle->cursor_y++;
@@ -397,10 +409,15 @@ void tty_kprintf(tty_handle_t* handle, char* buffer, ...) {
             }
         }
     }
+    handle->buf_blocked = true;
 
     uint32_t position = handle->cursor_y * MAX_ROWS + handle->cursor_x ;
-    if(position+1 >= MAX_ROWS * MAX_COLUMNS) {
+    if(position >= MAX_ROWS * MAX_COLUMNS / 2) {
         handle->scroll_offset++;
+        if(handle->scroll_offset >= MAX_ROWS-1) {
+            handle->scroll_offset = 0;
+            tty_clear(handle);
+        }
         handle->cursor_y--;
 
     }

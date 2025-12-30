@@ -572,24 +572,6 @@ void IDT_DisableGate(int interrupt) {
 void IDT_Initialize() {
 
     // Setup the PIC(s)
-    outb(PIC_MASTER_COMMAND, 0x11);
-    outb(PIC_SLAVE_COMMAND, 0x11);
-    outb(PIC_MASTER_DATA, 0x20);
-    outb(PIC_SLAVE_DATA, 0x28);
-    outb(PIC_MASTER_DATA, 0x04);
-    outb(PIC_MASTER_DATA, 0x01);
-    outb(PIC_MASTER_DATA, 0xFB);
-    outb(PIC_SLAVE_DATA, 0xFF);
-
-	idt_desc.limit = sizeof(idt) - 1;
-    idt_desc.base = idt;
-
-    for (int i = 0; i < 256; i++) {
-        IDT_SetGate(i, (unsigned int)(interrupt_handlers[i]), 0x08, 0x8E);
-
-    }
-	int_init_call_hook_array();
-
     // PIC Initialization
     outb(PIC_MASTER_COMMAND, ICW1_INIT | ICW1_ICW4);
     io_wait();
@@ -605,6 +587,16 @@ void IDT_Initialize() {
     io_wait();
     outb(PIC_SLAVE_DATA, ICW4_8086);
     io_wait();
+
+	idt_desc.limit = sizeof(idt) - 1;
+    idt_desc.base = idt;
+
+    for (int i = 0; i < 256; i++) {
+        IDT_SetGate(i, (unsigned int)(interrupt_handlers[i]), 0x08, 0x8E);
+
+    }
+	int_init_call_hook_array();
+
 
     outb(PIC_MASTER_DATA, 0x0); // Unmask all IRQs
     outb(PIC_SLAVE_DATA, 0x0);

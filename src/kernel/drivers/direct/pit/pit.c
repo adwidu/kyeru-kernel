@@ -6,7 +6,7 @@
 void pit_init(){ 
     outb(CommandPort, 0x36);
     io_wait();    
-    outb(Channel0Port, 0x04);
+    outb(Channel0Port, 0x08);
     io_wait();    
     outb(Channel0Port, 0x00);
     
