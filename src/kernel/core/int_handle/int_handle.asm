@@ -10,14 +10,24 @@ interrupt_handler_%1:
 
 common_exception_handler:               ; the common parts of the generic interrupt handler
     ; save the registers
-    pusha
+    pushad
+    push esp
 
     call int_err_handle_internal
+    add esp, 4
 
-    ; restore the registers
-    popa
+    pop edi
+    pop esi
+    pop ebp
+    pop esp
+    pop ebx
+    pop edx
+    pop ecx
+    pop eax
+
 
     add esp, 8
+
     iretd
 %macro no_error_code_interrupt_handler 1
 global interrupt_handler_%1
@@ -28,14 +38,16 @@ interrupt_handler_%1:
 %endmacro
 common_int_handle_internal:               ; the common parts of the generic interrupt handler
     ; save the registers
-    pusha
-
+    pushad 
+    push esp
     call int_handle_internal
-
+    add esp, 4
     ; restore the registers
-    popa
+    popad
+
     add esp, 8
     iretd
+
 error_code_interrupt_handler 0
 error_code_interrupt_handler 1
 error_code_interrupt_handler 2

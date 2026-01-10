@@ -1,7 +1,7 @@
 #include <kernel/drivers/abstract/filesys/filesys.h>
 #include <kernel/boot/init/mem/mem.h>
-#include <kernel/mem/kstring.h>
-#include <kernel/mem/kstdmem.h>
+#include <kernel/core/mem/kstring.h>
+#include <kernel/core/mem/kstdmem.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
 
@@ -36,7 +36,7 @@ path_t* vfs_parse_path (char* path) {
     while(path_char < path_length  ) {
         char* _path = kmalloc(0x1000);
         
-        memset(_path, 0, 0x1000);
+        kmemset(_path, 0, 0x1000);
         int path_part_char = 0;
         i++;
 
@@ -51,7 +51,7 @@ path_t* vfs_parse_path (char* path) {
                     path_char++;
                     path_part_char = 0;
                     p->part_count--;
-                    memset(_path, 0, 0x1000);
+                    kmemset(_path, 0, 0x1000);
                     continue;
 
                 }
@@ -59,7 +59,7 @@ path_t* vfs_parse_path (char* path) {
                     path_char++;
                     path_part_char = 0;
 
-                    memset(_path, 0, 0x1000);
+                    kmemset(_path, 0, 0x1000);
                     continue;
 
                 }

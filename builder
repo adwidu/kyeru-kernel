@@ -3,7 +3,7 @@
 # Define OS name and version
 # Read docs
 OSNAME="BeneOS"
-OSVERSION="0.0.0a-WIP-scheduler+tty~git20251230"
+OSVERSION="0.0.0a-WIP-scheduler+tty~git20260110"
 
 function genIso  {
         genisoimage -R                                 \
@@ -26,7 +26,7 @@ then
     virtualboxvm --startvm testOS
 else
     # Put GCC flags inside a variable
-    CFlags=(-m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -c -Wdiv-by-zero -Wno-pointer-to-int-cast -Waddress-of-packed-member -fno-pic -fno-pie \
+    CFlags=(-m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -msoft-float -mno-sse -mno-sse2 -mno-mmx -c -Wdiv-by-zero -Wno-pointer-to-int-cast -Waddress-of-packed-member -fno-pic -fno-pie \
                     -I./src/\
                     -include ./src/kernel/common/flags.h\
                     -include ./src/kernel/common/asm_wrap/asm_int.h\
@@ -83,15 +83,15 @@ else
     # IDT / GDT / Interrupt handlers
     gcc $CFlags src/kernel/descriptor_tables/gdt/gdt.c -o build/gdt.o
     gcc $CFlags src/kernel/descriptor_tables/idt/idt.c -o build/idt.o
-    gcc $CFlags src/kernel/descriptor_tables/int_handle/int_handle.c -o build/int_handle.o
+    gcc $CFlags src/kernel/core/int_handle/int_handle.c -o build/int_handle.o
     nasm src/kernel/descriptor_tables/gdt/gdt.asm  -f elf32 -o build/_gdt.o 
     nasm src/kernel/descriptor_tables/idt/idt.asm  -f elf32 -o build/_idt.o 
-    nasm src/kernel/descriptor_tables/int_handle/int_handle.asm  -f elf32 -o build/_int_handle.o 
+    nasm src/kernel/core/int_handle/int_handle.asm  -f elf32 -o build/_int_handle.o 
 
     # Kernel Memory handlers
     gcc $CFlags src/kernel/boot/init/mem/mem.c -o build/mem.o
-    gcc $CFlags src/kernel/mem/kstdmem.c -o build/kstdmem.o
-    gcc $CFlags src/kernel/mem/kstring.c -o build/kstring.o
+    gcc $CFlags src/kernel/core/mem/kstdmem.c -o build/kstdmem.o
+    gcc $CFlags src/kernel/core/mem/kstring.c -o build/kstring.o
 
     # Filesystem
     gcc $CFlags src/kernel/drivers/abstract/filesys/vfs/vfs.c -o build/vfs.o

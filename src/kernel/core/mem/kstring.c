@@ -1,4 +1,4 @@
-#include <kernel/mem/kstring.h>
+#include <kernel/core/mem/kstring.h>
 
 int kstrcmp(char* s1, char* s2) {
 	const unsigned char *p1 = ( const unsigned char * )s1;

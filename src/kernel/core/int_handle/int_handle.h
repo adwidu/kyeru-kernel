@@ -2,9 +2,19 @@
 #define GENERIC_INTERRUPT_HANDLER_H
 
 struct interrupt_data {
-    uint32_t edi, esi, ebp, esp_dummy, ebx, edx, ecx, eax;
-    uint32_t int_no, err;
-    uint32_t eip, cs, eflags;
+    uint32_t edi;
+    uint32_t esi;
+    uint32_t esp_dummy;
+    uint32_t ebp;
+    uint32_t ebx;
+    uint32_t edx;
+    uint32_t ecx;
+    uint32_t eax;
+    uint32_t int_no;
+    uint32_t err;
+    uint32_t eip; 
+    uint32_t cs;
+    uint32_t eflags;
 }__attribute__((packed));
 
 typedef void (*int_handle_call)(void*, void*);

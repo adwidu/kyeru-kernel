@@ -1,6 +1,7 @@
 #include <kernel/drivers/abstract/tty/tty.h>
-#include <kernel/mem/kstdmem.h>
-#include <kernel/mem/kstring.h>
+#include <kernel/core/mem/kstdmem.h>
+#include <kernel/cpuio.h>
+#include <kernel/core/mem/kstring.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
 #define MAX_COLUMNS 80
@@ -296,8 +297,8 @@ void kprintf(const char* buffer, ...)
     }
 
     tty_current_handle->buf_blocked = false;
-    uint32_t position = (tty_current_handle->cursor_y * MAX_ROWS) + tty_current_handle->cursor_x ;
-    while(position >= MAX_ROWS * MAX_COLUMNS / 2) {
+    while(tty_current_handle->cursor_y >= MAX_ROWS-1) {
+
         tty_current_handle->scroll_offset++;
         tty_current_handle->cursor_y--;
         tty_current_handle->cursor_x=0;

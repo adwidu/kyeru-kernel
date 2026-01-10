@@ -3,7 +3,7 @@
 
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
-#include <kernel/mem/kstdmem.h>
+#include <kernel/core/mem/kstdmem.h>
 #include <kernel/boot/boot_drivers/memUsage/kstdmem.h>
 
 #define PAGE_PRESENT 0x1
@@ -111,7 +111,7 @@ void map_page(uint32_t phys_addr, uint32_t virt_addr, uint32_t flags) {
         page_table = (uint32_t*)(_PageDirectory[pd_index] & 0xFFFFF000);
     } else {
         page_table = (uint32_t*)_PageTables[pd_index];
-        memset(page_table, 0, PAGE_SIZE);
+        kmemset(page_table, 0, PAGE_SIZE);
 
         _PageDirectory[pd_index] = ((uint32_t)page_table) | flags | PAGE_PRESENT;
     }
@@ -147,7 +147,7 @@ void free_page(uint32_t virt_addr) {
         page_table = (uint32_t*)(_PageDirectory[pd_index] & 0xFFFFF000);
     } else {
         page_table = (uint32_t*)_PageTables[pd_index];
-        memset(page_table, 0, PAGE_SIZE);
+        kmemset(page_table, 0, PAGE_SIZE);
 
         _PageDirectory[pd_index] = ((uint32_t)page_table);
     }

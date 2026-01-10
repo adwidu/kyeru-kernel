@@ -1,8 +1,8 @@
 #include <kernel/drivers/direct/sysclock/sysclock.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
-#include <kernel/descriptor_tables/int_handle/int_handle.h>
+#include <kernel/core/int_handle/int_handle.h>
 #include <kernel/cpuio.h>
-#include <kernel/mem/kstdmem.h>
+#include <kernel/core/mem/kstdmem.h>
 
 #define NMI_MASK 1<<7
 system_date_t* sysclock;

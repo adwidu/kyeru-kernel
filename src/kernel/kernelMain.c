@@ -6,7 +6,7 @@
 #include <kernel/boot/init/mem/mem.h>
 
 // Driver/Core includes
-#include <kernel/mem/kstdmem.h>
+#include <kernel/core/mem/kstdmem.h>
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/drivers/direct/sysclock/sysclock.h>
@@ -98,12 +98,12 @@ void kMain(void* mbd,void* mmdat) {
     */
     sysclock_init();
     kprintf("Scheduler....\n");
+    
     sched_Initialize();
 
 
     sched_AddProc(&testTask_1, "test1");
-    sched_AddProc(&testTask_2, "test2");
-    sched_AddProc(&sc_poll_tty_buf, "ttyPoll");
+    sched_AddProc(&testTask_2, "test3");
 
     kprintf("Added tasks...\n");
     sc_poll_tty_buf();
@@ -111,9 +111,9 @@ void kMain(void* mbd,void* mmdat) {
     enable_interrupts();
     
     while(1) {
-    kprintf("Running kMain...\n");
-    sc_poll_tty_buf();
-    
+        halt_cpu();
+//    	kprintf("Running kMain...\n");
+//    	sc_poll_tty_buf();
     }
 }
 

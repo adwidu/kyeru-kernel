@@ -11,26 +11,6 @@ typedef struct sched_process {
     struct sched_process* last;
 } sched_process_t;
 
-typedef struct sched_task {
-
-    struct sched_process* proc;
-    uint32_t tid; // Task ID
-    uint32_t eflags;
-    uint32_t stack;
-    uint32_t cs;
-    uint32_t eip;    // Instruction Pointer
-    uint32_t ebp;    // Base Pointer
-    uint32_t esp;    // stack Pointer
-    uint32_t edi;    // Destination Index Register
-    uint32_t esi;    // Source Index Register
-    uint32_t ebx;    // Base Register
-    uint32_t edx;    // Data Register
-    uint32_t ecx;    // Counter Register
-    uint32_t eax;    // Accumulator Register
-
-} sched_task_t;
-
-
 
 
 void sched_Initialize();

@@ -1,4 +1,4 @@
-#include <kernel/mem/kstdmem.h>
+#include <kernel/core/mem/kstdmem.h>
 #include <kernel/boot/init/mem/mem.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
@@ -8,14 +8,14 @@
 #define PAGE_FLAGS_KERNEL (PAGE_PRESENT | PAGE_RW | PAGE_KERNEL)
 #define PAGE_SIZE   4096
 
-bool memcomp(char* block1, char* block2, uint32_t compareSize) {
+bool kmemcmp(char* block1, char* block2, uint32_t compareSize) {
 	for(unsigned int i = 0; i < compareSize; i++) {
 		if(block1[i] != block2[i])
 			return false;
 	}
 	return true;
 }
-void memset(void* block, char value, uint32_t size) {
+void kmemset(void* block, uint8_t value, uint32_t size) {
 	char* ptr = (char*)block;
 	for(unsigned int i = 0; i < size; i++) {
 		ptr[i] = value;
@@ -60,4 +60,12 @@ void kfree(uint32_t ptr,uint32_t size) {
 		else {
 		}
 	}
+}
+void kmemcpy(void* dest, void* src, uint32_t blkSize) {
+    uint8_t* d = (uint8_t*)dest;
+    const uint8_t* s = (const uint8_t*)src;
+
+    for (uint32_t i = 0; i < blkSize; i++) {
+        d[i] = s[i];
+    }
 }

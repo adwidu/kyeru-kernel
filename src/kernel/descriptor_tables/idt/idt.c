@@ -1,5 +1,5 @@
 #include <kernel/descriptor_tables/idt/idt.h>
-#include <kernel/descriptor_tables/int_handle/int_handle.h>
+#include <kernel/core/int_handle/int_handle.h>
 #include <kernel/cpuio.h>
 
 #pragma region UGLY PART

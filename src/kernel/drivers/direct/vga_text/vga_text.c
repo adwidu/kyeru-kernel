@@ -37,7 +37,7 @@ void sc_poll_tty_buf() {
 
     
     for(int i = 0; i < MAX_COLUMNS*MAX_ROWS; i++) {
-        screenPtr[i] = handle->buf[i+(80*handle->scroll_offset)];
+        screenPtr[i] = handle->buf[i+(MAX_COLUMNS*handle->scroll_offset)];
     }
     sc_set_cursor_pos(handle->cursor_x, handle->cursor_y);
 }
