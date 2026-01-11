@@ -49,7 +49,7 @@ void Start(multiboot_info_t* _mbd, unsigned int _magic) {
     b_sc_kprintf("Version: %s", OSVERSION);
     
     b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", mbd->mem_upper*1024, mbd->mem_upper, mbd->mem_upper/1024);
-    if(mbd->mem_upper < 32*1024) {
+    if(mbd->mem_upper < 16*1024) {
         // A lot of print statements lol
 
 

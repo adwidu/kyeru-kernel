@@ -13,8 +13,8 @@
 
 uint32_t sched_last_id = 0;
 uint32_t sched_calls = 0;
-uint32_t default_eflags;
-uint32_t default_cs = 0x8;
+uint32_t default_eflags = 0x00200246;
+uint32_t default_cs = 0x00000008;
 sched_process_t* proc_list_head = nullptr;
 sched_process_t* current_proc = nullptr;
 
@@ -35,18 +35,10 @@ void sched_Initialize() {
     pit_init();
     int_hook_call(0x20, &sched_hook);
     
-    if(default_eflags == 0) {
-        __asm__ __volatile__ (
-            "pushf\n"
-            "pop %0\n"
-            : "=r" (default_eflags)
-        );
-        default_eflags |= (1<<9);
     
-        kprintf("Default eflags: %x\n", default_eflags);
-        kprintf("Default CS register: %x\n", default_cs);
+    kprintf("Default eflags: %x\n", default_eflags);
+    kprintf("Default CS register: %x\n", default_cs);
     
-    }
 
     kprintf("Initialized scheduler\n");
     sc_poll_tty_buf();
@@ -57,21 +49,28 @@ void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
         proc_list_head = kmalloc(sizeof(sched_process_t));
         proc_list_head->proc_entrypoint_physical = proc_entrypoint_physical;
         proc_list_head->proc_entrypoint_virtual = proc_entrypoint_physical;
+        proc_list_head->proc_name = proc_name;
         proc_list_head->next = proc_list_head;
         proc_list_head->last = proc_list_head;
         proc_list_head->task = 0;
+
         kprintf("Added process '%s' at physical address 0x%x | Created proc list\n", proc_name, (uint32_t)proc_entrypoint_physical);
         sc_poll_tty_buf();
+        sched_CreateTask(proc_list_head);
         return;
     }
     sched_process_t* newProc = kmalloc(sizeof(sched_process_t));
     newProc->proc_entrypoint_physical = proc_entrypoint_physical;
     newProc->proc_entrypoint_virtual = proc_entrypoint_physical;
+    newProc->proc_name = proc_name;
     newProc->task = 0;
     newProc->next = proc_list_head;
     proc_list_head->last->next = newProc;
     newProc->last = proc_list_head->last;
     proc_list_head->last = newProc;
+    sched_CreateTask(newProc);
+
+
     kprintf("Added process '%s' at physical address 0x%x\n", proc_name, (uint32_t)proc_entrypoint_physical);
     sc_poll_tty_buf();
 }
@@ -92,7 +91,7 @@ void sched_hook(void* irqContext, void* irqDat) {
         }
         struct interrupt_data* frame = irqDat;
 
-        if (current_proc != nullptr && current_proc->task != nullptr) {
+        if (current_proc != nullptr && current_proc->task != nullptr && !first_call) {
             
             kmemcpy(&current_proc->task->dat, irqDat, sizeof(current_proc->task->dat));
             
@@ -100,47 +99,20 @@ void sched_hook(void* irqContext, void* irqDat) {
             sc_poll_tty_buf();
 
         }
-        if((void*)current_proc->task == 0x0) {
-            current_proc->task = kmalloc(sizeof(sched_task_t));
-
-            current_proc->task->stack = (uint32_t)kmalloc(0x1000);
-            uint32_t stack_top = (uint32_t)current_proc->task->stack + 0x1000;
-            if(first_call) {
-                kmemset(&current_proc->task->dat, 0x00, sizeof(current_proc->task->dat));
-            }
-            current_proc->task->dat.eip = (uint32_t)current_proc->proc_entrypoint_virtual;
-            current_proc->task->dat.esp_dummy = stack_top;
-            current_proc->task->dat.ebp = stack_top;
-            current_proc->task->dat.eflags = default_eflags | (1<<9);
-            current_proc->task->dat.cs = default_cs;
-        }   
-        
-        
+                
         current_proc = current_proc->next;
 
-
-
-        if((void*)current_proc->task == 0x0) {
-            current_proc->task = kmalloc(sizeof(sched_task_t));
-
-            current_proc->task->stack = (uint32_t)kmalloc(0x1000);
-            uint32_t stack_top = (uint32_t)current_proc->task->stack + 0x1000;
-            if(first_call) {
-                kmemset(&current_proc->task->dat, 0x00, sizeof(current_proc->task->dat));
-            }
-            current_proc->task->dat.eip = (uint32_t)current_proc->proc_entrypoint_virtual;
-            current_proc->task->dat.esp_dummy = stack_top;
-            current_proc->task->dat.ebp = stack_top;
-            current_proc->task->dat.eflags = default_eflags | (1<<9);
-            current_proc->task->dat.cs = default_cs;
-
-        }
-        else {
-            kmemcpy(irqDat, &current_proc->task->dat,sizeof(struct interrupt_data));
-        }
+        kmemcpy(irqDat, &current_proc->task->dat,sizeof(struct interrupt_data));
         kprintf("Moving to: 0x%x (Int frame 0x%x, stack 0x%x)\n", current_proc->task->dat.eip, &current_proc->task->dat, current_proc->task->dat.ebp);
         kprintf("Current expected esp: 0x%x\n", current_proc->task->dat.esp_dummy);
         sc_poll_tty_buf();
+        __asm__ volatile (
+            "mov %0, %%esp"
+            :
+            : "r"(current_proc->task->dat.esp_dummy)
+            : "esp"
+        );
+        
     }
         
     return;
@@ -167,11 +139,28 @@ void sched_TraverseList() {
     }
     sched_process_t* iter = proc_list_head;
     int count = 0;
-    kprintf("Traversing process list:\n");
+    //kprintf("Traversing process list:\n");
     do {
-        kprintf("Process %i at physical address %x\n", count, (uint32_t)iter->proc_entrypoint_physical);
-        sc_poll_tty_buf();
+        //kprintf("Process %i at physical address %x\n", count, (uint32_t)iter->proc_entrypoint_physical);
+        //sc_poll_tty_buf();
         iter = iter->next;
         count++;
     } while((void*)iter != (void*)proc_list_head);
+}
+void sched_CreateTask(sched_process_t* proc) {
+    if((void*)proc->task == 0x0) {
+        proc->task = kmalloc(sizeof(sched_task_t));
+
+        proc->task->stack = (uint32_t)kmalloc(0x1000);
+        //kprintf("Added task for process '%s'.... %x\n", proc->proc_name, (uint32_t)proc->task->stack);
+        //sc_poll_tty_buf();
+        kmemset(&proc->task->dat, 0x00, sizeof(proc->task->dat));
+        uint32_t stack_top = proc->task->stack + 0x1000;
+        proc->task->dat.eip = (uint32_t)proc->proc_entrypoint_virtual;
+        proc->task->dat.esp_dummy = stack_top;
+        proc->task->dat.ebp = stack_top;
+        proc->task->dat.eflags = default_eflags | (1<<9);
+        proc->task->dat.cs = default_cs;
+        //sc_poll_tty_buf();
+    }
 }

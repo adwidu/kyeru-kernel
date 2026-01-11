@@ -20,4 +20,5 @@ uint32_t sched_get_call_count_internal();
 void sched_mem_map_proc(sched_process_t*);
 void sched_mem_unmap_proc(sched_process_t*);
 void sched_TraverseList();
+void sched_CreateTask(sched_process_t*);
 #endif
