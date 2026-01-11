@@ -2,8 +2,13 @@
 
 # Define OS name and version
 # Read docs
+<<<<<<< HEAD
 OSNAME="BeneOS"
 OSVERSION="0.0.0a-WIP-scheduler+tty~git20260110a"
+=======
+OSNAME="adwiduOS"
+OSVERSION="0.0.0a-WIP-scheduler+tty~git20260110"
+>>>>>>> afc5e3e2923c51b77ecfb70788f990798eb8318f
 
 function genIso  {
         genisoimage -R                                 \
