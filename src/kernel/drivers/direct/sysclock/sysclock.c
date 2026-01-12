@@ -34,7 +34,7 @@ void sysclock_init() {
     int_hook_call(0x28, &read_CMOS_time);
 }
 
-void read_CMOS_time(void* irqContext, void* irqDat) {
+uint32_t read_CMOS_time(void* irqDat) {
     bool UpdateInProgress = false;
     CMOS_select(0x0A);
     if(CMOS_read() & 0x80) {
@@ -107,6 +107,7 @@ void read_CMOS_time(void* irqContext, void* irqDat) {
     // Reenable IRQ 8
     outb(0x70, 0x0C);	// select register C
     inb(0x71);	// read and throw away
+    return 0;
 }
 
 

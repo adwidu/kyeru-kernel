@@ -3,11 +3,12 @@
 #include <kernel/cpuio.h>
 #define Channel0Port 0x40
 #define CommandPort  0x43
+#define divisor (0x0A00)
 void pit_init(){ 
-    outb(CommandPort, 0x36);
-    io_wait();    
-    outb(Channel0Port, 0x08);
-    io_wait();    
-    outb(Channel0Port, 0x00);
     
+    
+    outb(0x43, 0x36);      // channel 0, lobyte/hibyte, square wave
+    outb(0x40, divisor & 0xFF);
+    outb(0x40, divisor >> 8);
+
 }

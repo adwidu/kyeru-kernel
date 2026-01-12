@@ -17,24 +17,25 @@ void int_hook_call(uint8_t int_num, int_handle_call call) {
     hooks[int_num] = call;
 }
 
-void int_handle_internal(struct interrupt_data* data) {
-
-
-    if(hooks[data->int_no] != 0)
-    {
-        hooks[data->int_no](0, data);
-    }
-
+uint32_t int_handle_internal(struct interrupt_data* data) {
 
     // pic ack
 
     if(data->int_no >= 0x20 && data->int_no < 0x30) {
-        outb(0x20, 0x20);
         if(data->int_no >= 0x28) {
             outb(0xA0, 0x20); 
         }
+        outb(0x20, 0x20);
+        
     }
-    return;
+    uint32_t ret_val = 0;
+    if(hooks[data->int_no] != 0)
+    {
+        ret_val = hooks[data->int_no](data);
+    }
+
+
+    return ret_val;
 }
 void int_err_handle_internal(struct interrupt_data* data) {
 

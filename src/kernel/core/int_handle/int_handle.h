@@ -17,11 +17,11 @@ struct interrupt_data {
     uint32_t eflags;
 }__attribute__((packed));
 
-typedef void (*int_handle_call)(void*, void*);
+typedef uint32_t (*int_handle_call)(void*);
 void int_hook_call(uint8_t, int_handle_call);
 
 void int_init_call_hook_array();
 void _testFunc();
-void int_handle_internal(struct interrupt_data*);
+uint32_t int_handle_internal(struct interrupt_data*);
 void int_err_handle_internal(struct interrupt_data*);
 #endif

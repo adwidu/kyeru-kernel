@@ -15,7 +15,7 @@ typedef struct sched_process {
 
 void sched_Initialize();
 void sched_AddProc(void* proc_entrypoint, char* proc_name);
-void sched_hook(void*, void*);
+uint32_t sched_hook(void*);
 uint32_t sched_get_call_count_internal();
 void sched_mem_map_proc(sched_process_t*);
 void sched_mem_unmap_proc(sched_process_t*);

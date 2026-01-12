@@ -1,5 +1,9 @@
 extern int_handle_internal
 extern int_err_handle_internal
+extern kprintf
+
+test_string:
+    dd "Hello iretd: %x",0x0A,0
 
 %macro error_code_interrupt_handler 1
 global interrupt_handler_%1
@@ -42,10 +46,15 @@ common_int_handle_internal:               ; the common parts of the generic inte
     push esp
     call int_handle_internal
     add esp, 4
-    ; restore the registers
-    popad
-    ; ??????
+
+    test eax, eax 
+    jz .int_handle_end_no_switch
+
+    mov esp, eax
+
     
+.int_handle_end_no_switch:
+    popad
     add esp, 8
     iretd
 

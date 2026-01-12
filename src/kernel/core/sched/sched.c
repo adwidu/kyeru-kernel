@@ -8,7 +8,6 @@
 #include <kernel/boot/boot_drivers/vga_text/vga_text.h>
 #include <testTasks/tasks.h>
 
-#define SCHED_CALLS_THRESHOLD 50
 
 
 uint32_t sched_last_id = 0;
@@ -24,7 +23,7 @@ typedef struct sched_task {
 
     struct sched_process* proc;
     uint32_t stack;
-    struct interrupt_data dat;
+    struct interrupt_data* frame;
 
 } sched_task_t;
 
@@ -75,47 +74,30 @@ void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
     sc_poll_tty_buf();
 }
 
-void sched_hook(void* irqContext, void* irqDat) {
+uint32_t sched_hook(void* irqDat) {
     
-    struct interrupt_data* irqData = (struct interrupt_data*)irqDat;
     if((void*)proc_list_head == nullptr) {
-        return;
+        return 0;
     }
     sched_calls++;
-    if(sched_calls >= SCHED_CALLS_THRESHOLD) {
-        sched_calls = 0;
-        bool first_call = false;
-        if(current_proc == nullptr) {
-            current_proc = proc_list_head->last;
-            first_call = true;
-        }
-        struct interrupt_data* frame = irqDat;
 
-        if (current_proc != nullptr && current_proc->task != nullptr && !first_call) {
-            
-            kmemcpy(&current_proc->task->dat, irqDat, sizeof(current_proc->task->dat));
-            
-            kprintf("Current found esp: 0x%x\n", current_proc->task->dat.esp_dummy);
-            sc_poll_tty_buf();
+    sched_calls = 0;
+    bool first_call = false;
+    if(current_proc == nullptr) {
+        current_proc = proc_list_head->last;
+        first_call = true;
+    }
+    struct interrupt_data* frame = irqDat;
 
-        }
-                
-        current_proc = current_proc->next;
-
-        kmemcpy(irqDat, &current_proc->task->dat,sizeof(struct interrupt_data));
-        kprintf("Moving to: 0x%x (Int frame 0x%x, stack 0x%x)\n", current_proc->task->dat.eip, &current_proc->task->dat, current_proc->task->dat.ebp);
-        kprintf("Current expected esp: 0x%x\n", current_proc->task->dat.esp_dummy);
-        sc_poll_tty_buf();
-        __asm__ volatile (
-            "mov %0, %%esp"
-            :
-            : "r"(current_proc->task->dat.esp_dummy)
-            : "esp"
-        );
+    if (current_proc != nullptr && current_proc->task != nullptr && !first_call) {
+        current_proc->task->frame = irqDat;
         
     }
-        
-    return;
+            
+    current_proc = current_proc->next;
+
+
+    return (uint32_t)current_proc->task->frame;        
 }
 uint32_t sched_get_call_count_internal() {
     return sched_calls;
@@ -154,13 +136,25 @@ void sched_CreateTask(sched_process_t* proc) {
         proc->task->stack = (uint32_t)kmalloc(0x1000);
         //kprintf("Added task for process '%s'.... %x\n", proc->proc_name, (uint32_t)proc->task->stack);
         //sc_poll_tty_buf();
-        kmemset(&proc->task->dat, 0x00, sizeof(proc->task->dat));
+        kmemset(&proc->task->frame, 0x00, sizeof(proc->task->frame));
         uint32_t stack_top = proc->task->stack + 0x1000;
-        proc->task->dat.eip = (uint32_t)proc->proc_entrypoint_virtual;
-        proc->task->dat.esp_dummy = stack_top;
-        proc->task->dat.ebp = stack_top;
-        proc->task->dat.eflags = default_eflags | (1<<9);
-        proc->task->dat.cs = default_cs;
+
+        uint32_t* sp = (uint32_t*)stack_top;
+
+        struct interrupt_data* frame = (struct interrupt_data*)(stack_top - sizeof(struct interrupt_data));
+
+        kmemset(frame, 0, sizeof(*frame));
+
+        frame->eip      = (uint32_t)proc->proc_entrypoint_virtual;
+        frame->cs       = default_cs;
+        frame->eflags   = default_eflags | (1 << 9); // IF
+        frame->int_no   = 0;
+        frame->err = 0;
+
+        frame->esp_dummy = stack_top;
+        frame->ebp       = stack_top;
+
         //sc_poll_tty_buf();
+        proc->task->frame = frame;
     }
 }
