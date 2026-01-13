@@ -3,7 +3,7 @@
 # Define OS name and version
 # Read docs
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-REFACTOR-size_t-REMOVE-clib~git20260113"
+OSVERSION="0.0.0a-REFACTOR+size_t-REMOVE-clib~git20260113"
 
 function genIso  {
         genisoimage -R                                 \
