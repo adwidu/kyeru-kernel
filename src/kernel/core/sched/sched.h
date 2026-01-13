@@ -5,7 +5,7 @@ typedef struct sched_process {
     void* proc_entrypoint_virtual;
     void* proc_entrypoint_physical;
     char* proc_name;
-    uint32_t proc_size; // in pages
+    size_t proc_size; // in pages
     struct sched_task* task;
     struct sched_process* next;
     struct sched_process* last;
@@ -15,8 +15,8 @@ typedef struct sched_process {
 
 void sched_Initialize();
 void sched_AddProc(void* proc_entrypoint, char* proc_name);
-uint32_t sched_hook(void*);
-uint32_t sched_get_call_count_internal();
+size_t sched_hook(void*);
+size_t sched_get_call_count_internal();
 void sched_mem_map_proc(sched_process_t*);
 void sched_mem_unmap_proc(sched_process_t*);
 void sched_TraverseList();

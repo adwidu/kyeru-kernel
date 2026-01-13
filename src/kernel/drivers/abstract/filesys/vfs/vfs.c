@@ -87,13 +87,13 @@ path_t* vfs_parse_path (char* path) {
 
 void vfs_free_path(path_t* p) {
     uint32_t* a = kmalloc(0x1000);
-    kfree((uint32_t)a,0x1000);
+    kfree((size_t)a,0x1000);
 
-    for(uint32_t i = 0; i < p->part_count; i++) {
-        kfree((uint32_t)(p->parts[i]),0x1000);
+    for(size_t i = 0; i < p->part_count; i++) {
+        kfree((size_t)(p->parts[i]),0x1000);
     }
-    kfree((uint32_t)p->parts,0x1000);
-    kfree((uint32_t)p,0x1000);
+    kfree((size_t)p->parts,0x1000);
+    kfree((size_t)p,0x1000);
 }
 void vfs_mount(path_t* mount_path) {
     

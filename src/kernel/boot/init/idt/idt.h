@@ -45,5 +45,5 @@ typedef enum IDT_FLAGS
 void IDT_Initialize();
 void IDT_DisableGate(int interrupt);
 void IDT_EnableGate(int interrupt);
-void IDT_SetGate(int interrupt, uint32_t base, uint16_t segmentDescriptor, uint8_t flags);
+void IDT_SetGate(int interrupt, size_t base, uint16_t segmentDescriptor, uint8_t flags);
 #endif

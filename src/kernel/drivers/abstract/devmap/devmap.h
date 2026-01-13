@@ -7,12 +7,12 @@ typedef struct devdriver {
 } devdriver_t;
 
 typedef struct device {
-    unsigned int device_class; // Magic number to identify the device type
-    unsigned int port; // Port number for device communication, if applicable, if not, memory address
-    unsigned int flags; // Flags for device configuration
+    size_t device_class; // Magic number to identify the device type
+    size_t port; // Port number for device communication, if applicable, if not, memory address
+    size_t flags; // Flags for device configuration
     char name[256]; // Name of the device
-    unsigned int major; // Major number for device identification
-    unsigned int minor; // Minor number for device identification
+    size_t major; // Major number for device identification
+    size_t minor; // Minor number for device identification
     void* metadata; // Pointer to device-specific metadata
     char* devicefile; // Name of the device file
     devdriver_t* driver; // Pointer to device driver structure

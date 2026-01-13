@@ -5,522 +5,522 @@
 #pragma region UGLY PART
 #pragma region EXTERNS
 
-extern unsigned int interrupt_handler_0;
-extern unsigned int interrupt_handler_1;
-extern unsigned int interrupt_handler_2;
-extern unsigned int interrupt_handler_3;
-extern unsigned int interrupt_handler_4;
-extern unsigned int interrupt_handler_5;
-extern unsigned int interrupt_handler_6;
-extern unsigned int interrupt_handler_7;
-extern unsigned int interrupt_handler_8;
-extern unsigned int interrupt_handler_9;
-extern unsigned int interrupt_handler_10;
-extern unsigned int interrupt_handler_11;
-extern unsigned int interrupt_handler_12;
-extern unsigned int interrupt_handler_13;
-extern unsigned int interrupt_handler_14;
-extern unsigned int interrupt_handler_15;
-extern unsigned int interrupt_handler_16;
-extern unsigned int interrupt_handler_17;
-extern unsigned int interrupt_handler_18;
-extern unsigned int interrupt_handler_19;
-extern unsigned int interrupt_handler_20;
-extern unsigned int interrupt_handler_21;
-extern unsigned int interrupt_handler_22;
-extern unsigned int interrupt_handler_23;
-extern unsigned int interrupt_handler_24;
-extern unsigned int interrupt_handler_25;
-extern unsigned int interrupt_handler_26;
-extern unsigned int interrupt_handler_27;
-extern unsigned int interrupt_handler_28;
-extern unsigned int interrupt_handler_29;
-extern unsigned int interrupt_handler_30;
-extern unsigned int interrupt_handler_31;
-extern unsigned int interrupt_handler_32;
-extern unsigned int interrupt_handler_33;
-extern unsigned int interrupt_handler_34;
-extern unsigned int interrupt_handler_35;
-extern unsigned int interrupt_handler_36;
-extern unsigned int interrupt_handler_37;
-extern unsigned int interrupt_handler_38;
-extern unsigned int interrupt_handler_39;
-extern unsigned int interrupt_handler_40;
-extern unsigned int interrupt_handler_41;
-extern unsigned int interrupt_handler_42;
-extern unsigned int interrupt_handler_43;
-extern unsigned int interrupt_handler_44;
-extern unsigned int interrupt_handler_45;
-extern unsigned int interrupt_handler_46;
-extern unsigned int interrupt_handler_47;
-extern unsigned int interrupt_handler_48;
-extern unsigned int interrupt_handler_49;
-extern unsigned int interrupt_handler_50;
-extern unsigned int interrupt_handler_51;
-extern unsigned int interrupt_handler_52;
-extern unsigned int interrupt_handler_53;
-extern unsigned int interrupt_handler_54;
-extern unsigned int interrupt_handler_55;
-extern unsigned int interrupt_handler_56;
-extern unsigned int interrupt_handler_57;
-extern unsigned int interrupt_handler_58;
-extern unsigned int interrupt_handler_59;
-extern unsigned int interrupt_handler_60;
-extern unsigned int interrupt_handler_61;
-extern unsigned int interrupt_handler_62;
-extern unsigned int interrupt_handler_63;
-extern unsigned int interrupt_handler_64;
-extern unsigned int interrupt_handler_65;
-extern unsigned int interrupt_handler_66;
-extern unsigned int interrupt_handler_67;
-extern unsigned int interrupt_handler_68;
-extern unsigned int interrupt_handler_68;
-extern unsigned int interrupt_handler_70;
-extern unsigned int interrupt_handler_71;
-extern unsigned int interrupt_handler_72;
-extern unsigned int interrupt_handler_73;
-extern unsigned int interrupt_handler_74;
-extern unsigned int interrupt_handler_75;
-extern unsigned int interrupt_handler_76;
-extern unsigned int interrupt_handler_77;
-extern unsigned int interrupt_handler_78;
-extern unsigned int interrupt_handler_79;
-extern unsigned int interrupt_handler_80;
-extern unsigned int interrupt_handler_81;
-extern unsigned int interrupt_handler_82;
-extern unsigned int interrupt_handler_83;
-extern unsigned int interrupt_handler_84;
-extern unsigned int interrupt_handler_85;
-extern unsigned int interrupt_handler_86;
-extern unsigned int interrupt_handler_87;
-extern unsigned int interrupt_handler_88;
-extern unsigned int interrupt_handler_89;
-extern unsigned int interrupt_handler_90;
-extern unsigned int interrupt_handler_91;
-extern unsigned int interrupt_handler_92;
-extern unsigned int interrupt_handler_93;
-extern unsigned int interrupt_handler_94;
-extern unsigned int interrupt_handler_95;
-extern unsigned int interrupt_handler_96;
-extern unsigned int interrupt_handler_97;
-extern unsigned int interrupt_handler_98;
-extern unsigned int interrupt_handler_99;
-extern unsigned int interrupt_handler_100;
-extern unsigned int interrupt_handler_101;
-extern unsigned int interrupt_handler_102;
-extern unsigned int interrupt_handler_103;
-extern unsigned int interrupt_handler_104;
-extern unsigned int interrupt_handler_105;
-extern unsigned int interrupt_handler_106;
-extern unsigned int interrupt_handler_107;
-extern unsigned int interrupt_handler_108;
-extern unsigned int interrupt_handler_109;
-extern unsigned int interrupt_handler_110;
-extern unsigned int interrupt_handler_111;
-extern unsigned int interrupt_handler_112;
-extern unsigned int interrupt_handler_113;
-extern unsigned int interrupt_handler_114;
-extern unsigned int interrupt_handler_115;
-extern unsigned int interrupt_handler_116;
-extern unsigned int interrupt_handler_117;
-extern unsigned int interrupt_handler_118;
-extern unsigned int interrupt_handler_119;
-extern unsigned int interrupt_handler_120;
-extern unsigned int interrupt_handler_121;
-extern unsigned int interrupt_handler_122;
-extern unsigned int interrupt_handler_123;
-extern unsigned int interrupt_handler_124;
-extern unsigned int interrupt_handler_125;
-extern unsigned int interrupt_handler_126;
-extern unsigned int interrupt_handler_127;
-extern unsigned int interrupt_handler_128;
-extern unsigned int interrupt_handler_129;
-extern unsigned int interrupt_handler_130;
-extern unsigned int interrupt_handler_131;
-extern unsigned int interrupt_handler_132;
-extern unsigned int interrupt_handler_133;
-extern unsigned int interrupt_handler_134;
-extern unsigned int interrupt_handler_135;
-extern unsigned int interrupt_handler_136;
-extern unsigned int interrupt_handler_137;
-extern unsigned int interrupt_handler_138;
-extern unsigned int interrupt_handler_139;
-extern unsigned int interrupt_handler_140;
-extern unsigned int interrupt_handler_141;
-extern unsigned int interrupt_handler_142;
-extern unsigned int interrupt_handler_143;
-extern unsigned int interrupt_handler_144;
-extern unsigned int interrupt_handler_145;
-extern unsigned int interrupt_handler_146;
-extern unsigned int interrupt_handler_147;
-extern unsigned int interrupt_handler_148;
-extern unsigned int interrupt_handler_149;
-extern unsigned int interrupt_handler_150;
-extern unsigned int interrupt_handler_151;
-extern unsigned int interrupt_handler_152;
-extern unsigned int interrupt_handler_153;
-extern unsigned int interrupt_handler_154;
-extern unsigned int interrupt_handler_155;
-extern unsigned int interrupt_handler_156;
-extern unsigned int interrupt_handler_157;
-extern unsigned int interrupt_handler_158;
-extern unsigned int interrupt_handler_159;
-extern unsigned int interrupt_handler_160;
-extern unsigned int interrupt_handler_161;
-extern unsigned int interrupt_handler_162;
-extern unsigned int interrupt_handler_163;
-extern unsigned int interrupt_handler_164;
-extern unsigned int interrupt_handler_165;
-extern unsigned int interrupt_handler_166;
-extern unsigned int interrupt_handler_167;
-extern unsigned int interrupt_handler_168;
-extern unsigned int interrupt_handler_169;
-extern unsigned int interrupt_handler_170;
-extern unsigned int interrupt_handler_171;
-extern unsigned int interrupt_handler_172;
-extern unsigned int interrupt_handler_173;
-extern unsigned int interrupt_handler_174;
-extern unsigned int interrupt_handler_175;
-extern unsigned int interrupt_handler_176;
-extern unsigned int interrupt_handler_177;
-extern unsigned int interrupt_handler_178;
-extern unsigned int interrupt_handler_179;
-extern unsigned int interrupt_handler_180;
-extern unsigned int interrupt_handler_181;
-extern unsigned int interrupt_handler_182;
-extern unsigned int interrupt_handler_183;
-extern unsigned int interrupt_handler_184;
-extern unsigned int interrupt_handler_185;
-extern unsigned int interrupt_handler_186;
-extern unsigned int interrupt_handler_187;
-extern unsigned int interrupt_handler_188;
-extern unsigned int interrupt_handler_189;
-extern unsigned int interrupt_handler_190;
-extern unsigned int interrupt_handler_191;
-extern unsigned int interrupt_handler_192;
-extern unsigned int interrupt_handler_193;
-extern unsigned int interrupt_handler_194;
-extern unsigned int interrupt_handler_195;
-extern unsigned int interrupt_handler_196;
-extern unsigned int interrupt_handler_197;
-extern unsigned int interrupt_handler_198;
-extern unsigned int interrupt_handler_199;
-extern unsigned int interrupt_handler_200;
-extern unsigned int interrupt_handler_201;
-extern unsigned int interrupt_handler_202;
-extern unsigned int interrupt_handler_203;
-extern unsigned int interrupt_handler_204;
-extern unsigned int interrupt_handler_205;
-extern unsigned int interrupt_handler_206;
-extern unsigned int interrupt_handler_207;
-extern unsigned int interrupt_handler_208;
-extern unsigned int interrupt_handler_209;
-extern unsigned int interrupt_handler_210;
-extern unsigned int interrupt_handler_211;
-extern unsigned int interrupt_handler_212;
-extern unsigned int interrupt_handler_213;
-extern unsigned int interrupt_handler_214;
-extern unsigned int interrupt_handler_215;
-extern unsigned int interrupt_handler_216;
-extern unsigned int interrupt_handler_217;
-extern unsigned int interrupt_handler_218;
-extern unsigned int interrupt_handler_219;
-extern unsigned int interrupt_handler_220;
-extern unsigned int interrupt_handler_221;
-extern unsigned int interrupt_handler_222;
-extern unsigned int interrupt_handler_223;
-extern unsigned int interrupt_handler_224;
-extern unsigned int interrupt_handler_225;
-extern unsigned int interrupt_handler_226;
-extern unsigned int interrupt_handler_227;
-extern unsigned int interrupt_handler_228;
-extern unsigned int interrupt_handler_229;
-extern unsigned int interrupt_handler_230;
-extern unsigned int interrupt_handler_231;
-extern unsigned int interrupt_handler_232;
-extern unsigned int interrupt_handler_233;
-extern unsigned int interrupt_handler_234;
-extern unsigned int interrupt_handler_235;
-extern unsigned int interrupt_handler_236;
-extern unsigned int interrupt_handler_237;
-extern unsigned int interrupt_handler_238;
-extern unsigned int interrupt_handler_239;
-extern unsigned int interrupt_handler_240;
-extern unsigned int interrupt_handler_241;
-extern unsigned int interrupt_handler_242;
-extern unsigned int interrupt_handler_243;
-extern unsigned int interrupt_handler_244;
-extern unsigned int interrupt_handler_245;
-extern unsigned int interrupt_handler_246;
-extern unsigned int interrupt_handler_247;
-extern unsigned int interrupt_handler_248;
-extern unsigned int interrupt_handler_249;
-extern unsigned int interrupt_handler_250;
-extern unsigned int interrupt_handler_251;
-extern unsigned int interrupt_handler_252;
-extern unsigned int interrupt_handler_253;
-extern unsigned int interrupt_handler_254;
-extern unsigned int interrupt_handler_255;
+extern size_t interrupt_handler_0;
+extern size_t interrupt_handler_1;
+extern size_t interrupt_handler_2;
+extern size_t interrupt_handler_3;
+extern size_t interrupt_handler_4;
+extern size_t interrupt_handler_5;
+extern size_t interrupt_handler_6;
+extern size_t interrupt_handler_7;
+extern size_t interrupt_handler_8;
+extern size_t interrupt_handler_9;
+extern size_t interrupt_handler_10;
+extern size_t interrupt_handler_11;
+extern size_t interrupt_handler_12;
+extern size_t interrupt_handler_13;
+extern size_t interrupt_handler_14;
+extern size_t interrupt_handler_15;
+extern size_t interrupt_handler_16;
+extern size_t interrupt_handler_17;
+extern size_t interrupt_handler_18;
+extern size_t interrupt_handler_19;
+extern size_t interrupt_handler_20;
+extern size_t interrupt_handler_21;
+extern size_t interrupt_handler_22;
+extern size_t interrupt_handler_23;
+extern size_t interrupt_handler_24;
+extern size_t interrupt_handler_25;
+extern size_t interrupt_handler_26;
+extern size_t interrupt_handler_27;
+extern size_t interrupt_handler_28;
+extern size_t interrupt_handler_29;
+extern size_t interrupt_handler_30;
+extern size_t interrupt_handler_31;
+extern size_t interrupt_handler_32;
+extern size_t interrupt_handler_33;
+extern size_t interrupt_handler_34;
+extern size_t interrupt_handler_35;
+extern size_t interrupt_handler_36;
+extern size_t interrupt_handler_37;
+extern size_t interrupt_handler_38;
+extern size_t interrupt_handler_39;
+extern size_t interrupt_handler_40;
+extern size_t interrupt_handler_41;
+extern size_t interrupt_handler_42;
+extern size_t interrupt_handler_43;
+extern size_t interrupt_handler_44;
+extern size_t interrupt_handler_45;
+extern size_t interrupt_handler_46;
+extern size_t interrupt_handler_47;
+extern size_t interrupt_handler_48;
+extern size_t interrupt_handler_49;
+extern size_t interrupt_handler_50;
+extern size_t interrupt_handler_51;
+extern size_t interrupt_handler_52;
+extern size_t interrupt_handler_53;
+extern size_t interrupt_handler_54;
+extern size_t interrupt_handler_55;
+extern size_t interrupt_handler_56;
+extern size_t interrupt_handler_57;
+extern size_t interrupt_handler_58;
+extern size_t interrupt_handler_59;
+extern size_t interrupt_handler_60;
+extern size_t interrupt_handler_61;
+extern size_t interrupt_handler_62;
+extern size_t interrupt_handler_63;
+extern size_t interrupt_handler_64;
+extern size_t interrupt_handler_65;
+extern size_t interrupt_handler_66;
+extern size_t interrupt_handler_67;
+extern size_t interrupt_handler_68;
+extern size_t interrupt_handler_68;
+extern size_t interrupt_handler_70;
+extern size_t interrupt_handler_71;
+extern size_t interrupt_handler_72;
+extern size_t interrupt_handler_73;
+extern size_t interrupt_handler_74;
+extern size_t interrupt_handler_75;
+extern size_t interrupt_handler_76;
+extern size_t interrupt_handler_77;
+extern size_t interrupt_handler_78;
+extern size_t interrupt_handler_79;
+extern size_t interrupt_handler_80;
+extern size_t interrupt_handler_81;
+extern size_t interrupt_handler_82;
+extern size_t interrupt_handler_83;
+extern size_t interrupt_handler_84;
+extern size_t interrupt_handler_85;
+extern size_t interrupt_handler_86;
+extern size_t interrupt_handler_87;
+extern size_t interrupt_handler_88;
+extern size_t interrupt_handler_89;
+extern size_t interrupt_handler_90;
+extern size_t interrupt_handler_91;
+extern size_t interrupt_handler_92;
+extern size_t interrupt_handler_93;
+extern size_t interrupt_handler_94;
+extern size_t interrupt_handler_95;
+extern size_t interrupt_handler_96;
+extern size_t interrupt_handler_97;
+extern size_t interrupt_handler_98;
+extern size_t interrupt_handler_99;
+extern size_t interrupt_handler_100;
+extern size_t interrupt_handler_101;
+extern size_t interrupt_handler_102;
+extern size_t interrupt_handler_103;
+extern size_t interrupt_handler_104;
+extern size_t interrupt_handler_105;
+extern size_t interrupt_handler_106;
+extern size_t interrupt_handler_107;
+extern size_t interrupt_handler_108;
+extern size_t interrupt_handler_109;
+extern size_t interrupt_handler_110;
+extern size_t interrupt_handler_111;
+extern size_t interrupt_handler_112;
+extern size_t interrupt_handler_113;
+extern size_t interrupt_handler_114;
+extern size_t interrupt_handler_115;
+extern size_t interrupt_handler_116;
+extern size_t interrupt_handler_117;
+extern size_t interrupt_handler_118;
+extern size_t interrupt_handler_119;
+extern size_t interrupt_handler_120;
+extern size_t interrupt_handler_121;
+extern size_t interrupt_handler_122;
+extern size_t interrupt_handler_123;
+extern size_t interrupt_handler_124;
+extern size_t interrupt_handler_125;
+extern size_t interrupt_handler_126;
+extern size_t interrupt_handler_127;
+extern size_t interrupt_handler_128;
+extern size_t interrupt_handler_129;
+extern size_t interrupt_handler_130;
+extern size_t interrupt_handler_131;
+extern size_t interrupt_handler_132;
+extern size_t interrupt_handler_133;
+extern size_t interrupt_handler_134;
+extern size_t interrupt_handler_135;
+extern size_t interrupt_handler_136;
+extern size_t interrupt_handler_137;
+extern size_t interrupt_handler_138;
+extern size_t interrupt_handler_139;
+extern size_t interrupt_handler_140;
+extern size_t interrupt_handler_141;
+extern size_t interrupt_handler_142;
+extern size_t interrupt_handler_143;
+extern size_t interrupt_handler_144;
+extern size_t interrupt_handler_145;
+extern size_t interrupt_handler_146;
+extern size_t interrupt_handler_147;
+extern size_t interrupt_handler_148;
+extern size_t interrupt_handler_149;
+extern size_t interrupt_handler_150;
+extern size_t interrupt_handler_151;
+extern size_t interrupt_handler_152;
+extern size_t interrupt_handler_153;
+extern size_t interrupt_handler_154;
+extern size_t interrupt_handler_155;
+extern size_t interrupt_handler_156;
+extern size_t interrupt_handler_157;
+extern size_t interrupt_handler_158;
+extern size_t interrupt_handler_159;
+extern size_t interrupt_handler_160;
+extern size_t interrupt_handler_161;
+extern size_t interrupt_handler_162;
+extern size_t interrupt_handler_163;
+extern size_t interrupt_handler_164;
+extern size_t interrupt_handler_165;
+extern size_t interrupt_handler_166;
+extern size_t interrupt_handler_167;
+extern size_t interrupt_handler_168;
+extern size_t interrupt_handler_169;
+extern size_t interrupt_handler_170;
+extern size_t interrupt_handler_171;
+extern size_t interrupt_handler_172;
+extern size_t interrupt_handler_173;
+extern size_t interrupt_handler_174;
+extern size_t interrupt_handler_175;
+extern size_t interrupt_handler_176;
+extern size_t interrupt_handler_177;
+extern size_t interrupt_handler_178;
+extern size_t interrupt_handler_179;
+extern size_t interrupt_handler_180;
+extern size_t interrupt_handler_181;
+extern size_t interrupt_handler_182;
+extern size_t interrupt_handler_183;
+extern size_t interrupt_handler_184;
+extern size_t interrupt_handler_185;
+extern size_t interrupt_handler_186;
+extern size_t interrupt_handler_187;
+extern size_t interrupt_handler_188;
+extern size_t interrupt_handler_189;
+extern size_t interrupt_handler_190;
+extern size_t interrupt_handler_191;
+extern size_t interrupt_handler_192;
+extern size_t interrupt_handler_193;
+extern size_t interrupt_handler_194;
+extern size_t interrupt_handler_195;
+extern size_t interrupt_handler_196;
+extern size_t interrupt_handler_197;
+extern size_t interrupt_handler_198;
+extern size_t interrupt_handler_199;
+extern size_t interrupt_handler_200;
+extern size_t interrupt_handler_201;
+extern size_t interrupt_handler_202;
+extern size_t interrupt_handler_203;
+extern size_t interrupt_handler_204;
+extern size_t interrupt_handler_205;
+extern size_t interrupt_handler_206;
+extern size_t interrupt_handler_207;
+extern size_t interrupt_handler_208;
+extern size_t interrupt_handler_209;
+extern size_t interrupt_handler_210;
+extern size_t interrupt_handler_211;
+extern size_t interrupt_handler_212;
+extern size_t interrupt_handler_213;
+extern size_t interrupt_handler_214;
+extern size_t interrupt_handler_215;
+extern size_t interrupt_handler_216;
+extern size_t interrupt_handler_217;
+extern size_t interrupt_handler_218;
+extern size_t interrupt_handler_219;
+extern size_t interrupt_handler_220;
+extern size_t interrupt_handler_221;
+extern size_t interrupt_handler_222;
+extern size_t interrupt_handler_223;
+extern size_t interrupt_handler_224;
+extern size_t interrupt_handler_225;
+extern size_t interrupt_handler_226;
+extern size_t interrupt_handler_227;
+extern size_t interrupt_handler_228;
+extern size_t interrupt_handler_229;
+extern size_t interrupt_handler_230;
+extern size_t interrupt_handler_231;
+extern size_t interrupt_handler_232;
+extern size_t interrupt_handler_233;
+extern size_t interrupt_handler_234;
+extern size_t interrupt_handler_235;
+extern size_t interrupt_handler_236;
+extern size_t interrupt_handler_237;
+extern size_t interrupt_handler_238;
+extern size_t interrupt_handler_239;
+extern size_t interrupt_handler_240;
+extern size_t interrupt_handler_241;
+extern size_t interrupt_handler_242;
+extern size_t interrupt_handler_243;
+extern size_t interrupt_handler_244;
+extern size_t interrupt_handler_245;
+extern size_t interrupt_handler_246;
+extern size_t interrupt_handler_247;
+extern size_t interrupt_handler_248;
+extern size_t interrupt_handler_249;
+extern size_t interrupt_handler_250;
+extern size_t interrupt_handler_251;
+extern size_t interrupt_handler_252;
+extern size_t interrupt_handler_253;
+extern size_t interrupt_handler_254;
+extern size_t interrupt_handler_255;
 #pragma endregion
 
 #pragma region ARRAY
-unsigned int interrupt_handlers[256] = {
-	(unsigned int)&interrupt_handler_0,
-	(unsigned int)&interrupt_handler_1,
-	(unsigned int)&interrupt_handler_2,
-	(unsigned int)&interrupt_handler_3,
-	(unsigned int)&interrupt_handler_4,
-	(unsigned int)&interrupt_handler_5,
-	(unsigned int)&interrupt_handler_6,
-	(unsigned int)&interrupt_handler_7,
-	(unsigned int)&interrupt_handler_8,
-	(unsigned int)&interrupt_handler_9,
-	(unsigned int)&interrupt_handler_10,
-	(unsigned int)&interrupt_handler_11,
-	(unsigned int)&interrupt_handler_12,
-	(unsigned int)&interrupt_handler_13,
-	(unsigned int)&interrupt_handler_14,
-	(unsigned int)&interrupt_handler_15,
-	(unsigned int)&interrupt_handler_16,
-	(unsigned int)&interrupt_handler_17,
-	(unsigned int)&interrupt_handler_18,
-	(unsigned int)&interrupt_handler_19,
-	(unsigned int)&interrupt_handler_20,
-	(unsigned int)&interrupt_handler_21,
-	(unsigned int)&interrupt_handler_22,
-	(unsigned int)&interrupt_handler_23,
-	(unsigned int)&interrupt_handler_24,
-	(unsigned int)&interrupt_handler_25,
-	(unsigned int)&interrupt_handler_26,
-	(unsigned int)&interrupt_handler_27,
-	(unsigned int)&interrupt_handler_28,
-	(unsigned int)&interrupt_handler_29,
-	(unsigned int)&interrupt_handler_30,
-	(unsigned int)&interrupt_handler_31,
-	(unsigned int)&interrupt_handler_32,
-	(unsigned int)&interrupt_handler_33,
-	(unsigned int)&interrupt_handler_34,
-	(unsigned int)&interrupt_handler_35,
-	(unsigned int)&interrupt_handler_36,
-	(unsigned int)&interrupt_handler_37,
-	(unsigned int)&interrupt_handler_38,
-	(unsigned int)&interrupt_handler_39,
-	(unsigned int)&interrupt_handler_40,
-	(unsigned int)&interrupt_handler_41,
-	(unsigned int)&interrupt_handler_42,
-	(unsigned int)&interrupt_handler_43,
-	(unsigned int)&interrupt_handler_44,
-	(unsigned int)&interrupt_handler_45,
-	(unsigned int)&interrupt_handler_46,
-	(unsigned int)&interrupt_handler_47,
-	(unsigned int)&interrupt_handler_48,
-	(unsigned int)&interrupt_handler_49,
-	(unsigned int)&interrupt_handler_50,
-	(unsigned int)&interrupt_handler_51,
-	(unsigned int)&interrupt_handler_52,
-	(unsigned int)&interrupt_handler_53,
-	(unsigned int)&interrupt_handler_54,
-	(unsigned int)&interrupt_handler_55,
-	(unsigned int)&interrupt_handler_56,
-	(unsigned int)&interrupt_handler_57,
-	(unsigned int)&interrupt_handler_58,
-	(unsigned int)&interrupt_handler_59,
-	(unsigned int)&interrupt_handler_60,
-	(unsigned int)&interrupt_handler_61,
-	(unsigned int)&interrupt_handler_62,
-	(unsigned int)&interrupt_handler_63,
-	(unsigned int)&interrupt_handler_64,
-	(unsigned int)&interrupt_handler_65,
-	(unsigned int)&interrupt_handler_66,
-	(unsigned int)&interrupt_handler_67,
-	(unsigned int)&interrupt_handler_68,
-	(unsigned int)&interrupt_handler_68,
-	(unsigned int)&interrupt_handler_70,
-	(unsigned int)&interrupt_handler_71,
-	(unsigned int)&interrupt_handler_72,
-	(unsigned int)&interrupt_handler_73,
-	(unsigned int)&interrupt_handler_74,
-	(unsigned int)&interrupt_handler_75,
-	(unsigned int)&interrupt_handler_76,
-	(unsigned int)&interrupt_handler_77,
-	(unsigned int)&interrupt_handler_78,
-	(unsigned int)&interrupt_handler_79,
-	(unsigned int)&interrupt_handler_80,
-	(unsigned int)&interrupt_handler_81,
-	(unsigned int)&interrupt_handler_82,
-	(unsigned int)&interrupt_handler_83,
-	(unsigned int)&interrupt_handler_84,
-	(unsigned int)&interrupt_handler_85,
-	(unsigned int)&interrupt_handler_86,
-	(unsigned int)&interrupt_handler_87,
-	(unsigned int)&interrupt_handler_88,
-	(unsigned int)&interrupt_handler_89,
-	(unsigned int)&interrupt_handler_90,
-	(unsigned int)&interrupt_handler_91,
-	(unsigned int)&interrupt_handler_92,
-	(unsigned int)&interrupt_handler_93,
-	(unsigned int)&interrupt_handler_94,
-	(unsigned int)&interrupt_handler_95,
-	(unsigned int)&interrupt_handler_96,
-	(unsigned int)&interrupt_handler_97,
-	(unsigned int)&interrupt_handler_98,
-	(unsigned int)&interrupt_handler_99,
-	(unsigned int)&interrupt_handler_100,
-	(unsigned int)&interrupt_handler_101,
-	(unsigned int)&interrupt_handler_102,
-	(unsigned int)&interrupt_handler_103,
-	(unsigned int)&interrupt_handler_104,
-	(unsigned int)&interrupt_handler_105,
-	(unsigned int)&interrupt_handler_106,
-	(unsigned int)&interrupt_handler_107,
-	(unsigned int)&interrupt_handler_108,
-	(unsigned int)&interrupt_handler_109,
-	(unsigned int)&interrupt_handler_110,
-	(unsigned int)&interrupt_handler_111,
-	(unsigned int)&interrupt_handler_112,
-	(unsigned int)&interrupt_handler_113,
-	(unsigned int)&interrupt_handler_114,
-	(unsigned int)&interrupt_handler_115,
-	(unsigned int)&interrupt_handler_116,
-	(unsigned int)&interrupt_handler_117,
-	(unsigned int)&interrupt_handler_118,
-	(unsigned int)&interrupt_handler_119,
-	(unsigned int)&interrupt_handler_120,
-	(unsigned int)&interrupt_handler_121,
-	(unsigned int)&interrupt_handler_122,
-	(unsigned int)&interrupt_handler_123,
-	(unsigned int)&interrupt_handler_124,
-	(unsigned int)&interrupt_handler_125,
-	(unsigned int)&interrupt_handler_126,
-	(unsigned int)&interrupt_handler_127,
-	(unsigned int)&interrupt_handler_128,
-	(unsigned int)&interrupt_handler_129,
-	(unsigned int)&interrupt_handler_130,
-	(unsigned int)&interrupt_handler_131,
-	(unsigned int)&interrupt_handler_132,
-	(unsigned int)&interrupt_handler_133,
-	(unsigned int)&interrupt_handler_134,
-	(unsigned int)&interrupt_handler_135,
-	(unsigned int)&interrupt_handler_136,
-	(unsigned int)&interrupt_handler_137,
-	(unsigned int)&interrupt_handler_138,
-	(unsigned int)&interrupt_handler_139,
-	(unsigned int)&interrupt_handler_140,
-	(unsigned int)&interrupt_handler_141,
-	(unsigned int)&interrupt_handler_142,
-	(unsigned int)&interrupt_handler_143,
-	(unsigned int)&interrupt_handler_144,
-	(unsigned int)&interrupt_handler_145,
-	(unsigned int)&interrupt_handler_146,
-	(unsigned int)&interrupt_handler_147,
-	(unsigned int)&interrupt_handler_148,
-	(unsigned int)&interrupt_handler_149,
-	(unsigned int)&interrupt_handler_150,
-	(unsigned int)&interrupt_handler_151,
-	(unsigned int)&interrupt_handler_152,
-	(unsigned int)&interrupt_handler_153,
-	(unsigned int)&interrupt_handler_154,
-	(unsigned int)&interrupt_handler_155,
-	(unsigned int)&interrupt_handler_156,
-	(unsigned int)&interrupt_handler_157,
-	(unsigned int)&interrupt_handler_158,
-	(unsigned int)&interrupt_handler_159,
-	(unsigned int)&interrupt_handler_160,
-	(unsigned int)&interrupt_handler_161,
-	(unsigned int)&interrupt_handler_162,
-	(unsigned int)&interrupt_handler_163,
-	(unsigned int)&interrupt_handler_164,
-	(unsigned int)&interrupt_handler_165,
-	(unsigned int)&interrupt_handler_166,
-	(unsigned int)&interrupt_handler_167,
-	(unsigned int)&interrupt_handler_168,
-	(unsigned int)&interrupt_handler_169,
-	(unsigned int)&interrupt_handler_170,
-	(unsigned int)&interrupt_handler_171,
-	(unsigned int)&interrupt_handler_172,
-	(unsigned int)&interrupt_handler_173,
-	(unsigned int)&interrupt_handler_174,
-	(unsigned int)&interrupt_handler_175,
-	(unsigned int)&interrupt_handler_176,
-	(unsigned int)&interrupt_handler_177,
-	(unsigned int)&interrupt_handler_178,
-	(unsigned int)&interrupt_handler_179,
-	(unsigned int)&interrupt_handler_180,
-	(unsigned int)&interrupt_handler_181,
-	(unsigned int)&interrupt_handler_182,
-	(unsigned int)&interrupt_handler_183,
-	(unsigned int)&interrupt_handler_184,
-	(unsigned int)&interrupt_handler_185,
-	(unsigned int)&interrupt_handler_186,
-	(unsigned int)&interrupt_handler_187,
-	(unsigned int)&interrupt_handler_188,
-	(unsigned int)&interrupt_handler_189,
-	(unsigned int)&interrupt_handler_190,
-	(unsigned int)&interrupt_handler_191,
-	(unsigned int)&interrupt_handler_192,
-	(unsigned int)&interrupt_handler_193,
-	(unsigned int)&interrupt_handler_194,
-	(unsigned int)&interrupt_handler_195,
-	(unsigned int)&interrupt_handler_196,
-	(unsigned int)&interrupt_handler_197,
-	(unsigned int)&interrupt_handler_198,
-	(unsigned int)&interrupt_handler_199,
-	(unsigned int)&interrupt_handler_200,
-	(unsigned int)&interrupt_handler_201,
-	(unsigned int)&interrupt_handler_202,
-	(unsigned int)&interrupt_handler_203,
-	(unsigned int)&interrupt_handler_204,
-	(unsigned int)&interrupt_handler_205,
-	(unsigned int)&interrupt_handler_206,
-	(unsigned int)&interrupt_handler_207,
-	(unsigned int)&interrupt_handler_208,
-	(unsigned int)&interrupt_handler_209,
-	(unsigned int)&interrupt_handler_210,
-	(unsigned int)&interrupt_handler_211,
-	(unsigned int)&interrupt_handler_212,
-	(unsigned int)&interrupt_handler_213,
-	(unsigned int)&interrupt_handler_214,
-	(unsigned int)&interrupt_handler_215,
-	(unsigned int)&interrupt_handler_216,
-	(unsigned int)&interrupt_handler_217,
-	(unsigned int)&interrupt_handler_218,
-	(unsigned int)&interrupt_handler_219,
-	(unsigned int)&interrupt_handler_220,
-	(unsigned int)&interrupt_handler_221,
-	(unsigned int)&interrupt_handler_222,
-	(unsigned int)&interrupt_handler_223,
-	(unsigned int)&interrupt_handler_224,
-	(unsigned int)&interrupt_handler_225,
-	(unsigned int)&interrupt_handler_226,
-	(unsigned int)&interrupt_handler_227,
-	(unsigned int)&interrupt_handler_228,
-	(unsigned int)&interrupt_handler_229,
-	(unsigned int)&interrupt_handler_230,
-	(unsigned int)&interrupt_handler_231,
-	(unsigned int)&interrupt_handler_232,
-	(unsigned int)&interrupt_handler_233,
-	(unsigned int)&interrupt_handler_234,
-	(unsigned int)&interrupt_handler_235,
-	(unsigned int)&interrupt_handler_236,
-	(unsigned int)&interrupt_handler_237,
-	(unsigned int)&interrupt_handler_238,
-	(unsigned int)&interrupt_handler_239,
-	(unsigned int)&interrupt_handler_240,
-	(unsigned int)&interrupt_handler_241,
-	(unsigned int)&interrupt_handler_242,
-	(unsigned int)&interrupt_handler_243,
-	(unsigned int)&interrupt_handler_244,
-	(unsigned int)&interrupt_handler_245,
-	(unsigned int)&interrupt_handler_246,
-	(unsigned int)&interrupt_handler_247,
-	(unsigned int)&interrupt_handler_248,
-	(unsigned int)&interrupt_handler_249,
-	(unsigned int)&interrupt_handler_250,
-	(unsigned int)&interrupt_handler_251,
-	(unsigned int)&interrupt_handler_252,
-	(unsigned int)&interrupt_handler_253,
-	(unsigned int)&interrupt_handler_254,
-	(unsigned int)&interrupt_handler_255
+size_t interrupt_handlers[256] = {
+	(size_t)&interrupt_handler_0,
+	(size_t)&interrupt_handler_1,
+	(size_t)&interrupt_handler_2,
+	(size_t)&interrupt_handler_3,
+	(size_t)&interrupt_handler_4,
+	(size_t)&interrupt_handler_5,
+	(size_t)&interrupt_handler_6,
+	(size_t)&interrupt_handler_7,
+	(size_t)&interrupt_handler_8,
+	(size_t)&interrupt_handler_9,
+	(size_t)&interrupt_handler_10,
+	(size_t)&interrupt_handler_11,
+	(size_t)&interrupt_handler_12,
+	(size_t)&interrupt_handler_13,
+	(size_t)&interrupt_handler_14,
+	(size_t)&interrupt_handler_15,
+	(size_t)&interrupt_handler_16,
+	(size_t)&interrupt_handler_17,
+	(size_t)&interrupt_handler_18,
+	(size_t)&interrupt_handler_19,
+	(size_t)&interrupt_handler_20,
+	(size_t)&interrupt_handler_21,
+	(size_t)&interrupt_handler_22,
+	(size_t)&interrupt_handler_23,
+	(size_t)&interrupt_handler_24,
+	(size_t)&interrupt_handler_25,
+	(size_t)&interrupt_handler_26,
+	(size_t)&interrupt_handler_27,
+	(size_t)&interrupt_handler_28,
+	(size_t)&interrupt_handler_29,
+	(size_t)&interrupt_handler_30,
+	(size_t)&interrupt_handler_31,
+	(size_t)&interrupt_handler_32,
+	(size_t)&interrupt_handler_33,
+	(size_t)&interrupt_handler_34,
+	(size_t)&interrupt_handler_35,
+	(size_t)&interrupt_handler_36,
+	(size_t)&interrupt_handler_37,
+	(size_t)&interrupt_handler_38,
+	(size_t)&interrupt_handler_39,
+	(size_t)&interrupt_handler_40,
+	(size_t)&interrupt_handler_41,
+	(size_t)&interrupt_handler_42,
+	(size_t)&interrupt_handler_43,
+	(size_t)&interrupt_handler_44,
+	(size_t)&interrupt_handler_45,
+	(size_t)&interrupt_handler_46,
+	(size_t)&interrupt_handler_47,
+	(size_t)&interrupt_handler_48,
+	(size_t)&interrupt_handler_49,
+	(size_t)&interrupt_handler_50,
+	(size_t)&interrupt_handler_51,
+	(size_t)&interrupt_handler_52,
+	(size_t)&interrupt_handler_53,
+	(size_t)&interrupt_handler_54,
+	(size_t)&interrupt_handler_55,
+	(size_t)&interrupt_handler_56,
+	(size_t)&interrupt_handler_57,
+	(size_t)&interrupt_handler_58,
+	(size_t)&interrupt_handler_59,
+	(size_t)&interrupt_handler_60,
+	(size_t)&interrupt_handler_61,
+	(size_t)&interrupt_handler_62,
+	(size_t)&interrupt_handler_63,
+	(size_t)&interrupt_handler_64,
+	(size_t)&interrupt_handler_65,
+	(size_t)&interrupt_handler_66,
+	(size_t)&interrupt_handler_67,
+	(size_t)&interrupt_handler_68,
+	(size_t)&interrupt_handler_68,
+	(size_t)&interrupt_handler_70,
+	(size_t)&interrupt_handler_71,
+	(size_t)&interrupt_handler_72,
+	(size_t)&interrupt_handler_73,
+	(size_t)&interrupt_handler_74,
+	(size_t)&interrupt_handler_75,
+	(size_t)&interrupt_handler_76,
+	(size_t)&interrupt_handler_77,
+	(size_t)&interrupt_handler_78,
+	(size_t)&interrupt_handler_79,
+	(size_t)&interrupt_handler_80,
+	(size_t)&interrupt_handler_81,
+	(size_t)&interrupt_handler_82,
+	(size_t)&interrupt_handler_83,
+	(size_t)&interrupt_handler_84,
+	(size_t)&interrupt_handler_85,
+	(size_t)&interrupt_handler_86,
+	(size_t)&interrupt_handler_87,
+	(size_t)&interrupt_handler_88,
+	(size_t)&interrupt_handler_89,
+	(size_t)&interrupt_handler_90,
+	(size_t)&interrupt_handler_91,
+	(size_t)&interrupt_handler_92,
+	(size_t)&interrupt_handler_93,
+	(size_t)&interrupt_handler_94,
+	(size_t)&interrupt_handler_95,
+	(size_t)&interrupt_handler_96,
+	(size_t)&interrupt_handler_97,
+	(size_t)&interrupt_handler_98,
+	(size_t)&interrupt_handler_99,
+	(size_t)&interrupt_handler_100,
+	(size_t)&interrupt_handler_101,
+	(size_t)&interrupt_handler_102,
+	(size_t)&interrupt_handler_103,
+	(size_t)&interrupt_handler_104,
+	(size_t)&interrupt_handler_105,
+	(size_t)&interrupt_handler_106,
+	(size_t)&interrupt_handler_107,
+	(size_t)&interrupt_handler_108,
+	(size_t)&interrupt_handler_109,
+	(size_t)&interrupt_handler_110,
+	(size_t)&interrupt_handler_111,
+	(size_t)&interrupt_handler_112,
+	(size_t)&interrupt_handler_113,
+	(size_t)&interrupt_handler_114,
+	(size_t)&interrupt_handler_115,
+	(size_t)&interrupt_handler_116,
+	(size_t)&interrupt_handler_117,
+	(size_t)&interrupt_handler_118,
+	(size_t)&interrupt_handler_119,
+	(size_t)&interrupt_handler_120,
+	(size_t)&interrupt_handler_121,
+	(size_t)&interrupt_handler_122,
+	(size_t)&interrupt_handler_123,
+	(size_t)&interrupt_handler_124,
+	(size_t)&interrupt_handler_125,
+	(size_t)&interrupt_handler_126,
+	(size_t)&interrupt_handler_127,
+	(size_t)&interrupt_handler_128,
+	(size_t)&interrupt_handler_129,
+	(size_t)&interrupt_handler_130,
+	(size_t)&interrupt_handler_131,
+	(size_t)&interrupt_handler_132,
+	(size_t)&interrupt_handler_133,
+	(size_t)&interrupt_handler_134,
+	(size_t)&interrupt_handler_135,
+	(size_t)&interrupt_handler_136,
+	(size_t)&interrupt_handler_137,
+	(size_t)&interrupt_handler_138,
+	(size_t)&interrupt_handler_139,
+	(size_t)&interrupt_handler_140,
+	(size_t)&interrupt_handler_141,
+	(size_t)&interrupt_handler_142,
+	(size_t)&interrupt_handler_143,
+	(size_t)&interrupt_handler_144,
+	(size_t)&interrupt_handler_145,
+	(size_t)&interrupt_handler_146,
+	(size_t)&interrupt_handler_147,
+	(size_t)&interrupt_handler_148,
+	(size_t)&interrupt_handler_149,
+	(size_t)&interrupt_handler_150,
+	(size_t)&interrupt_handler_151,
+	(size_t)&interrupt_handler_152,
+	(size_t)&interrupt_handler_153,
+	(size_t)&interrupt_handler_154,
+	(size_t)&interrupt_handler_155,
+	(size_t)&interrupt_handler_156,
+	(size_t)&interrupt_handler_157,
+	(size_t)&interrupt_handler_158,
+	(size_t)&interrupt_handler_159,
+	(size_t)&interrupt_handler_160,
+	(size_t)&interrupt_handler_161,
+	(size_t)&interrupt_handler_162,
+	(size_t)&interrupt_handler_163,
+	(size_t)&interrupt_handler_164,
+	(size_t)&interrupt_handler_165,
+	(size_t)&interrupt_handler_166,
+	(size_t)&interrupt_handler_167,
+	(size_t)&interrupt_handler_168,
+	(size_t)&interrupt_handler_169,
+	(size_t)&interrupt_handler_170,
+	(size_t)&interrupt_handler_171,
+	(size_t)&interrupt_handler_172,
+	(size_t)&interrupt_handler_173,
+	(size_t)&interrupt_handler_174,
+	(size_t)&interrupt_handler_175,
+	(size_t)&interrupt_handler_176,
+	(size_t)&interrupt_handler_177,
+	(size_t)&interrupt_handler_178,
+	(size_t)&interrupt_handler_179,
+	(size_t)&interrupt_handler_180,
+	(size_t)&interrupt_handler_181,
+	(size_t)&interrupt_handler_182,
+	(size_t)&interrupt_handler_183,
+	(size_t)&interrupt_handler_184,
+	(size_t)&interrupt_handler_185,
+	(size_t)&interrupt_handler_186,
+	(size_t)&interrupt_handler_187,
+	(size_t)&interrupt_handler_188,
+	(size_t)&interrupt_handler_189,
+	(size_t)&interrupt_handler_190,
+	(size_t)&interrupt_handler_191,
+	(size_t)&interrupt_handler_192,
+	(size_t)&interrupt_handler_193,
+	(size_t)&interrupt_handler_194,
+	(size_t)&interrupt_handler_195,
+	(size_t)&interrupt_handler_196,
+	(size_t)&interrupt_handler_197,
+	(size_t)&interrupt_handler_198,
+	(size_t)&interrupt_handler_199,
+	(size_t)&interrupt_handler_200,
+	(size_t)&interrupt_handler_201,
+	(size_t)&interrupt_handler_202,
+	(size_t)&interrupt_handler_203,
+	(size_t)&interrupt_handler_204,
+	(size_t)&interrupt_handler_205,
+	(size_t)&interrupt_handler_206,
+	(size_t)&interrupt_handler_207,
+	(size_t)&interrupt_handler_208,
+	(size_t)&interrupt_handler_209,
+	(size_t)&interrupt_handler_210,
+	(size_t)&interrupt_handler_211,
+	(size_t)&interrupt_handler_212,
+	(size_t)&interrupt_handler_213,
+	(size_t)&interrupt_handler_214,
+	(size_t)&interrupt_handler_215,
+	(size_t)&interrupt_handler_216,
+	(size_t)&interrupt_handler_217,
+	(size_t)&interrupt_handler_218,
+	(size_t)&interrupt_handler_219,
+	(size_t)&interrupt_handler_220,
+	(size_t)&interrupt_handler_221,
+	(size_t)&interrupt_handler_222,
+	(size_t)&interrupt_handler_223,
+	(size_t)&interrupt_handler_224,
+	(size_t)&interrupt_handler_225,
+	(size_t)&interrupt_handler_226,
+	(size_t)&interrupt_handler_227,
+	(size_t)&interrupt_handler_228,
+	(size_t)&interrupt_handler_229,
+	(size_t)&interrupt_handler_230,
+	(size_t)&interrupt_handler_231,
+	(size_t)&interrupt_handler_232,
+	(size_t)&interrupt_handler_233,
+	(size_t)&interrupt_handler_234,
+	(size_t)&interrupt_handler_235,
+	(size_t)&interrupt_handler_236,
+	(size_t)&interrupt_handler_237,
+	(size_t)&interrupt_handler_238,
+	(size_t)&interrupt_handler_239,
+	(size_t)&interrupt_handler_240,
+	(size_t)&interrupt_handler_241,
+	(size_t)&interrupt_handler_242,
+	(size_t)&interrupt_handler_243,
+	(size_t)&interrupt_handler_244,
+	(size_t)&interrupt_handler_245,
+	(size_t)&interrupt_handler_246,
+	(size_t)&interrupt_handler_247,
+	(size_t)&interrupt_handler_248,
+	(size_t)&interrupt_handler_249,
+	(size_t)&interrupt_handler_250,
+	(size_t)&interrupt_handler_251,
+	(size_t)&interrupt_handler_252,
+	(size_t)&interrupt_handler_253,
+	(size_t)&interrupt_handler_254,
+	(size_t)&interrupt_handler_255
 };
 #pragma endregion
 #pragma endregion
@@ -547,19 +547,16 @@ unsigned int interrupt_handlers[256] = {
 struct IDT_entry __attribute__((aligned(16))) idt[256];
 struct IDT_descriptor idt_desc;
 
-void __attribute__((cdecl)) IDT_load(unsigned int);
+void __attribute__((cdecl)) IDT_load(size_t);
 
-void IDT_SetGate(int interrupt, unsigned int base, unsigned short segmentDescriptor, unsigned char flags){
+void IDT_SetGate(int interrupt, size_t base, unsigned short segmentDescriptor, unsigned char flags){
     idt[interrupt].base_low = base & 0xFFFF;
     idt[interrupt].base_high = (base >> 16) & 0xFFFF;
 
-    // Set the selector
     idt[interrupt].sel = segmentDescriptor;
 
-    // Set the always0 field
     idt[interrupt].always0 = 0;
 
-    // Set the flags
     idt[interrupt].flags = flags;
 }
 
@@ -592,7 +589,7 @@ void IDT_Initialize() {
     idt_desc.base = idt;
 
     for (int i = 0; i < 256; i++) {
-        IDT_SetGate(i, (unsigned int)(interrupt_handlers[i]), 0x08, 0x8E);
+        IDT_SetGate(i, (size_t)(interrupt_handlers[i]), 0x08, 0x8E);
 
     }
 	int_init_call_hook_array();
@@ -601,6 +598,6 @@ void IDT_Initialize() {
     outb(PIC_MASTER_DATA, 0x0); // Unmask all IRQs
     outb(PIC_SLAVE_DATA, 0x0);
 
-    IDT_load((unsigned int)&idt_desc);
+    IDT_load((size_t)&idt_desc);
 
 }

@@ -12,7 +12,7 @@ struct GDT_entry {
 
 struct GDT_Descriptor{
     uint16_t limit;
-    uint32_t base;
+    size_t base;
 } __attribute__((packed));
 
 void b_GDT_Initialize();

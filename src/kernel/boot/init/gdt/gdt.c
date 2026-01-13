@@ -35,7 +35,7 @@ void GDT_Initialize() {
     };
 
     // Set GDTR
-    struct GDT_Descriptor gdtr = {sizeof(gdt) - 1, (uint32_t) &gdt};
+    struct GDT_Descriptor gdtr = {sizeof(gdt) - 1, (size_t) &gdt};
     GDT_load(&gdtr);
 
     // Reload the data segment registers (DS, ES, FS, GS, SS)

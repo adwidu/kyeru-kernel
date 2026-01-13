@@ -10,10 +10,10 @@
 
 
 
-uint32_t sched_last_id = 0;
-uint32_t sched_calls = 0;
-uint32_t default_eflags = 0x00200246;
-uint32_t default_cs = 0x00000008;
+size_t sched_last_id = 0;
+size_t sched_calls = 0;
+size_t default_eflags = 0x00200246;
+size_t default_cs = 0x00000008;
 sched_process_t* proc_list_head = nullptr;
 sched_process_t* current_proc = nullptr;
 
@@ -22,7 +22,7 @@ sched_process_t* current_proc = nullptr;
 typedef struct sched_task {
 
     struct sched_process* proc;
-    uint32_t stack;
+    size_t stack;
     struct interrupt_data* frame;
 
 } sched_task_t;
@@ -53,7 +53,7 @@ void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
         proc_list_head->last = proc_list_head;
         proc_list_head->task = 0;
 
-        kprintf("Added process '%s' at physical address 0x%x | Created proc list\n", proc_name, (uint32_t)proc_entrypoint_physical);
+        kprintf("Added process '%s' at physical address 0x%x | Created proc list\n", proc_name, (size_t)proc_entrypoint_physical);
         sc_poll_tty_buf();
         sched_CreateTask(proc_list_head);
         return;
@@ -70,11 +70,11 @@ void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
     sched_CreateTask(newProc);
 
 
-    kprintf("Added process '%s' at physical address 0x%x\n", proc_name, (uint32_t)proc_entrypoint_physical);
+    kprintf("Added process '%s' at physical address 0x%x\n", proc_name, (size_t)proc_entrypoint_physical);
     sc_poll_tty_buf();
 }
 
-uint32_t sched_hook(void* irqDat) {
+size_t sched_hook(void* irqDat) {
     
     if((void*)proc_list_head == nullptr) {
         return 0;
@@ -97,16 +97,16 @@ uint32_t sched_hook(void* irqDat) {
     current_proc = current_proc->next;
 
 
-    return (uint32_t)current_proc->task->frame;        
+    return (size_t)current_proc->task->frame;        
 }
-uint32_t sched_get_call_count_internal() {
+size_t sched_get_call_count_internal() {
     return sched_calls;
 }
 
 void sched_mem_map_proc(sched_process_t* proc) {
     for(int i = 0; i < proc->proc_size; i++) {
-        map_page_noset(((uint32_t)proc->proc_entrypoint_physical) + (i * 0x1000), (i * 0x1000), 0x03);
-        kprintf("Mapped page %i for process at virtual address %x | First dword: %x", i, (i * 0x1000), *((uint32_t*)((i * 0x1000))));
+        map_page_noset(((size_t)proc->proc_entrypoint_physical) + (i * 0x1000), (i * 0x1000), 0x03);
+        kprintf("Mapped page %i for process at virtual address %x | First dword: %x", i, (i * 0x1000), *((size_t*)((i * 0x1000))));
     }
 }
 void sched_mem_unmap_proc(sched_process_t* proc) {
@@ -123,7 +123,7 @@ void sched_TraverseList() {
     int count = 0;
     //kprintf("Traversing process list:\n");
     do {
-        //kprintf("Process %i at physical address %x\n", count, (uint32_t)iter->proc_entrypoint_physical);
+        //kprintf("Process %i at physical address %x\n", count, (size_t)iter->proc_entrypoint_physical);
         //sc_poll_tty_buf();
         iter = iter->next;
         count++;
@@ -133,19 +133,19 @@ void sched_CreateTask(sched_process_t* proc) {
     if((void*)proc->task == 0x0) {
         proc->task = kmalloc(sizeof(sched_task_t));
 
-        proc->task->stack = (uint32_t)kmalloc(0x1000);
-        //kprintf("Added task for process '%s'.... %x\n", proc->proc_name, (uint32_t)proc->task->stack);
+        proc->task->stack = (size_t)kmalloc(0x1000);
+        //kprintf("Added task for process '%s'.... %x\n", proc->proc_name, (size_t)proc->task->stack);
         //sc_poll_tty_buf();
         kmemset(&proc->task->frame, 0x00, sizeof(proc->task->frame));
-        uint32_t stack_top = proc->task->stack + 0x1000;
+        size_t stack_top = proc->task->stack + 0x1000;
 
-        uint32_t* sp = (uint32_t*)stack_top;
+        size_t* sp = (size_t*)stack_top;
 
         struct interrupt_data* frame = (struct interrupt_data*)(stack_top - sizeof(struct interrupt_data));
 
         kmemset(frame, 0, sizeof(*frame));
 
-        frame->eip      = (uint32_t)proc->proc_entrypoint_virtual;
+        frame->eip      = (size_t)proc->proc_entrypoint_virtual;
         frame->cs       = default_cs;
         frame->eflags   = default_eflags | (1 << 9); // IF
         frame->int_no   = 0;

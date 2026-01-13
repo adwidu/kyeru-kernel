@@ -4,7 +4,6 @@
 #define NULL ((void*)0)
 #define true 1
 #define false 0
-
 typedef unsigned int uint32_t;
 typedef unsigned short uint16_t;
 typedef unsigned char uint8_t;
@@ -16,6 +15,7 @@ typedef struct uint64 {
     uint32_t high;
     uint32_t low;
 } __attribute__((packed)) uint64_t;
+#define size_t uint32_t
 
 extern char kernel_physical_start[];
 extern char kernel_physical_end[];

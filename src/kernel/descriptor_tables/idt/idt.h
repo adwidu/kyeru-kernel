@@ -10,13 +10,11 @@ struct IDT_entry {
     uint16_t base_high;  // Upper 16 bits of handler function address
 } __attribute__((packed));
 
-// Struct for IDT pointer
 struct IDT_descriptor {
-    uint16_t limit;    // Size of IDT
-    struct IDT_entry* base;     // Base address of IDT
+    uint16_t limit;   
+    struct IDT_entry* base;    
 } __attribute__((packed));
 
-// Define macros for setting flags in IDT entries
 #define IDT_PRESENT_BIT 0x80
 #define IDT_RING0 0x00
 #define IDT_RING3 0x60
@@ -45,5 +43,5 @@ typedef enum IDT_FLAGS
 void IDT_Initialize();
 void IDT_DisableGate(int interrupt);
 void IDT_EnableGate(int interrupt);
-void IDT_SetGate(int interrupt, uint32_t base, uint16_t segmentDescriptor, uint8_t flags);
+void IDT_SetGate(int interrupt, size_t base, uint16_t segmentDescriptor, uint8_t flags);
 #endif

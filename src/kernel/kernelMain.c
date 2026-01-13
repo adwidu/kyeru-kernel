@@ -18,7 +18,6 @@ void kMain(void* mbd,void* mmdat) {
     
     disable_interrupts();
 
-
     mem_migrate(mmdat); 
 
     GDT_Initialize();
@@ -77,25 +76,7 @@ void kMain(void* mbd,void* mmdat) {
     }
     kfree((uint32_t)mem, 4096 * 3);
     kfree((uint32_t)mem2, 4096 * 3);
-    // Filesystem init routine
 
-    kprintf("FileSystems....\n");
-    sc_poll_tty_buf();
-/*
-    vfs_init();
-    
-    path_t* parsed = vfs_parse_path("/this/is/the/..///./a/test/path");
-    sc_kprintf(parsed->is_absolute ? "Path is absolute" : "Path is relative");
-    sc_kprintf(parsed->parse_correct ? "Path is wrong" : "Path is right");
-    sc_kprintf("Path nodes: %i", parsed->part_count);
-    for (uint32_t i = 0; i < parsed->part_count; i++) {
-        sc_kprintf("Part %i: %s", i, parsed->parts[i]);
-    }
-    vfs_free_path(parsed);
-
-    
-
-    */
     sysclock_init();
     kprintf("Scheduler....\n");
     
@@ -112,8 +93,6 @@ void kMain(void* mbd,void* mmdat) {
     
     while(1) {
         halt_cpu();
-//    	kprintf("Running kMain...\n");
-//    	sc_poll_tty_buf();
     }
 }
 

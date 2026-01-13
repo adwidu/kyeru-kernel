@@ -8,14 +8,14 @@
 #define PAGE_FLAGS_KERNEL (PAGE_PRESENT | PAGE_RW | PAGE_KERNEL)
 #define PAGE_SIZE   4096
 
-bool kmemcmp(char* block1, char* block2, uint32_t compareSize) {
+bool kmemcmp(char* block1, char* block2, size_t compareSize) {
 	for(unsigned int i = 0; i < compareSize; i++) {
 		if(block1[i] != block2[i])
 			return false;
 	}
 	return true;
 }
-void kmemset(void* block, uint8_t value, uint32_t size) {
+void kmemset(void* block, uint8_t value, size_t size) {
 	char* ptr = (char*)block;
 	for(unsigned int i = 0; i < size; i++) {
 		ptr[i] = value;
@@ -23,10 +23,10 @@ void kmemset(void* block, uint8_t value, uint32_t size) {
 }
 
 
-void* kmalloc(uint32_t size) {
+void* kmalloc(size_t size) {
 	if(size == 0)
 		return 0x00;
-	uint32_t* initAddr = 0x00000000;
+	size_t* initAddr = 0x00000000;
 	if(size % PAGE_SIZE != 0) {
 		size = (size + PAGE_SIZE) & 0xFFFFF000;
 	}

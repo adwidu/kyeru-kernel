@@ -3,7 +3,7 @@
 # Define OS name and version
 # Read docs
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-ADD-scheduler+tty~git20260112"
+OSVERSION="0.0.0a-REFACTOR-size_t-REMOVE-clib~git20260113"
 
 function genIso  {
         genisoimage -R                                 \
@@ -37,11 +37,6 @@ else
                     -DOSVERSION=\"$OSVERSION\" \
                     -DHANG_ON_EXCEPTION)
 
-    stdlib=("build/stdlib/printf.o"\
-                 "build/stdlib/clrscr.o"\
-                 "build/stdlib/scanf.o"\
-                 "build/stdlib/dev.o")
-    
     
     echo "Cleaning previous build files"
     rm -rf build/*
@@ -143,15 +138,7 @@ else
 
                                                                                                     
                                                                                                     
-                                                                                                    
-    # Compile standard library 
-    echo "Compiling standard library"
-
-    gcc $CFlags --shared -fPIC src/lib/printf.c -o build/stdlib/printf.o
-    gcc $CFlags --shared -fPIC src/lib/scanf.c -o build/stdlib/scanf.o
-    gcc $CFlags --shared -fPIC src/lib/clrscr.c -o build/stdlib/clrscr.o
-    gcc $CFlags --shared -fPIC src/lib/dev.c -o build/stdlib/dev.o
-
+                                                       
     rm disassembly.s                              
     rm symbols.txt                         
 

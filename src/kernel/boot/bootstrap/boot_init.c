@@ -10,11 +10,11 @@
 #include <kernel/kernelMain.h>
 
 multiboot_info_t* mbd;
-unsigned int magic;
+uint32_t magic;
 
 
 
-void Start(multiboot_info_t* _mbd, unsigned int _magic) {
+void Start(multiboot_info_t* _mbd, uint32_t _magic) {
     b_GDT_Initialize();
 
     magic = _magic;

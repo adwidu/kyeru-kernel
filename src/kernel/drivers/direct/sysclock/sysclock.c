@@ -34,7 +34,7 @@ void sysclock_init() {
     int_hook_call(0x28, &read_CMOS_time);
 }
 
-uint32_t read_CMOS_time(void* irqDat) {
+size_t read_CMOS_time(void* irqDat) {
     bool UpdateInProgress = false;
     CMOS_select(0x0A);
     if(CMOS_read() & 0x80) {
@@ -111,20 +111,20 @@ uint32_t read_CMOS_time(void* irqDat) {
 }
 
 
-void CMOS_select(unsigned char reg) {
+void CMOS_select(uint8_t reg) {
     outb(0x70, NMI_MASK | reg & 0b01111111);
     io_wait();
 }
-void CMOS_write(unsigned char val) {
+void CMOS_write(uint8_t val) {
     outb(0x71, val);
     io_wait();
 }
-unsigned char CMOS_read() {
-    char val = inb(0x71);
+uint8_t CMOS_read() {
+    uint32_t val = inb(0x71);
     io_wait();
     return val;
 }
-unsigned int BCD_to_bin(unsigned int val) {
+uint32_t BCD_to_bin(uint32_t val) {
     return ((val / 16) * 10 + (val % 16));
 }
 

@@ -68,9 +68,9 @@ void tty_release_handle(void* handle) {
     for(int i = 0; i < 80*25*2; i++) {
         tty_current_handle->buf[i] = 0x0000;
     }
-    for(uint32_t i = (uint32_t)tty_current_handle & 0xFFFFF000; i < ((uint32_t)tty_current_handle + 0x1000) & 0xFFFFF000; i++) {
+    for(size_t i = (size_t)tty_current_handle & 0xFFFFF000; i < ((size_t)tty_current_handle + 0x1000) & 0xFFFFF000; i++) {
         if(((uint8_t*)tty_current_handle)[i] != 0x00) return;
-        kfree((uint32_t)tty_current_handle,1);
+        kfree((size_t)tty_current_handle,1);
 
     }
 
@@ -78,7 +78,7 @@ void tty_release_handle(void* handle) {
 
 
 void tty_print_char(tty_handle_t* tty_current_handle, char toPrint, uint32_t positionX, uint32_t positionY, SCREEN_COLOR bgColor, SCREEN_COLOR fgColor) {
-    uint32_t position = (positionY+tty_current_handle->scroll_offset)* MAX_COLUMNS + positionX;
+    size_t position = (positionY+tty_current_handle->scroll_offset)* MAX_COLUMNS + positionX;
     
     uint8_t attribute = (bgColor & 0xF0) | fgColor;
     uint16_t* scPointer = (uint16_t*)tty_current_handle->buf;

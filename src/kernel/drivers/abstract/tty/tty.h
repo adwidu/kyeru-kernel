@@ -26,8 +26,8 @@ typedef struct tty_handle {
     struct tty_handle* next;
     bool buf_blocked;
     SCREEN_COLOR current_screen_color;
-    uint32_t cursor_x;
-    uint32_t cursor_y;
+    uint8_t cursor_x;
+    uint8_t cursor_y;
     uint32_t scroll_offset;
     uint16_t buf[80*25*2]; // 2 pages of buffer
 } tty_handle_t;

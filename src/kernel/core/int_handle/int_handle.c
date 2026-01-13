@@ -17,7 +17,7 @@ void int_hook_call(uint8_t int_num, int_handle_call call) {
     hooks[int_num] = call;
 }
 
-uint32_t int_handle_internal(struct interrupt_data* data) {
+size_t int_handle_internal(struct interrupt_data* data) {
 
     // pic ack
 
@@ -28,7 +28,7 @@ uint32_t int_handle_internal(struct interrupt_data* data) {
         outb(0x20, 0x20);
         
     }
-    uint32_t ret_val = 0;
+    size_t ret_val = 0;
     if(hooks[data->int_no] != 0)
     {
         ret_val = hooks[data->int_no](data);

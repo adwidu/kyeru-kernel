@@ -1,8 +1,3 @@
-// VGA Text Mode Driver for Pre-Kernel Environment
-// Provides basic text output functionalities using VGA text mode.
-// Direct driver, intended to use during boot before higher-level drivers are initialized
-// Doesnt use a direct "driver model" or video buffer, it just uses the default BIOS VGA text memory location.
-
 #include <kernel/boot/boot_drivers/vga_text/vga_text.h>
 #include <kernel/boot/bootstrap/cpuio.h>
 
