@@ -3,7 +3,7 @@
 # Define OS name and version
 # Read docs
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-REFACTOR+builderScript-REMOVE-fs~git20260113"
+OSVERSION="0.0.0a-REFACTOR+builderScript~git20260113"
 
 # Put GCC flags inside a variable
 CFlags=(-c\
@@ -149,15 +149,15 @@ function compile {
                                                                                                 build/test/tasks.o
 }
 
+function disassembly {
+    rm disassembly.s                              
+    rm symbols.txt                         
 
-
-                                                                                                    
-                                                                                                    
-                                                       
-rm disassembly.s                              
-rm symbols.txt                         
-
-objdump -M intel -D iso/boot/kernel.elf >> disassembly.s
-readelf -Ws  iso/boot/kernel.elf >> symbols.txt
-genIso
+    objdump -M intel -D iso/boot/kernel.elf >> disassembly.s
+    readelf -Ws  iso/boot/kernel.elf >> symbols.txt
+}
+clean
+compile
+disassembly
+run
 
