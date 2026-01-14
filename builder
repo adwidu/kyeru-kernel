@@ -87,8 +87,10 @@ function compileCFiles {
     for _file in ${files}
     do
         mkdir -p "${BuildDir}/$(dirname "$_file")"
-        echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
-        gcc ${CFlags[@]} ${SrcDir}/$_file -o ${BuildDir}/${_file}.o
+        if [[ ! -f "${BuildDir}/${_file}.o" || "${SrcDir}/$_file" -nt "${BuildDir}/${_file}.o" ]]; then
+            echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
+            gcc ${CFlags[@]} ${SrcDir}/$_file -o ${BuildDir}/${_file}.o
+        fi
     done
 
 }
@@ -98,8 +100,10 @@ function compileASMFiles {
     for _file in ${files}
     do
         mkdir -p "${BuildDir}/$(dirname "$_file")"
-        echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
-        nasm ${SrcDir}/$_file -f elf32 -o ${BuildDir}/${_file}.o
+        if [[ ! -f "${BuildDir}/${_file}.o" || "${SrcDir}/$_file" -nt "${BuildDir}/${_file}.o" ]]; then
+            echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
+            nasm ${SrcDir}/$_file -f elf32 -o ${BuildDir}/${_file}.o
+        fi
     done
 
 }
@@ -122,7 +126,6 @@ function disassembly {
     readelf -Ws  ${ISOdir}/boot/kernel.elf >> symbols.txt
 }
 function compile {
-    clean
     compileCFiles
     compileASMFiles
     link
