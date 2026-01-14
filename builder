@@ -55,6 +55,7 @@ targets=(
     "disassembly"
     "compile"
     "srctree"
+    "buildtree"
 )
 
 function run  {
@@ -162,6 +163,10 @@ function disassembly {
 function srctree {
     find ${SrcDir} -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort
 }
+
+function buildtree {
+    find ${BuildDir} -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort
+}
 function compile {
     softclean
     compileCFiles
@@ -176,11 +181,15 @@ function compile {
 if [ $# -eq 0 ]; then
     compile
 else 
-    if [[ " ${targets[*]} " =~ " ${1} " ]]; then
-        ${1}
-    else
-        echo "Unknown target"
-        exit
-    fi
+    for arg in "${@}"; do
+        echo "Selected target: ${arg}"
+
+        if [[ " ${targets[*]} " =~ " ${arg} " ]]; then
+            ${arg}
+        else
+            echo "Unknown target"
+            exit 1
+        fi
+    done
 fi
 
