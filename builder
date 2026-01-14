@@ -48,11 +48,13 @@ CFlags=(-c
 targets=(
     "run"
     "clean"
+    "softclean"
     "compileCFiles"
     "compileASMFiles"
     "link"
     "disassembly"
     "compile"
+    "srctree"
 )
 
 function run  {
@@ -81,22 +83,52 @@ function clean {
     fi
     rm -rf ${BuildDir}/*
 }
+function softclean {
+    
+    echo  "cleaning unused object files"
+    files=$(bash -c "find ${BuildDir}/ -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort")
+    for _file in ${files}
+    do
+        if [[ ! -f "${SrcDir}/${_file%.o}" ]]; then
+            echo  "removing \"${BuildDir}/${_file}\" | \"${SrcDir}/${_file%.o}\" moved or deleted"
+            rm ${BuildDir}/${_file}
+        fi
+    done
+    echo  "cleaning dead build directories"
+    find "${BuildDir}" -type d -empty -delete
+}
 function compileCFiles {
     
-    files=$(zsh -c "find ${SrcDir}/ -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort | grep '\.c'")
+    echo "Compiling C"
+    
+    files=$(bash -c "find ${SrcDir}/ -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort | grep '\.c'")
     for _file in ${files}
     do
         mkdir -p "${BuildDir}/$(dirname "$_file")"
         if [[ ! -f "${BuildDir}/${_file}.o" || "${SrcDir}/$_file" -nt "${BuildDir}/${_file}.o" ]]; then
             echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
-            gcc ${CFlags[@]} ${SrcDir}/$_file -o ${BuildDir}/${_file}.o
+            gcc ${CFlags[@]} "${SrcDir}/$_file" -o "${BuildDir}/${_file}.o"
         fi
     done
+
+    files=$(bash -c "find ${SrcDir}/ -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort | grep '\.h'")
+    for _file in ${files}
+    do
+        mkdir -p "${BuildDir}/$(dirname "$_file")"
+        if [[ ! -f "${BuildDir}/${_file%.h}.c.o" || "${SrcDir}/${_file%.h}.c" -nt "${BuildDir}/${_file%.h}.c.o" ]]; then
+            if [[ -f "${SrcDir}/${_file%.h}.c" ]]; then
+                echo "${SrcDir}/$_file > ${BuildDir}/${_file%.h}.c.o"
+                gcc ${CFlags[@]} "${SrcDir}/${_file%.h}.c" -o "${BuildDir}/${_file}.o"
+            fi
+        fi
+    done
+    echo "Compiled C"
 
 }
 function compileASMFiles {
     
-    files=$(zsh -c "find ${SrcDir} -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort | grep '\.asm'")
+    echo "Compiling ASM"
+    files=$(bash -c "find ${SrcDir} -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort | grep '\.asm'")
     for _file in ${files}
     do
         mkdir -p "${BuildDir}/$(dirname "$_file")"
@@ -105,12 +137,13 @@ function compileASMFiles {
             nasm ${SrcDir}/$_file -f elf32 -o ${BuildDir}/${_file}.o
         fi
     done
+    echo "Compiled ASM"
 
 }
 
 function link {
     
-    relative_files=$(zsh -c "find ${BuildDir} -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort | grep '\.o'")
+    relative_files=$(bash -c "find ${BuildDir} -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort | grep '\.o'")
     obj_files=() 
     for _file in ${relative_files}
     do
@@ -125,7 +158,12 @@ function disassembly {
     objdump -M intel -D ${ISOdir}/boot/kernel.elf >> disassembly.s
     readelf -Ws  ${ISOdir}/boot/kernel.elf >> symbols.txt
 }
+
+function srctree {
+    find ${SrcDir} -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort
+}
 function compile {
+    softclean
     compileCFiles
     compileASMFiles
     link

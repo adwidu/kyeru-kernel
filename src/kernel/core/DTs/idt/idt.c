@@ -1,4 +1,4 @@
-#include <kernel/descriptor_tables/idt/idt.h>
+#include <kernel/core/DTs/idt/idt.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/cpuio.h>
 

@@ -1,8 +1,8 @@
 
 // Init includes
 #include <kernel/kernelMain.h>
-#include <kernel/descriptor_tables/gdt/gdt.h>
-#include <kernel/descriptor_tables/idt/idt.h>
+#include <kernel/core/DTs/gdt/gdt.h>
+#include <kernel/core/DTs/idt/idt.h>
 #include <kernel/boot/init/mem/mem.h>
 
 // Driver/Core includes
