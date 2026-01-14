@@ -118,7 +118,7 @@ function compileCFiles {
         if [[ ! -f "${BuildDir}/${_file%.h}.c.o" || "${SrcDir}/${_file%.h}.c" -nt "${BuildDir}/${_file%.h}.c.o" ]]; then
             if [[ -f "${SrcDir}/${_file%.h}.c" ]]; then
                 echo "${SrcDir}/$_file > ${BuildDir}/${_file%.h}.c.o"
-                gcc ${CFlags[@]} "${SrcDir}/${_file%.h}.c" -o "${BuildDir}/${_file}.o"
+                gcc ${CFlags[@]} "${SrcDir}/${_file%.h}.c" -o "${BuildDir}/${_file%.h}.c.o"
             fi
         fi
     done
