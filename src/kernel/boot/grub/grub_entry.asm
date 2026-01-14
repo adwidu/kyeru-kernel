@@ -1,7 +1,7 @@
 
 extern Start
 
-section .boot
+section .text
 
     KERNEL_STACK_SIZE equ 4096                  ; size of stack in bytes
 

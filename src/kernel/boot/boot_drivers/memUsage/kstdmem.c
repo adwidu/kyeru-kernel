@@ -14,6 +14,3 @@ void b_memset(void* block, char value, size_t size) {
 		ptr[i] = value;
 	}
 }
-void* b_kmalloc(size_t size) {
-	return 0x00000000;
-}

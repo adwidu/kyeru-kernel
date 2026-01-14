@@ -4,10 +4,10 @@ set -euo pipefail
 # Define OS name and version
 # Read docs
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-REFACTOR+builderScript~git20260114"
+OSVERSION="0.0.0a-REFACTOR+builderScript-REMOVE-ps2_UNUSED-extra_idt-extra_gdt~git20260114"
 
-SrcDir=./src/
-BuildDir=./build/
+SrcDir=./src
+BuildDir=./build
 ISOdir=iso
 VMName=testOS
 
@@ -74,15 +74,20 @@ function run  {
 
 function clean {
     echo "Cleaning previous build files"
+    # Check if BuildDir is empty or accidentally set to src/ or /
+    if [[ -z "${BuildDir}" || "${BuildDir}" == "${SrcDir}" || "${BuildDir}" == "/" ]]; then
+        echo "ERROR: BuildDir ($BuildDir) is unsafe! Refusing to clean."
+        exit 1
+    fi
     rm -rf ${BuildDir}/*
-
 }
 function compileCFiles {
     
-    files=$(zsh -c "find ./${SrcDir}/ -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort | grep '\.c'")
+    files=$(zsh -c "find ${SrcDir}/ -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort | grep '\.c'")
     for _file in ${files}
     do
         mkdir -p "${BuildDir}/$(dirname "$_file")"
+        echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
         gcc ${CFlags[@]} ${SrcDir}/$_file -o ${BuildDir}/${_file}.o
     done
 
@@ -93,6 +98,7 @@ function compileASMFiles {
     for _file in ${files}
     do
         mkdir -p "${BuildDir}/$(dirname "$_file")"
+        echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
         nasm ${SrcDir}/$_file -f elf32 -o ${BuildDir}/${_file}.o
     done
 
@@ -100,7 +106,7 @@ function compileASMFiles {
 
 function link {
     
-    relative_files=$(zsh -c "find ./${BuildDir}/ -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort | grep '\.o'")
+    relative_files=$(zsh -c "find ${BuildDir} -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort | grep '\.o'")
     obj_files=() 
     for _file in ${relative_files}
     do

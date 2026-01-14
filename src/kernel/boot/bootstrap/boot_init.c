@@ -1,7 +1,6 @@
 #include <kernel/boot/bootstrap/boot_init.h>
 
 #include <kernel/boot/init/mem/mem.h>
-#include <kernel/boot/init/init.h>
 
 #include <kernel/boot/boot_drivers/vga_text/vga_text.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>

@@ -3,6 +3,5 @@
 
 bool b_memcomp(void*, void*, size_t);
 void b_memset(void*, char, size_t);
-void* b_kmalloc(size_t);
-void b_kfree(void*);
+
 #endif
