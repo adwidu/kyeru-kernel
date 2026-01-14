@@ -12,59 +12,63 @@ SECTIONS {
     }
 
     .boot : {
-        KEEP(build/boot/b_init.o(*.text))
-        KEEP(build/boot/b_cpuio.o(*.text))
-        KEEP(build/boot/b_vga_text_driver.o(*.text))
-        KEEP(build/boot/b_kstring.o(*.text))
-        KEEP(build/boot/b_kstdmem.o(*.text))
-        KEEP(build/boot/b_gdt.o(*.text))
-        KEEP(build/boot/_b_gdt.o(*.text))
-        KEEP(build/boot/b_mem.o(*.text))
+        KEEP(build/kernel/boot/grub/grub_entry.asm.o(*.text))
+        KEEP(build/kernel/boot/bootstrap/boot_init.c.o(*.text))
+        KEEP(build/kernel/boot/bootstrap/cpuio.c.o(*.text))
+        KEEP(build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(*.text))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstring.c.o(*.text))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(*.text))
+        KEEP(build/kernel/boot/bootstrap/gdt/gdt.c.o(*.text))
+        KEEP(build/kernel/boot/bootstrap/gdt/gdt.asm.o(*.text))
+        KEEP(build/kernel/boot/init/mem/b_mem.c.o(*.text))
     }
     
     .b_bss : {
 
 
-        KEEP(build/boot/boot.o(*.bss))
-        KEEP(build/boot/b_init.o(*.bss))
-        KEEP(build/boot/b_cpuio.o(*.bss))
-        KEEP(build/boot/b_vga_text_driver.o(*.bss))
-        KEEP(build/boot/b_kstring.o(*.bss))
-        KEEP(build/boot/b_kstdmem.o(*.bss))
-        KEEP(build/boot/b_gdt.o(*.bss))
-        KEEP(build/boot/_b_gdt.o(*.bss))
-        KEEP(build/boot/b_mem.o(*.bss))
+        KEEP(build/kernel/boot/grub/grub_entry.asm.o(*.bss))
+        KEEP(build/kernel/boot/bootstrap/boot_init.c.o(*.bss))
+        KEEP(build/kernel/boot/bootstrap/cpuio.c.o(*.bss))
+        KEEP(build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(*.bss))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstring.c.o(*.bss))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(*.bss))
+        KEEP(build/kernel/boot/bootstrap/gdt/gdt.c.o(*.bss))
+        KEEP(build/kernel/boot/bootstrap/gdt/gdt.asm.o(*.bss))
+        KEEP(build/kernel/boot/init/mem/b_mem.c.o(*.bss))
 
     }
     .b_rodata : { 
         B_RODATA_POS = .;
-        KEEP(build/boot/b_init.o(*.rodata))
-        KEEP(build/boot/b_cpuio.o(*.rodata))
-        KEEP(build/boot/b_vga_text_driver.o(*.rodata))
-        KEEP(build/boot/b_kstring.o(*.rodata))
-        KEEP(build/boot/b_kstdmem.o(*.rodata))
-        KEEP(build/boot/b_gdt.o(*.rodata))
-        KEEP(build/boot/b_mem.o(*.rodata))
+        KEEP(build/kernel/boot/grub/grub_entry.asm.o(*.rodata))
+        KEEP(build/kernel/boot/bootstrap/boot_init.c.o(*.rodata))
+        KEEP(build/kernel/boot/bootstrap/cpuio.c.o(*.rodata))
+        KEEP(build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(*.rodata))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstring.c.o(*.rodata))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(*.rodata))
+        KEEP(build/kernel/boot/bootstrap/gdt/gdt.c.o(*.rodata))
+        KEEP(build/kernel/boot/init/mem/b_mem.c.o(*.rodata))
     }
     .b_data : { 
-        KEEP(build/boot/b_init.o(*.data))
-        KEEP(build/boot/b_cpuio.o(*.data))
-        KEEP(build/boot/b_vga_text_driver.o(*.data))
-        KEEP(build/boot/b_kstring.o(*.data))
-        KEEP(build/boot/b_kstdmem.o(*.data))
-        KEEP(build/boot/b_gdt.o(*.data))
-        KEEP(build/boot/b_mem.o(*.data))
+        KEEP(build/kernel/boot/grub/grub_entry.asm.o(*.data))
+        KEEP(build/kernel/boot/bootstrap/boot_init.c.o(*.data))
+        KEEP(build/kernel/boot/bootstrap/cpuio.c.o(*.data))
+        KEEP(build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(*.data))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstring.c.o(*.data))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(*.data))
+        KEEP(build/kernel/boot/bootstrap/gdt/gdt.c.o(*.data))
+        KEEP(build/kernel/boot/init/mem/b_mem.c.o(*.data))
 
     }
     .b_eh_frame : {
-        KEEP(build/boot/b_init.o(*.eh_frame))
-        KEEP(build/boot/b_cpuio.o(*.eh_frame))
-        KEEP(build/boot/b_vga_text_driver.o(*.eh_frame))
-        KEEP(build/boot/b_kstring.o(*.eh_frame))
-        KEEP(build/boot/b_kstdmem.o(*.eh_frame))
-        KEEP(build/boot/b_gdt.o(*.eh_frame))
-        KEEP(build/boot/_b_gdt.o(*.eh_frame))
-        KEEP(build/boot/b_mem.o(*.eh_frame))
+        KEEP(build/kernel/boot/grub/grub_entry.asm.o(*.eh_frame))
+        KEEP(build/kernel/boot/bootstrap/boot_init.c.o(*.eh_frame))
+        KEEP(build/kernel/boot/bootstrap/cpuio.c.o(*.eh_frame))
+        KEEP(build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(*.eh_frame))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstring.c.o(*.eh_frame))
+        KEEP(build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(*.eh_frame))
+        KEEP(build/kernel/boot/bootstrap/gdt/gdt.c.o(*.eh_frame))
+        KEEP(build/kernel/boot/bootstrap/gdt/gdt.asm.o(*.eh_frame))
+        KEEP(build/kernel/boot/init/mem/b_mem.c.o(*.eh_frame))
     }
 
     PROVIDE(kernel_physical_end = . );
