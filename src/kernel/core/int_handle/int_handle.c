@@ -52,10 +52,17 @@ void int_err_handle_internal(struct interrupt_data* data) {
             : "=r" (data->eax)
         );
         kprintf("cr2: %x", data->eax);
+        sc_poll_tty_buf();
+        interrupt(0x8);
+    
     }
-    sc_poll_tty_buf();
+    if(data->int_no = 0x8) {
+        interrupt(0x8);
+    }
 
     if(HANG_ON_EXCEPTION) {
+        __asm__ volatile ("push 0x00000000");
+        interrupt(0x8);
         while(1);
     }
 }

@@ -3,16 +3,20 @@
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/drivers/direct/sysclock/sysclock.h>
 void testTask_1() {
-    uint32_t second = get_sysclock()->second;
-    while(1) {
-        kprintf("A");
+    for(int i = 20; i > 0; i--) {
+        kprintf("A"); 
         sc_poll_tty_buf();
-        
     }
 }
 void testTask_2() {
-    while(1) {
+    for(int i = 10; i > 0; i--) {
         kprintf("B");
+        sc_poll_tty_buf();
+    }
+}
+void testTask_3() {
+    for(int i = 100; i > 0; i--) {
+        kprintf("C");
         sc_poll_tty_buf();
     }
 }

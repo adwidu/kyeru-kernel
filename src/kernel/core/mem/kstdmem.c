@@ -1,5 +1,5 @@
 #include <kernel/core/mem/kstdmem.h>
-#include <kernel/boot/init/mem/mem.h>
+#include <kernel/mem/mem.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
 #define PAGE_PRESENT 0x1

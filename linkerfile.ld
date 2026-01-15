@@ -21,7 +21,7 @@ SECTIONS {
         ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(.text)
         ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.text)
         ./build/kernel/boot/bootstrap/gdt/gdt.asm.o(.text)
-        ./build/kernel/boot/init/mem/b_mem.c.o(.text)
+        ./build/kernel/boot/init/b_mem.c.o(.text)
     }
     
     .b_rodata : { 
@@ -33,7 +33,7 @@ SECTIONS {
         ./build/kernel/boot/boot_drivers/memUsage/kstring.c.o(.rodata)
         ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(.rodata)
         ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.rodata)
-        ./build/kernel/boot/init/mem/b_mem.c.o(.rodata)
+        ./build/kernel/boot/init/b_mem.c.o(.rodata)
     }
     
     .b_data : { 
@@ -44,7 +44,7 @@ SECTIONS {
         ./build/kernel/boot/boot_drivers/memUsage/kstring.c.o(.data)
         ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(.data)
         ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.data)
-        ./build/kernel/boot/init/mem/b_mem.c.o(.data)
+        ./build/kernel/boot/init/b_mem.c.o(.data)
     }
     
     .b_bss : {
@@ -56,7 +56,7 @@ SECTIONS {
         ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(.bss)
         ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.bss)
         ./build/kernel/boot/bootstrap/gdt/gdt.asm.o(.bss)
-        ./build/kernel/boot/init/mem/b_mem.c.o(.bss)
+        ./build/kernel/boot/init/b_mem.c.o(.bss)
         ./build/kernel/boot/grub/grub_entry.asm.o(COMMON)
         ./build/kernel/boot/bootstrap/boot_init.c.o(COMMON)
         ./build/kernel/boot/bootstrap/cpuio.c.o(COMMON)
@@ -65,7 +65,7 @@ SECTIONS {
         ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(COMMON)
         ./build/kernel/boot/bootstrap/gdt/gdt.c.o(COMMON)
         ./build/kernel/boot/bootstrap/gdt/gdt.asm.o(COMMON)
-        ./build/kernel/boot/init/mem/b_mem.c.o(COMMON)
+        ./build/kernel/boot/init/b_mem.c.o(COMMON)
     }
 
     PROVIDE(kernel_physical_end = . );

@@ -3,7 +3,7 @@
 #include <kernel/kernelMain.h>
 #include <kernel/core/DTs/gdt/gdt.h>
 #include <kernel/core/DTs/idt/idt.h>
-#include <kernel/boot/init/mem/mem.h>
+#include <kernel/mem/mem.h>
 
 // Driver/Core includes
 #include <kernel/core/mem/kstdmem.h>
@@ -84,7 +84,9 @@ void kMain(void* mbd,void* mmdat) {
 
 
     sched_AddProc(&testTask_1, "test1");
-    sched_AddProc(&testTask_2, "test3");
+    sched_AddProc(&testTask_2, "test2");
+    sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
+    sched_AddProc(&testTask_3, "test3");
 
     kprintf("Added tasks...\n");
     sc_poll_tty_buf();

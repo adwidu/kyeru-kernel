@@ -1,4 +1,4 @@
-#include <kernel/boot/init/mem/mem.h>
+#include <kernel/mem/mem.h>
 #include <kernel/boot/grub/multiboot.h>
 
 #include <kernel/drivers/direct/vga_text/vga_text.h>

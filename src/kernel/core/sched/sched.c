@@ -1,11 +1,10 @@
 #include <kernel/core/sched/sched.h>
 #include <kernel/core/mem/kstdmem.h>
-#include <kernel/boot/init/mem/mem.h>
+#include <kernel/mem/mem.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/drivers/direct/pit/pit.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/drivers/abstract/tty/tty.h>
-#include <kernel/boot/boot_drivers/vga_text/vga_text.h>
 #include <testTasks/tasks.h>
 
 
@@ -16,6 +15,7 @@ size_t default_eflags = 0x00200246;
 size_t default_cs = 0x00000008;
 sched_process_t* proc_list_head = nullptr;
 sched_process_t* current_proc = nullptr;
+sched_process_t* pend_clean_proc = nullptr;
 
 
 
@@ -23,6 +23,7 @@ typedef struct sched_task {
 
     struct sched_process* proc;
     size_t stack;
+    uint8_t state;
     struct interrupt_data* frame;
 
 } sched_task_t;
@@ -33,14 +34,7 @@ typedef struct sched_task {
 void sched_Initialize() {
     pit_init();
     int_hook_call(0x20, &sched_hook);
-    
-    
-    kprintf("Default eflags: %x\n", default_eflags);
-    kprintf("Default CS register: %x\n", default_cs);
-    
 
-    kprintf("Initialized scheduler\n");
-    sc_poll_tty_buf();
 }
 
 void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
@@ -50,11 +44,10 @@ void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
         proc_list_head->proc_entrypoint_virtual = proc_entrypoint_physical;
         proc_list_head->proc_name = proc_name;
         proc_list_head->next = proc_list_head;
+        proc_list_head->prev = proc_list_head;
         proc_list_head->last = proc_list_head;
         proc_list_head->task = 0;
 
-        kprintf("Added process '%s' at physical address 0x%x | Created proc list\n", proc_name, (size_t)proc_entrypoint_physical);
-        sc_poll_tty_buf();
         sched_CreateTask(proc_list_head);
         return;
     }
@@ -64,18 +57,16 @@ void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
     newProc->proc_name = proc_name;
     newProc->task = 0;
     newProc->next = proc_list_head;
+    newProc->prev = proc_list_head->last;
     proc_list_head->last->next = newProc;
-    newProc->last = proc_list_head->last;
     proc_list_head->last = newProc;
     sched_CreateTask(newProc);
 
 
-    kprintf("Added process '%s' at physical address 0x%x\n", proc_name, (size_t)proc_entrypoint_physical);
-    sc_poll_tty_buf();
 }
 
 size_t sched_hook(void* irqDat) {
-    
+
     if((void*)proc_list_head == nullptr) {
         return 0;
     }
@@ -83,6 +74,8 @@ size_t sched_hook(void* irqDat) {
 
     sched_calls = 0;
     bool first_call = false;
+
+
     if(current_proc == nullptr) {
         current_proc = proc_list_head->last;
         first_call = true;
@@ -91,61 +84,38 @@ size_t sched_hook(void* irqDat) {
 
     if (current_proc != nullptr && current_proc->task != nullptr && !first_call) {
         current_proc->task->frame = irqDat;
-        
     }
-            
     current_proc = current_proc->next;
-
-
+    
+    sched_process_t *start = current_proc;
+    while (current_proc && current_proc->task && current_proc->task->state == TASK_PAUSED) {
+        current_proc = current_proc->next;
+        if (current_proc == start) {
+            sched_NoTasksLeftError(); // or idle task
+        }
+    }
     return (size_t)current_proc->task->frame;        
 }
 size_t sched_get_call_count_internal() {
     return sched_calls;
 }
 
-void sched_mem_map_proc(sched_process_t* proc) {
-    for(int i = 0; i < proc->proc_size; i++) {
-        map_page_noset(((size_t)proc->proc_entrypoint_physical) + (i * 0x1000), (i * 0x1000), 0x03);
-        kprintf("Mapped page %i for process at virtual address %x | First dword: %x", i, (i * 0x1000), *((size_t*)((i * 0x1000))));
-    }
-}
-void sched_mem_unmap_proc(sched_process_t* proc) {
-    for(int i = 0; i < proc->proc_size; i++) {
-        free_page_noset((i * 0x1000));
-    }
-}
-void sched_TraverseList() {
-    if((void*)proc_list_head == 0) {
-        kprintf("Process list is empty\n");
-        return;
-    }
-    sched_process_t* iter = proc_list_head;
-    int count = 0;
-    //kprintf("Traversing process list:\n");
-    do {
-        //kprintf("Process %i at physical address %x\n", count, (size_t)iter->proc_entrypoint_physical);
-        //sc_poll_tty_buf();
-        iter = iter->next;
-        count++;
-    } while((void*)iter != (void*)proc_list_head);
-}
 void sched_CreateTask(sched_process_t* proc) {
     if((void*)proc->task == 0x0) {
         proc->task = kmalloc(sizeof(sched_task_t));
 
         proc->task->stack = (size_t)kmalloc(0x1000);
-        //kprintf("Added task for process '%s'.... %x\n", proc->proc_name, (size_t)proc->task->stack);
-        //sc_poll_tty_buf();
+
         kmemset(&proc->task->frame, 0x00, sizeof(proc->task->frame));
         size_t stack_top = proc->task->stack + 0x1000;
 
         size_t* sp = (size_t*)stack_top;
-
-        struct interrupt_data* frame = (struct interrupt_data*)(stack_top - sizeof(struct interrupt_data));
+        *(--sp) = (size_t)proc->proc_entrypoint_virtual;
+        struct interrupt_data* frame = (struct interrupt_data*)(sp - 1 - sizeof(struct interrupt_data));
 
         kmemset(frame, 0, sizeof(*frame));
 
-        frame->eip      = (size_t)proc->proc_entrypoint_virtual;
+        frame->eip      = (size_t)&sched_taskTrampoline;
         frame->cs       = default_cs;
         frame->eflags   = default_eflags | (1 << 9); // IF
         frame->int_no   = 0;
@@ -154,7 +124,70 @@ void sched_CreateTask(sched_process_t* proc) {
         frame->esp_dummy = stack_top;
         frame->ebp       = stack_top;
 
-        //sc_poll_tty_buf();
         proc->task->frame = frame;
+        proc->task->state = TASK_RUNNING;
+    }
+}
+void sched_taskTrampoline() {
+    disable_interrupts();
+    void (*entry)();
+    entry = (void (*)())current_proc->proc_entrypoint_virtual;
+    enable_interrupts();
+    entry();
+    disable_interrupts();
+    current_proc->task->state = TASK_DEAD;
+    enable_interrupts();
+    while(1) {halt_cpu()};
+}
+void sched_NoTasksLeftError() {
+    tty_clear(tty_get_current_handle());
+    ((tty_handle_t*)tty_get_current_handle())->cursor_x = 0;
+    ((tty_handle_t*)tty_get_current_handle())->cursor_y = 0;
+    ((tty_handle_t*)tty_get_current_handle())->scroll_offset = 0;
+    ((tty_handle_t*)tty_get_current_handle())->current_screen_color = 0x4F;
+    kprintf("No tasks or all idle, halting system");
+    sc_poll_tty_buf();
+    disable_interrupts();
+    halt_cpu();
+}
+void sched_ZombieCatcher() {
+    disable_interrupts();
+    sched_process_t* proc = current_proc;
+    while(1) {
+        if(proc->next == proc) {
+             sched_NoTasksLeftError();
+        }
+        while(proc && proc->task && proc->task->state == TASK_DEAD) {
+            if (proc->next == proc) {
+                sched_NoTasksLeftError();
+            }
+
+            if(pend_clean_proc != nullptr) {        
+                kfree(pend_clean_proc->task->stack, 0x1000);
+                kfree((size_t)pend_clean_proc, 0x1000);
+                pend_clean_proc = nullptr;
+            }
+
+            pend_clean_proc = proc;
+            sched_process_t* next = proc->next;        
+
+            bool was_last = (pend_clean_proc == proc_list_head->last);
+
+            if(proc == proc_list_head)
+                proc_list_head = next;
+
+            proc->prev->next = proc->next;
+            proc->next->prev = proc->prev;
+
+            if (was_last)
+                proc_list_head->last = pend_clean_proc->prev;
+
+
+            proc = next;
+
+
+        }
+
+        enable_interrupts();
     }
 }

@@ -1,10 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# Define OS name and version
-# Read docs
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-REFACTOR+builderScript-REMOVE-ps2_UNUSED-extra_idt-extra_gdt~git20260114"
+OSVERSION="0.0.0a-WIP+scheduler_zombieCatch~git20260115"
 
 SrcDir=./src
 BuildDir=./build

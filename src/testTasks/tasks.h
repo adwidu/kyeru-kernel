@@ -3,5 +3,6 @@
 
 void testTask_1();
 void testTask_2();
+void testTask_3();
 
 #endif

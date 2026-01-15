@@ -2,9 +2,6 @@ extern int_handle_internal
 extern int_err_handle_internal
 extern kprintf
 
-test_string:
-    dd "Hello iretd: %x",0x0A,0
-
 %macro error_code_interrupt_handler 1
 global interrupt_handler_%1
 interrupt_handler_%1:

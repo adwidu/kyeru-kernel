@@ -3,7 +3,7 @@
 #include <kernel/cpuio.h>
 #define Channel0Port 0x40
 #define CommandPort  0x43
-#define divisor (0x0A00)
+#define divisor (0x1400)
 void pit_init(){ 
     
     
