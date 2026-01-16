@@ -39,6 +39,7 @@ void* tty_get_current_handle();
 void tty_release_handle(void* handle);
 void tty_print_char(tty_handle_t* ttyHandle, char toPrint, uint32_t positionX, uint32_t positionY, SCREEN_COLOR bgColor, SCREEN_COLOR fgColor);
 void tty_print_string(tty_handle_t* ttyHandle, char* string, uint32_t positionX, uint32_t positionY, SCREEN_COLOR bgColor, SCREEN_COLOR fgColor);
+void tty_print_int(tty_handle_t* tty_current_handle, uint32_t toPrint, uint32_t positionX, uint32_t positionY, SCREEN_COLOR bgColor, SCREEN_COLOR fgColor);
 void tty_print_hex(tty_handle_t* ttyHandle, uint32_t toPrint, uint32_t positionX, uint32_t positionY, SCREEN_COLOR bgColor, SCREEN_COLOR fgColor);
 void tty_print_bin(tty_handle_t* ttyHandle, uint8_t toPrint, uint32_t positionX, uint32_t positionY, SCREEN_COLOR bgColor, SCREEN_COLOR fgColor);
 void tty_print_int_bin(tty_handle_t* ttyHandle, uint32_t toPrint, uint32_t positionX, uint32_t positionY, SCREEN_COLOR bgColor, SCREEN_COLOR fgColor);

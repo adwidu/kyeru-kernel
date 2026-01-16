@@ -2,7 +2,7 @@
 set -euo pipefail
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-WIP+scheduler_zombieCatch~git20260115"
+OSVERSION="0.0.0a-ADD+scheduler_zombieCatch~git20260116"
 
 SrcDir=./src
 BuildDir=./build

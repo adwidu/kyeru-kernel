@@ -83,12 +83,14 @@ void kMain(void* mbd,void* mmdat) {
     sched_Initialize();
 
 
+    sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
     sched_AddProc(&testTask_1, "test1");
     sched_AddProc(&testTask_2, "test2");
-    sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
     sched_AddProc(&testTask_3, "test3");
+    sched_AddProc(&testTask_4, "test4");
 
     kprintf("Added tasks...\n");
+    kprintf("kprintf: %u, %u, %u, %u, %u....\n",1,10,100,1000,1000);
     sc_poll_tty_buf();
 
     enable_interrupts();

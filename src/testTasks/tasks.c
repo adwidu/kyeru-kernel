@@ -15,8 +15,14 @@ void testTask_2() {
     }
 }
 void testTask_3() {
-    for(int i = 100; i > 0; i--) {
+    for(int i = 50; i > 0; i--) {
         kprintf("C");
+        sc_poll_tty_buf();
+    }
+}
+void testTask_4() {
+    for(int i = 30; i > 0; i--) {
+        kprintf("D");
         sc_poll_tty_buf();
     }
 }

@@ -140,9 +140,8 @@ void sched_taskTrampoline() {
     while(1) {halt_cpu()};
 }
 void sched_NoTasksLeftError() {
-    tty_clear(tty_get_current_handle());
     ((tty_handle_t*)tty_get_current_handle())->cursor_x = 0;
-    ((tty_handle_t*)tty_get_current_handle())->cursor_y = 0;
+    ((tty_handle_t*)tty_get_current_handle())->cursor_y = 24;
     ((tty_handle_t*)tty_get_current_handle())->scroll_offset = 0;
     ((tty_handle_t*)tty_get_current_handle())->current_screen_color = 0x4F;
     kprintf("No tasks or all idle, halting system");
@@ -151,42 +150,61 @@ void sched_NoTasksLeftError() {
     halt_cpu();
 }
 void sched_ZombieCatcher() {
-    disable_interrupts();
-    sched_process_t* proc = current_proc;
     while(1) {
-        if(proc->next == proc) {
-             sched_NoTasksLeftError();
-        }
-        while(proc && proc->task && proc->task->state == TASK_DEAD) {
-            if (proc->next == proc) {
-                sched_NoTasksLeftError();
-            }
+        disable_interrupts();
+        sched_process_t* proc = current_proc->next;
 
-            if(pend_clean_proc != nullptr) {        
-                kfree(pend_clean_proc->task->stack, 0x1000);
-                kfree((size_t)pend_clean_proc, 0x1000);
-                pend_clean_proc = nullptr;
-            }
-
-            pend_clean_proc = proc;
+        while(proc != 0x0000 && proc->task != 0x0000 && proc != current_proc) {
             sched_process_t* next = proc->next;        
 
-            bool was_last = (pend_clean_proc == proc_list_head->last);
+            if(proc->task->state == TASK_DEAD) {
 
-            if(proc == proc_list_head)
-                proc_list_head = next;
+                if(pend_clean_proc != nullptr) {        
+                    kfree(pend_clean_proc->task->stack, 0x1000);
+                    kfree((size_t)pend_clean_proc, 0x1000);
+                    pend_clean_proc = nullptr;
+                }
 
-            proc->prev->next = proc->next;
-            proc->next->prev = proc->prev;
-
-            if (was_last)
-                proc_list_head->last = pend_clean_proc->prev;
+                pend_clean_proc = proc;
+                
 
 
+                bool was_last = (pend_clean_proc == proc_list_head->last);
+
+                if(proc == proc_list_head)
+                    proc_list_head = next;
+
+                proc->prev->next = proc->next;
+                proc->next->prev = proc->prev;
+
+
+                if (was_last)
+                    proc_list_head->last = pend_clean_proc->prev;
+
+            }
             proc = next;
-
-
         }
+
+        sched_process_t* iter = proc_list_head;
+        sched_process_t* zombieCatcher;
+        int count = 0;
+        int dead_count = 0;
+
+        do {
+            if(iter->proc_name == "zombieCatcher") {
+                zombieCatcher = iter;
+            }
+
+            if(iter->task->state != TASK_RUNNING)
+                dead_count++;
+
+            iter = iter->next;
+            count++;
+        } while((void*)iter != (void*)proc_list_head);
+    
+        if(dead_count == count - 1)
+            sched_NoTasksLeftError();
+        
 
         enable_interrupts();
     }
