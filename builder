@@ -2,8 +2,9 @@
 set -euo pipefail
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-ADD+scheduler_zombieCatch~git20260116"
+OSVERSION="0.0.0a-WIP-IDPages~git20260304"
 
+SymDir=./sym
 SrcDir=./src
 BuildDir=./build
 ISOdir=iso
@@ -151,11 +152,34 @@ function link {
     ld -T linkerfile.ld -melf_i386 -o ${ISOdir}/boot/kernel.elf     ${obj_files[@]}
 }
 function disassembly {
-    echo "Making disassembly files"
-    rm -f disassembly.s symbols.txt                   
 
-    objdump -M intel -D ${ISOdir}/boot/kernel.elf >> disassembly.s
-    readelf -Ws  ${ISOdir}/boot/kernel.elf >> symbols.txt
+    echo "Making disassembly files"
+
+    if [[ ! -f  "${SymDir}" ]]; then
+        rm -f ${SymDir}/disassembly.s ${SymDir}/symbolsMap.txt  ${SymDir}/sectionsMap.txt 
+    else
+        mkdir "${SymDir}"
+    fi
+    if [[ ! -f  "${SymDir}/sections" ]]; then
+        rm -f ${SymDir}/sections/** 
+    else
+        mkdir "${SymDir}/sections/"
+    fi
+
+    objdump -M intel -D ${ISOdir}/boot/kernel.elf >> ${SymDir}/disassembly.s
+    objdump -h  ${ISOdir}/boot/kernel.elf >> ${SymDir}/sectionsMap.txt
+    readelf -Ws  ${ISOdir}/boot/kernel.elf >> ${SymDir}/symbolsMap.txt
+
+    objdump -s -j .boot ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/boot.dump
+    objdump -s -j .b_rodata ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_rodata.dump
+    objdump -s -j .b_data ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_data.dump
+    objdump -s -j .b_bss ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_bss.dump
+
+    objdump -s -j .text ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/boot.dump
+    objdump -s -j .rodata ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/rodata.dump
+    objdump -s -j .data ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/data.dump
+    objdump -s -j .bss ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/bss.dump
+
 }
 
 function srctree {

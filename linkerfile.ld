@@ -57,15 +57,6 @@ SECTIONS {
         ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.bss)
         ./build/kernel/boot/bootstrap/gdt/gdt.asm.o(.bss)
         ./build/kernel/boot/init/b_mem.c.o(.bss)
-        ./build/kernel/boot/grub/grub_entry.asm.o(COMMON)
-        ./build/kernel/boot/bootstrap/boot_init.c.o(COMMON)
-        ./build/kernel/boot/bootstrap/cpuio.c.o(COMMON)
-        ./build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(COMMON)
-        ./build/kernel/boot/boot_drivers/memUsage/kstring.c.o(COMMON)
-        ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(COMMON)
-        ./build/kernel/boot/bootstrap/gdt/gdt.c.o(COMMON)
-        ./build/kernel/boot/bootstrap/gdt/gdt.asm.o(COMMON)
-        ./build/kernel/boot/init/b_mem.c.o(COMMON)
     }
 
     PROVIDE(kernel_physical_end = . );

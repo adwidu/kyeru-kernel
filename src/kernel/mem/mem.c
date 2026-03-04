@@ -2,6 +2,8 @@
 #include <kernel/boot/grub/multiboot.h>
 
 #include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/drivers/abstract/tty/tty.h>
 
 #include <kernel/core/mem/kstdmem.h>
 #include <kernel/boot/boot_drivers/memUsage/kstdmem.h>
@@ -18,11 +20,10 @@ mmu_memblk_t* _memory_blocks;
 /// Page Directory and Page Tables
 size_t* _PageDirectory;
 size_t* _PageTables;
-size_t* next_free_page; // Start allocating pages from 1MB
+size_t* next_free_page; 
 size_t* freelist_head;
 
 void* get_unallocated_virtual_address_high() {
-    // This function returns the next unallocated virtual address in the higher half
     size_t current_virt_addr = 0xC0000000;
     current_virt_addr += PAGE_SIZE;
 

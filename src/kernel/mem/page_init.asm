@@ -1,4 +1,8 @@
 [bits 32]
+
+extern kmalloc
+extern kMain
+
 global __enable_paging
 
 section .boot
@@ -16,3 +20,4 @@ __enable_paging:
 
     pop ebp ; Restore the base pointer
     ret
+

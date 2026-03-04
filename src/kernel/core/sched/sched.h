@@ -15,7 +15,6 @@ typedef struct sched_process {
 
 enum task_state {
     TASK_RUNNING,
-    TASK_ZOMBIE,
     TASK_DEAD,
     TASK_PAUSED
 };

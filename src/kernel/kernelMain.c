@@ -14,28 +14,60 @@
 
 #include <testTasks/tasks.h>
 
-void kMain(void* mbd,void* mmdat) {
-    
+extern void freeIDPages(void);
+void* v_mbd;
+void* v_mmdat;
+tty_handle_t* tty;
+
+void kMain(void* _mbd,void* _mmdat) {
+    v_mbd = _mbd;
+    v_mmdat = _mmdat;
+
     disable_interrupts();
 
-    mem_migrate(mmdat); 
+    mem_migrate(v_mmdat); 
 
     GDT_Initialize();
     IDT_Initialize();
+    tty = tty_get_new_handle();
 
-    tty_handle_t* tty = tty_get_new_handle();
+
+
+    sysclock_init();
+
+    sched_Initialize();
+    sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
+    sched_AddProc(&kWorker_init, "kWorker");
+
+
+    enable_interrupts();
+    
+    while(1) {
+        halt_cpu();
+    }
+}
+
+void kWorker_init() {
+    disable_interrupts();
+
+    enable_interrupts();
     tty->current_screen_color = SCR_C_BLACK << 8 | SCR_C_BWHITE;
     tty_clear(tty);
-
     kprintf("Welcome to %s!\n", OSNAME);
     kprintf("Loading version: %s\n", OSVERSION);
     
-    
+    kprintf("MMU data: \n\tPointer: 0x%x\n\tFreelist head: 0x%x\n\tPage dir: 0x%x\n\tPage tab: 0x%x\n", v_mmdat, ((mmu_data_t*)v_mmdat)->freelist_head, ((mmu_data_t*)v_mmdat)->PageDirectory, ((mmu_data_t*)v_mmdat)->PageTables);
+    sc_poll_tty_buf();
 
+    for(int i = 0; i < 0xFFFFFFFF; i++);
+
+    
+    freeIDPages();
+    for(int i = 0; i < 0xFFFFFFFF; i++);
     // kernel memory allocator SELF TEST 1:
     // using allocated memory test
     
-    void* mem = kmalloc(4096 * 3); // Allocate 12KB
+    void* mem = kmalloc(4096 * 3);
     
     for(int i = 0; i < 3; i++) {
         for(int j = 0; j < 4096; j++) {
@@ -77,28 +109,7 @@ void kMain(void* mbd,void* mmdat) {
     kfree((uint32_t)mem, 4096 * 3);
     kfree((uint32_t)mem2, 4096 * 3);
 
-    sysclock_init();
     kprintf("Scheduler....\n");
-    
-    sched_Initialize();
-
-
-    sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
-    sched_AddProc(&testTask_1, "test1");
-    sched_AddProc(&testTask_2, "test2");
-    sched_AddProc(&testTask_3, "test3");
-    sched_AddProc(&testTask_4, "test4");
-
-    kprintf("Added tasks...\n");
-    kprintf("kprintf: %u, %u, %u, %u, %u....\n",1,10,100,1000,1000);
     sc_poll_tty_buf();
-
-    enable_interrupts();
     
-    while(1) {
-        halt_cpu();
-    }
 }
-
-
-

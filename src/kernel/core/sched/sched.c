@@ -7,7 +7,7 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <testTasks/tasks.h>
 
-
+extern void freeIDPages(void);
 
 size_t sched_last_id = 0;
 size_t sched_calls = 0;
@@ -150,6 +150,8 @@ void sched_NoTasksLeftError() {
     halt_cpu();
 }
 void sched_ZombieCatcher() {
+
+
     while(1) {
         disable_interrupts();
         sched_process_t* proc = current_proc->next;

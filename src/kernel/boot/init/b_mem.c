@@ -41,7 +41,6 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
     size_t usable_mem_entry = 0;
 
     // Set up freelist
-    b_sc_kprintf("Freelist head at 0x%x", (size_t)_freelist_head);
     
     
     while((size_t)mmap_entry < mmap_end) {
@@ -95,6 +94,9 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
     b_sc_kprintf("kernel physical size: %x", (size_t)kernel_virtual_physical_end - (size_t)kernel_virtual_physical_start);
     b_sc_kprintf("Page directory: %x", (size_t)page_dir);
     b_sc_kprintf("Page tables: %x", (size_t)page_tab);
+    b_sc_kprintf("Freelist head: %x", (size_t)_freelist_head);
+
+    for(int i = 0; i < 0xFFFFFFFF; i++);
     // Identity map kernel
     b_sc_kprintf("Identity mapping kernel");
 
@@ -123,7 +125,7 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
     b_sc_kprintf("allocator physical address: %x", (((size_t)aligned_kernel_virtual_end) - (size_t)aligned_kernel_virtual_end + (((size_t)kernel_virtual_physical_end + PAGE_SIZE))) & 0xFFFFF000);
     
     b_map_page((size_t)_freelist_head, (size_t)aligned_kernel_virtual_end, PAGE_FLAGS_KERNEL);
-    
+    _freelist_head = (freelist_entry_t*)aligned_kernel_virtual_end;
     __enable_paging((size_t)&page_dir);
     
 
