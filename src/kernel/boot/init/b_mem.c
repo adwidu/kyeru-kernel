@@ -96,7 +96,6 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
     b_sc_kprintf("Page tables: %x", (size_t)page_tab);
     b_sc_kprintf("Freelist head: %x", (size_t)_freelist_head);
 
-    for(int i = 0; i < 0xFFFFFFFF; i++);
     // Identity map kernel
     b_sc_kprintf("Identity mapping kernel");
 

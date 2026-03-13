@@ -67,13 +67,16 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
     
     // test kMain
     if(((uint32_t*)kMain)[0] == 0x83E58955) { // 0x55 0x89 0xE5 0x83 is the first 4 bytes of a standard function in x86.
-        b_sc_kprintf("Hey! kMain seems like a valid function!");
+        b_sc_kprintf("Hey! kMain seems like a valid function! (Valid entry magic)");
+        for(int i = 0; i < 0x0FFFFFFF; i++);
+
         kMain(mbd, mmu_dat);
     }
     else {
         // Fucked up somehow
         b_sc_kprintf("kMain does not seem like a valid function! Halting!");
         b_sc_kprintf("Did we change anything in the paging setup or the linker script?");
+    
     }
 
 

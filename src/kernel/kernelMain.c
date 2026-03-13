@@ -55,8 +55,13 @@ void kWorker_init() {
     tty_clear(tty);
     kprintf("Welcome to %s!\n", OSNAME);
     kprintf("Loading version: %s\n", OSVERSION);
+    kprintf("Build Date: %s\n", OSBUILDDATE);
     
     kprintf("MMU data: \n\tPointer: 0x%x\n\tFreelist head: 0x%x\n\tPage dir: 0x%x\n\tPage tab: 0x%x\n", v_mmdat, ((mmu_data_t*)v_mmdat)->freelist_head, ((mmu_data_t*)v_mmdat)->PageDirectory, ((mmu_data_t*)v_mmdat)->PageTables);
+    kprintf("GDT: 0x%x\nIDT: 0x%x\n", GDT_Get_addr(), IDT_Get_addr());
+    kprintf("\nSystem bounds:\n\tPhys start: 0x%x, Phys end: 0x%x\n\tVirt start: 0x%x, Virt end: 0x%x\n\tVirt start (Phys): 0x%x, Virt end (Phys): 0x%x\n\tVirt end (align): 0x%x", kernel_physical_start, kernel_physical_end, kernel_virtual_start, kernel_virtual_end, kernel_virtual_physical_start, kernel_virtual_physical_end, aligned_kernel_virtual_end);
+
+    IDT_Print_addr();
     sc_poll_tty_buf();
 
     for(int i = 0; i < 0xFFFFFFFF; i++);

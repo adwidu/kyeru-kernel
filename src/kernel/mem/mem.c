@@ -53,6 +53,7 @@ void* get_unallocated_virtual_address_high() {
 
 
 }
+
 bool mem_check_allocated(size_t addr) {
 
     size_t pdi = addr >> 22;
@@ -66,6 +67,26 @@ bool mem_check_allocated(size_t addr) {
         (page_table[pti]) & PAGE_PRESENT)
     {
         return true;
+    }
+    return false;
+}
+
+size_t mem_vir_to_phys(size_t v_addr) {
+
+    size_t pdi = v_addr >> 22;
+    size_t pti = (v_addr >> 12) & 0x3FF;
+    size_t offset = v_addr & 0xFFF;
+
+    
+
+    size_t* page_directory = (size_t*)0xFFFFF000;
+    size_t* page_table = (size_t*)(0xFFC00000 + (pdi << 12));
+
+    if(v_addr < 0xFFFFFFFF && 
+        (page_directory[pdi] & PAGE_PRESENT) &&
+        (page_table[pti]) & PAGE_PRESENT)
+    {
+        return (page_table[pti] & ~(0xFFF) ) | offset;
     }
     return false;
 }
@@ -160,17 +181,23 @@ void free_page_noset(size_t virt_addr) {
     size_t pd_index = virt_addr >> 22;         // Top 10 bits
     size_t pt_index = (virt_addr >> 12) & 0x3FF; // Next 10 bits
 
-    // Get the page table address from the page directory
-    size_t* page_table;
-    if (_PageDirectory[pd_index] & PAGE_PRESENT) {
-        page_table = (size_t*)(_PageDirectory[pd_index] & 0xFFFFF000);
-    } else {
-        page_table = (size_t*)_PageTables[pd_index];
 
-        _PageDirectory[pd_index] = ((size_t)page_table);
+    // Get the page table address from the page directory
+    size_t page_table;
+
+    if (_PageDirectory[pd_index] & PAGE_PRESENT) {
+        page_table = (size_t)_PageDirectory + (pd_index * sizeof(size_t*))  & 0xFFFFF000;
+        
+    } else {
+        page_table = _PageTables[pd_index];
+
+        _PageDirectory[pd_index] = page_table;
     }
 
-    page_table[pt_index] = 0x00000000;
+    kprintf("Freeing: 0x%x, table: 0x%x, dir: 0x%x\n", virt_addr,((size_t)(&((size_t*)page_table)[pt_index]) - (size_t)page_table) + (size_t)_PageTables,&_PageDirectory[pd_index]);
+    sc_poll_tty_buf();
+    size_t* index_ptr = (size_t*)(((size_t)(&((size_t*)page_table)[pt_index]) - (size_t)page_table) + (size_t)_PageTables);
+    index_ptr[pt_index] = 0x00000000;
 }
 
 size_t* allocate_page() {

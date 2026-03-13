@@ -16,40 +16,27 @@ freeIDPages:
     and eax, 0xFFFFF000
 
     mov ebx, kernel_physical_start
-    push ebx
     push eax
+    push ebx
 .for_start: 
 
-    push txt
-    call kprintf
-    add esp, 4
-    call sc_poll_tty_buf
-
-    mov ecx, 0xFFFFF
-.delay_start:
-    dec ecx
-    test ecx,ecx
-    jnz .delay_start
 
     call free_page_noset
     
-    invlpg [eax]
+    invlpg [ebx]
 
-    pop eax
-    sub eax, 0x1000
     pop ebx
+    add ebx, 0x1000
+    pop eax
 
     cmp ebx,eax
-    push ebx
     push eax
+    push ebx
 
-    jl .for_start
+    jle .for_start
     add esp, 8
 
 
     pop ebp
     mov eax, 0
     ret 
-section .rodata
-txt:
-    db "Freeing address: 0x%x, target: 0x%x",0xA, 0

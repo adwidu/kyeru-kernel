@@ -2,7 +2,7 @@
 set -euo pipefail
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-WIP-IDPages~git20260304"
+OSVERSION="0.0.0a-WIP-IDPages~git20260313"
 
 SymDir=./sym
 SrcDir=./src
@@ -100,14 +100,13 @@ function softclean {
 function compileCFiles {
     
     echo "Compiling C"
-    
     files=$(bash -c "find ${SrcDir}/ -type f -not -path '*/\.*' | sed 's/^\.\/src\///g' | sort | grep '\.c'")
     for _file in ${files}
     do
         mkdir -p "${BuildDir}/$(dirname "$_file")"
         if [[ ! -f "${BuildDir}/${_file}.o" || "${SrcDir}/$_file" -nt "${BuildDir}/${_file}.o" ]]; then
             echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
-            gcc ${CFlags[@]} "${SrcDir}/$_file" -o "${BuildDir}/${_file}.o"
+            gcc ${CFlags[@]} -DOSBUILDDATE=\"${bDate}\" "${SrcDir}/$_file" -o "${BuildDir}/${_file}.o"
         fi
     done
 
@@ -175,7 +174,7 @@ function disassembly {
     objdump -s -j .b_data ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_data.dump
     objdump -s -j .b_bss ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_bss.dump
 
-    objdump -s -j .text ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/boot.dump
+    objdump -s -j .text ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/text.dump
     objdump -s -j .rodata ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/rodata.dump
     objdump -s -j .data ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/data.dump
     objdump -s -j .bss ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/bss.dump
@@ -190,6 +189,8 @@ function buildtree {
     find ${BuildDir} -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort
 }
 function compile {
+    bDate="$(date -I)"
+    echo "Building ${bDate}"
     softclean
     compileCFiles
     compileASMFiles

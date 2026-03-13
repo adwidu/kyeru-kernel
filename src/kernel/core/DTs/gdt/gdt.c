@@ -4,6 +4,9 @@ struct GDT_entry  __attribute__((aligned(16))) gdt[3];  // Create three GDT entr
 
 void __attribute__((cdecl)) GDT_load(void*);
 
+void* GDT_Get_addr() {
+    return gdt;
+}
 void GDT_Initialize() {
     gdt[0] = (struct GDT_entry){
         .limit_low = 0,

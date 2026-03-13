@@ -16,4 +16,5 @@ struct GDT_Descriptor{
 } __attribute__((packed));
 
 void GDT_Initialize();
+void* GDT_Get_addr();
 #endif

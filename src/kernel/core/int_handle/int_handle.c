@@ -3,6 +3,7 @@
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/core/sched/sched.h>
+#include <kernel/mem/mem.h>
 int_handle_call hooks[256];
 
 void int_init_call_hook_array() 
@@ -38,7 +39,9 @@ size_t int_handle_internal(struct interrupt_data* data) {
     return ret_val;
 }
 void int_err_handle_internal(struct interrupt_data* data) {
+    sc_poll_tty_buf();    
 
+    for(uint32_t i = 0xFFFFFFFF; i>0; i--);
     tty_handle_t* current_tty = tty_get_current_handle();
     current_tty->cursor_x = 0;
     current_tty->cursor_y = 0;
@@ -46,6 +49,7 @@ void int_err_handle_internal(struct interrupt_data* data) {
     kprintf("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x\n", data->err, data->int_no);
     kprintf("REGISTERS:\nEAX:%x, EBX:%x, ECX:%x, EDX:%x\nESI:%x, EDI:%x, EBP:%x\nESP:%x, EIP:%x\n", data->eax, data->ebx, data->ecx, data->edx, data->esi, data->edi, data->ebp, data->esp_dummy, data->eip);
 
+    kprintf("EIP PHYSICAL: %x\n", mem_vir_to_phys(data->eip), ((uint32_t*)data->eip)[1], ((uint32_t*)data->eip)[2], ((uint32_t*)data->eip)[3]);
     kprintf("EIP CONTENTS: %x, %x, %x, %x\n", ((uint32_t*)data->eip)[0], ((uint32_t*)data->eip)[1], ((uint32_t*)data->eip)[2], ((uint32_t*)data->eip)[3]);
 
     sc_poll_tty_buf();    

@@ -1,5 +1,6 @@
 #include <kernel/core/DTs/idt/idt.h>
 #include <kernel/core/int_handle/int_handle.h>
+#include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/cpuio.h>
 
 #pragma region UGLY PART
@@ -565,6 +566,15 @@ void IDT_EnableGate(int interrupt) {
 }
 void IDT_DisableGate(int interrupt) {
     FLAG_UNSET(idt[interrupt].flags, IDT_FLAG_PRESENT);
+}
+void* IDT_Get_addr() {
+	return idt;
+}
+void IDT_Print_addr(){ 
+	for(uint16_t i = 0; i < 0xFF; i++) {
+		if(interrupt_handlers[i] < 0xC0000000)
+			kprintf("Interrupt %d: 0x%x", i, &(interrupt_handlers[i]));
+	}
 }
 void IDT_Initialize() {
 
