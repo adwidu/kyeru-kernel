@@ -1,0 +1,23 @@
+#include <kernel/mem/mem.h>
+#include <kernel/drivers/abstract/tty/tty.h>
+#include <kernel/drivers/direct/vga_text/vga_text.h>
+
+void freeIDPages(void) {
+
+    kprintf("freeing identity pages... ");
+    sc_poll_tty_buf();
+
+    uint32_t index = (uint32_t)kernel_physical_start;
+    while(true) {
+        free_page_noset(index);
+        invlpg(index);
+        
+        index += 0x1000;
+
+        if(index != (((uint32_t)kernel_physical_end + 0x1000) & 0xFFFFF000))
+            break;
+    }
+
+    kprintf("Done\n");
+    sc_poll_tty_buf();
+}

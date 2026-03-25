@@ -305,7 +305,7 @@ void kprintf(const char* buffer, ...)
         if(tty_current_handle->scroll_offset >= MAX_ROWS) {
             tty_current_handle->scroll_offset = 0;
             tty_current_handle->cursor_y = 0;
-            tty_clear(tty_current_handle);
+            
         }
     }
 

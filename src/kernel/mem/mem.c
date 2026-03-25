@@ -194,8 +194,8 @@ void free_page_noset(size_t virt_addr) {
         _PageDirectory[pd_index] = page_table;
     }
 
-    kprintf("Freeing: 0x%x, table: 0x%x, dir: 0x%x\n", virt_addr,((size_t)(&((size_t*)page_table)[pt_index]) - (size_t)page_table) + (size_t)_PageTables,&_PageDirectory[pd_index]);
-    sc_poll_tty_buf();
+    //kprintf("Freeing: 0x%x, table: 0x%x, dir: 0x%x\n", virt_addr,((size_t)(&((size_t*)page_table)[pt_index]) - (size_t)page_table) + (size_t)_PageTables,&_PageDirectory[pd_index]);
+    //sc_poll_tty_buf();
     size_t* index_ptr = (size_t*)(((size_t)(&((size_t*)page_table)[pt_index]) - (size_t)page_table) + (size_t)_PageTables);
     index_ptr[pt_index] = 0x00000000;
 }

@@ -7,14 +7,14 @@
 
 // Driver/Core includes
 #include <kernel/core/mem/kstdmem.h>
+#include <kernel/core/mem/freeIDpages.h>
+#include <kernel/core/sched/sched.h>
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/drivers/direct/sysclock/sysclock.h>
-#include <kernel/core/sched/sched.h>
 
 #include <testTasks/tasks.h>
 
-extern void freeIDPages(void);
 void* v_mbd;
 void* v_mmdat;
 tty_handle_t* tty;
@@ -59,16 +59,14 @@ void kWorker_init() {
     
     kprintf("MMU data: \n\tPointer: 0x%x\n\tFreelist head: 0x%x\n\tPage dir: 0x%x\n\tPage tab: 0x%x\n", v_mmdat, ((mmu_data_t*)v_mmdat)->freelist_head, ((mmu_data_t*)v_mmdat)->PageDirectory, ((mmu_data_t*)v_mmdat)->PageTables);
     kprintf("GDT: 0x%x\nIDT: 0x%x\n", GDT_Get_addr(), IDT_Get_addr());
-    kprintf("\nSystem bounds:\n\tPhys start: 0x%x, Phys end: 0x%x\n\tVirt start: 0x%x, Virt end: 0x%x\n\tVirt start (Phys): 0x%x, Virt end (Phys): 0x%x\n\tVirt end (align): 0x%x", kernel_physical_start, kernel_physical_end, kernel_virtual_start, kernel_virtual_end, kernel_virtual_physical_start, kernel_virtual_physical_end, aligned_kernel_virtual_end);
+    kprintf("\nSystem bounds:\n\tPhys start: 0x%x, Phys end: 0x%x\n\tVirt start: 0x%x, Virt end: 0x%x\n\tVirt start (Phys): 0x%x, Virt end (Phys): 0x%x\n\tVirt end (align): 0x%x\n", kernel_physical_start, kernel_physical_end, kernel_virtual_start, kernel_virtual_end, kernel_virtual_physical_start, kernel_virtual_physical_end, aligned_kernel_virtual_end);
 
     IDT_Print_addr();
     sc_poll_tty_buf();
 
-    for(int i = 0; i < 0xFFFFFFFF; i++);
 
     
     freeIDPages();
-    for(int i = 0; i < 0xFFFFFFFF; i++);
     // kernel memory allocator SELF TEST 1:
     // using allocated memory test
     

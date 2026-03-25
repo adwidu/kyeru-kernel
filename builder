@@ -2,7 +2,7 @@
 set -euo pipefail
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-WIP-IDPages~git20260313"
+OSVERSION="0.0.0a-REMOVED-IDPages~git20260326"
 
 SymDir=./sym
 SrcDir=./src
@@ -37,6 +37,7 @@ CFlags=(-c
                 -include ./src/kernel/common/asm_wrap/asm_int.h
                 -include ./src/kernel/common/asm_wrap/asm_hlt.h
                 -include ./src/kernel/common/asm_wrap/asm_interrupts.h
+                -include ./src/kernel/common/asm_wrap/asm_invlpg.h
                 -include ./src/kernel/common/defines.h
                 -DOSNAME=\"${OSNAME}\"
                 -DOSVERSION=\"${OSVERSION}\"

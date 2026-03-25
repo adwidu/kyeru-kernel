@@ -1,4 +1,6 @@
+
 #include <kernel/boot/bootstrap/cpuio.h>
+
 
 uint8_t b_inb(uint16_t port) {
     uint8_t result;
