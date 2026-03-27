@@ -2,7 +2,7 @@
 set -euo pipefail
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-REMOVED-IDPages~git20260326"
+OSVERSION="0.0.0a-FIX+SCHEDULER+MAIN+KWORKER1-REFACTOR+BUILDSYS~git20260326"
 
 SymDir=./sym
 SrcDir=./src
@@ -43,7 +43,7 @@ CFlags=(-c
                 -DOSVERSION=\"${OSVERSION}\"
                 -DHANG_ON_EXCEPTION
 )
-
+ 
 # Targets array
 targets=(
     "run"
@@ -56,7 +56,31 @@ targets=(
     "compile"
     "srctree"
     "buildtree"
+    "verifyDependencies"
 )
+
+dependencies=(
+    genisoimage
+    gcc
+    ld
+    nasm
+    objdump
+    readelf
+    virtualboxvm
+)
+
+function verifyDependencies {
+    for _dep in ${dependencies[@]}
+    do
+        if command -v ${_dep} &> /dev/null; then
+            echo "\"${_dep}\" found!" 
+        else
+            echo "\"${_dep}\" missing -- install \"${_dep}\"" 
+        fi
+
+    done
+
+}
 
 function run  {
     # Create iso image
@@ -151,6 +175,7 @@ function link {
     done
     ld -T linkerfile.ld -melf_i386 -o ${ISOdir}/boot/kernel.elf     ${obj_files[@]}
 }
+
 function disassembly {
 
     echo "Making disassembly files"
@@ -192,6 +217,7 @@ function buildtree {
 function compile {
     bDate="$(date -I)"
     echo "Building ${bDate}"
+    verifyDependencies
     softclean
     compileCFiles
     compileASMFiles
@@ -216,4 +242,3 @@ else
         fi
     done
 fi
-

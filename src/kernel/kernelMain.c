@@ -37,9 +37,7 @@ void kMain(void* _mbd,void* _mmdat) {
 
     sched_Initialize();
     sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
-    sched_AddProc(&kWorker_init, "kWorker");
-
-
+    sched_AddProc(&kWorker_init, "kWorker_0INIT");
     enable_interrupts();
     
     while(1) {
@@ -50,7 +48,6 @@ void kMain(void* _mbd,void* _mmdat) {
 void kWorker_init() {
     disable_interrupts();
 
-    enable_interrupts();
     tty->current_screen_color = SCR_C_BLACK << 8 | SCR_C_BWHITE;
     tty_clear(tty);
     kprintf("Welcome to %s!\n", OSNAME);
@@ -60,9 +57,8 @@ void kWorker_init() {
     kprintf("MMU data: \n\tPointer: 0x%x\n\tFreelist head: 0x%x\n\tPage dir: 0x%x\n\tPage tab: 0x%x\n", v_mmdat, ((mmu_data_t*)v_mmdat)->freelist_head, ((mmu_data_t*)v_mmdat)->PageDirectory, ((mmu_data_t*)v_mmdat)->PageTables);
     kprintf("GDT: 0x%x\nIDT: 0x%x\n", GDT_Get_addr(), IDT_Get_addr());
     kprintf("\nSystem bounds:\n\tPhys start: 0x%x, Phys end: 0x%x\n\tVirt start: 0x%x, Virt end: 0x%x\n\tVirt start (Phys): 0x%x, Virt end (Phys): 0x%x\n\tVirt end (align): 0x%x\n", kernel_physical_start, kernel_physical_end, kernel_virtual_start, kernel_virtual_end, kernel_virtual_physical_start, kernel_virtual_physical_end, aligned_kernel_virtual_end);
-
-    IDT_Print_addr();
     sc_poll_tty_buf();
+
 
 
     
@@ -111,8 +107,16 @@ void kWorker_init() {
     }
     kfree((uint32_t)mem, 4096 * 3);
     kfree((uint32_t)mem2, 4096 * 3);
+    enable_interrupts();
 
     kprintf("Scheduler....\n");
+    kprintf("Trying first tests....\n");
     sc_poll_tty_buf();
+    sched_AddProc(&testTask_1, "TEST0");
+    sched_AddProc(&testTask_2, "TEST1");
+    sched_AddProc(&testTask_3, "TEST2");
+    sched_AddProc(&testTask_4, "TEST3");
     
+
+
 }

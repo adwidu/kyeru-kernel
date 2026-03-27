@@ -4,7 +4,7 @@
 
 void freeIDPages(void) {
 
-    kprintf("freeing identity pages... ");
+    kprintf("Freeing identity pages... ");
     sc_poll_tty_buf();
 
     uint32_t index = (uint32_t)kernel_physical_start;

@@ -570,12 +570,6 @@ void IDT_DisableGate(int interrupt) {
 void* IDT_Get_addr() {
 	return idt;
 }
-void IDT_Print_addr(){ 
-	for(uint16_t i = 0; i < 0xFF; i++) {
-		if(interrupt_handlers[i] < 0xC0000000)
-			kprintf("Interrupt %d: 0x%x", i, &(interrupt_handlers[i]));
-	}
-}
 void IDT_Initialize() {
 
     // Setup the PIC(s)

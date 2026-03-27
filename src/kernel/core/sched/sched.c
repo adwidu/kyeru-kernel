@@ -20,7 +20,7 @@ sched_process_t* pend_clean_proc = nullptr;
 
 
 typedef struct sched_task {
-
+    uint32_t taskID;
     struct sched_process* proc;
     size_t stack;
     uint8_t state;
@@ -38,6 +38,8 @@ void sched_Initialize() {
 }
 
 void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
+    disable_interrupts();
+
     if(proc_list_head == nullptr) {
         proc_list_head = kmalloc(sizeof(sched_process_t));
         proc_list_head->proc_entrypoint_physical = proc_entrypoint_physical;
@@ -94,6 +96,7 @@ size_t sched_hook(void* irqDat) {
             sched_NoTasksLeftError(); // or idle task
         }
     }
+
     return (size_t)current_proc->task->frame;        
 }
 size_t sched_get_call_count_internal() {
@@ -126,6 +129,8 @@ void sched_CreateTask(sched_process_t* proc) {
 
         proc->task->frame = frame;
         proc->task->state = TASK_RUNNING;
+        proc->task->taskID = sched_last_id++;
+
     }
 }
 void sched_taskTrampoline() {
@@ -210,4 +215,11 @@ void sched_ZombieCatcher() {
 
         enable_interrupts();
     }
+}
+
+char* sched_GetCurrentTaskIDName() {
+    return current_proc->proc_name;
+} 
+int sched_GetCurrentTaskID() {
+    return current_proc->task->taskID;
 }

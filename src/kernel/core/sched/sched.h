@@ -27,4 +27,7 @@ void sched_CreateTask(sched_process_t*);
 void sched_taskTrampoline();
 void sched_NoTasksLeftError();
 void sched_ZombieCatcher();
+
+char* sched_GetCurrentTaskIDName();
+int sched_GetCurrentTaskID();
 #endif

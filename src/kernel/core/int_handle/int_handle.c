@@ -68,9 +68,14 @@ void int_err_handle_internal(struct interrupt_data* data) {
         "mov %%eax, %0\n"
         : "=r" (data->eax)
     );
-    kprintf("CR2: %x", data->eax);
+    kprintf("CR2: %x\n", data->eax);
+
+    char* taskName = sched_GetCurrentTaskIDName();
+    int taskID = sched_GetCurrentTaskID();
+    if(taskName == 0x00000000)
+        taskName = "[[UNKNOWN]]";
+    kprintf("TASK: %s (%d) \n", taskName, taskID);
     sc_poll_tty_buf();
-    
     if(HANG_ON_EXCEPTION) {
         while(1);
     }
