@@ -6,7 +6,7 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 
 #include <kernel/core/mem/kstdmem.h>
-#include <kernel/boot/boot_drivers/memUsage/kstdmem.h>
+#include <kernel/boot/drivers/memUsage/kstdmem.h>
 
 #define PAGE_PRESENT 0x1
 #define PAGE_RW      0x2

@@ -18,7 +18,6 @@ sched_process_t* current_proc = nullptr;
 sched_process_t* pend_clean_proc = nullptr;
 
 
-
 typedef struct sched_task {
     uint32_t taskID;
     struct sched_process* proc;
@@ -39,29 +38,27 @@ void sched_Initialize() {
 
 void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
     disable_interrupts();
-
-    if(proc_list_head == nullptr) {
-        proc_list_head = kmalloc(sizeof(sched_process_t));
-        proc_list_head->proc_entrypoint_physical = proc_entrypoint_physical;
-        proc_list_head->proc_entrypoint_virtual = proc_entrypoint_physical;
-        proc_list_head->proc_name = proc_name;
-        proc_list_head->next = proc_list_head;
-        proc_list_head->prev = proc_list_head;
-        proc_list_head->last = proc_list_head;
-        proc_list_head->task = 0;
-
-        sched_CreateTask(proc_list_head);
-        return;
-    }
     sched_process_t* newProc = kmalloc(sizeof(sched_process_t));
-    newProc->proc_entrypoint_physical = proc_entrypoint_physical;
-    newProc->proc_entrypoint_virtual = proc_entrypoint_physical;
-    newProc->proc_name = proc_name;
-    newProc->task = 0;
+    
+    if(proc_list_head == nullptr) {
+        proc_list_head = newProc;
+        newProc->next = proc_list_head;
+        newProc->prev = proc_list_head;
+        newProc->last = proc_list_head;
+    }
+    
     newProc->next = proc_list_head;
     newProc->prev = proc_list_head->last;
     proc_list_head->last->next = newProc;
     proc_list_head->last = newProc;
+    
+
+    
+    newProc->proc_entrypoint_physical = proc_entrypoint_physical;
+    newProc->proc_entrypoint_virtual = proc_entrypoint_physical;
+    newProc->proc_name = proc_name;
+    newProc->task = 0;
+
     sched_CreateTask(newProc);
 
 
@@ -159,6 +156,7 @@ void sched_ZombieCatcher() {
 
     while(1) {
         disable_interrupts();
+
         sched_process_t* proc = current_proc->next;
 
         while(proc != 0x0000 && proc->task != 0x0000 && proc != current_proc) {

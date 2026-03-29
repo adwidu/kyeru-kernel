@@ -30,10 +30,9 @@ void kMain(void* _mbd,void* _mmdat) {
     GDT_Initialize();
     IDT_Initialize();
     tty = tty_get_new_handle();
-
-
-
     sysclock_init();
+
+
 
     sched_Initialize();
     sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
@@ -47,7 +46,6 @@ void kMain(void* _mbd,void* _mmdat) {
 
 void kWorker_init() {
     disable_interrupts();
-
     tty->current_screen_color = SCR_C_BLACK << 8 | SCR_C_BWHITE;
     tty_clear(tty);
     kprintf("Welcome to %s!\n", OSNAME);
@@ -68,10 +66,8 @@ void kWorker_init() {
     
     void* mem = kmalloc(4096 * 3);
     
-    for(int i = 0; i < 3; i++) {
-        for(int j = 0; j < 4096; j++) {
-            ((char*)mem)[i*4096+i] = 0xFF;
-        }
+    for(int i = 0; i < 3*4096; i++) {
+        ((char*)mem)[i] = 0xFF;
     }
 
     kfree((uint32_t)mem, 4096 * 3);
@@ -116,7 +112,12 @@ void kWorker_init() {
     sched_AddProc(&testTask_2, "TEST1");
     sched_AddProc(&testTask_3, "TEST2");
     sched_AddProc(&testTask_4, "TEST3");
-    
+    sched_AddProc(&testTask_5, "TEST4");
+    sched_AddProc(&testTask_6, "TEST5");
+    sched_AddProc(&testTask_7, "TEST6");
+    sched_AddProc(&testTask_8, "TEST7");
+    sched_AddProc(&testTask_9, "TEST8");
+    sched_AddProc(&testTask_A, "TEST9");
 
 
 }

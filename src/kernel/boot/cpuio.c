@@ -1,7 +1,10 @@
 
-#include <kernel/boot/bootstrap/cpuio.h>
+#include <kernel/boot/cpuio.h>
 
-
+// Pretty standard huh
+// Just basic C wrappers for in and out instructions,
+// Both as words and bytes
+ 
 uint8_t b_inb(uint16_t port) {
     uint8_t result;
     __asm__ ("in %%dx, %%al" : "=a" (result) : "d" (port));

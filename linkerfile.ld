@@ -14,49 +14,57 @@ SECTIONS {
     /* Boot code at physical addresses */
     .boot : {
         ./build/kernel/boot/grub/grub_entry.asm.o(.text)
-        ./build/kernel/boot/bootstrap/boot_init.c.o(.text)
-        ./build/kernel/boot/bootstrap/cpuio.c.o(.text)
-        ./build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(.text)
-        ./build/kernel/boot/boot_drivers/memUsage/kstring.c.o(.text)
-        ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(.text)
-        ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.text)
-        ./build/kernel/boot/bootstrap/gdt/gdt.asm.o(.text)
-        ./build/kernel/boot/init/b_mem.c.o(.text)
+
+        ./build/kernel/boot/boot_init.c.o(.text)
+        ./build/kernel/boot/cpuio.c.o(.text)
+
+        ./build/kernel/boot/gdt/gdt.c.o(.text)
+        ./build/kernel/boot/gdt/gdt.asm.o(.text)
+        
+        ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.text)
+        ./build/kernel/boot/drivers/memUsage/kstdmem.c.o(.text)
+        ./build/kernel/boot/drivers/memUsage/mem.c.o(.text)
+
     }
     
     .b_rodata : { 
-        B_RODATA_POS = .;
+
         ./build/kernel/boot/grub/grub_entry.asm.o(.rodata)
-        ./build/kernel/boot/bootstrap/boot_init.c.o(.rodata)
-        ./build/kernel/boot/bootstrap/cpuio.c.o(.rodata)
-        ./build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(.rodata)
-        ./build/kernel/boot/boot_drivers/memUsage/kstring.c.o(.rodata)
-        ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(.rodata)
-        ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.rodata)
-        ./build/kernel/boot/init/b_mem.c.o(.rodata)
+
+        ./build/kernel/boot/boot_init.c.o(.rodata)
+        ./build/kernel/boot/cpuio.c.o(.rodata)
+
+        ./build/kernel/boot/gdt/gdt.c.o(.rodata)
+
+        ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.rodata)
+        ./build/kernel/boot/drivers/memUsage/kstdmem.c.o(.rodata)
+        ./build/kernel/boot/drivers/memUsage/mem.c.o(.rodata)
     }
     
     .b_data : { 
         ./build/kernel/boot/grub/grub_entry.asm.o(.data)
-        ./build/kernel/boot/bootstrap/boot_init.c.o(.data)
-        ./build/kernel/boot/bootstrap/cpuio.c.o(.data)
-        ./build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(.data)
-        ./build/kernel/boot/boot_drivers/memUsage/kstring.c.o(.data)
-        ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(.data)
-        ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.data)
-        ./build/kernel/boot/init/b_mem.c.o(.data)
+
+        ./build/kernel/boot/boot_init.c.o(.data)
+        ./build/kernel/boot/cpuio.c.o(.data)
+
+        ./build/kernel/boot/gdt/gdt.c.o(.data)
+
+        ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.data)
+        ./build/kernel/boot/drivers/memUsage/kstdmem.c.o(.data)
+        ./build/kernel/boot/drivers/memUsage/mem.c.o(.data)
     }
     
     .b_bss : {
         ./build/kernel/boot/grub/grub_entry.asm.o(.bss)
-        ./build/kernel/boot/bootstrap/boot_init.c.o(.bss)
-        ./build/kernel/boot/bootstrap/cpuio.c.o(.bss)
-        ./build/kernel/boot/boot_drivers/vga_text/vga_text.c.o(.bss)
-        ./build/kernel/boot/boot_drivers/memUsage/kstring.c.o(.bss)
-        ./build/kernel/boot/boot_drivers/memUsage/kstdmem.c.o(.bss)
-        ./build/kernel/boot/bootstrap/gdt/gdt.c.o(.bss)
-        ./build/kernel/boot/bootstrap/gdt/gdt.asm.o(.bss)
-        ./build/kernel/boot/init/b_mem.c.o(.bss)
+
+        ./build/kernel/boot/boot_init.c.o(.bss)
+        ./build/kernel/boot/cpuio.c.o(.bss)
+
+        ./build/kernel/boot/gdt/gdt.c.o(.bss)
+
+        ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.bss)
+        ./build/kernel/boot/drivers/memUsage/kstdmem.c.o(.bss)
+        ./build/kernel/boot/drivers/memUsage/mem.c.o(.bss)
     }
 
     PROVIDE(kernel_physical_end = . );

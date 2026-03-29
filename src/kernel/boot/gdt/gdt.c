@@ -1,10 +1,14 @@
-#include <kernel/boot/bootstrap/gdt/gdt.h>
+#include <kernel/boot/gdt/gdt.h>
 
 struct GDT_entry  __attribute__((aligned(16))) b_gdt[3];  // Create three GDT entries for null, code, and data segments
 
+
+// Load the GDT to the GDTR
 void __attribute__((cdecl)) b_GDT_load(void*);
 
+// Write to the GDT 
 void b_GDT_Initialize() {
+    // Null descriptor (Mandatory) 
     b_gdt[0] = (struct GDT_entry){
         .limit_low = 0,
         .base_low = 0,

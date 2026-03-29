@@ -1,9 +1,9 @@
 #include <kernel/mem/mem.h>
 #include <kernel/boot/grub/multiboot.h>
 
-#include <kernel/boot/boot_drivers/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vga_text/vga_text.h>
 
-#include <kernel/boot/boot_drivers/memUsage/kstdmem.h>
+#include <kernel/boot/drivers/memUsage/kstdmem.h>
 
 #define PAGE_PRESENT 0x1
 #define PAGE_RW      0x2
@@ -42,7 +42,6 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
 
     // Set up freelist
     
-    
     while((size_t)mmap_entry < mmap_end) {
 
         memory_blocks[mem_entry].address = mmap_entry->addr;
@@ -69,6 +68,7 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
 
         mmap_entry = (multiboot_memory_map_t*)((size_t)mmap_entry + mmap_entry->size + sizeof(mmap_entry->size));
         mem_entry++;   
+        
     }
 
     
@@ -88,7 +88,7 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
     _freelist_head = current;
     
     // Real shit
-    b_sc_kprintf("prekernel: 0x%x to 0x%x (Size: 0x%x)", (size_t)kernel_physical_start, (size_t)kernel_physical_end, (size_t)kernel_physical_end - (size_t)kernel_physical_start);
+    b_sc_kprintf("Prekernel: 0x%x to 0x%x (Size: 0x%x)", (size_t)kernel_physical_start, (size_t)kernel_physical_end, (size_t)kernel_physical_end - (size_t)kernel_physical_start);
     b_sc_kprintf("kernel: 0x%x to 0x%x (Size: 0x%x)", (size_t)kernel_virtual_start, (size_t)kernel_virtual_end, (size_t)kernel_virtual_end - (size_t)kernel_virtual_start);
     b_sc_kprintf("kernel physical position: 0x%x to 0x%x", (size_t)kernel_virtual_physical_start, (size_t)kernel_virtual_physical_end);
     b_sc_kprintf("kernel physical size: %x", (size_t)kernel_virtual_physical_end - (size_t)kernel_virtual_physical_start);
@@ -113,12 +113,21 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
 
     // Map higher half kernel
     b_sc_kprintf("Mapping Higher half kernel");
-
     for(size_t addr = ((size_t)kernel_virtual_physical_start & 0xFFFFF000); addr < ((((size_t)kernel_virtual_physical_end)+PAGE_SIZE) & 0xFFFFF000); addr += PAGE_SIZE)
     {
         b_map_page(addr, (addr+(size_t)kernel_virtual_start-((size_t)kernel_virtual_physical_start & 0xFFFFF000)), PAGE_FLAGS_KERNEL);
     }
     
+    // High paging tables
+    b_sc_kprintf("Mapping page tables");
+    for(size_t addr = (size_t)page_tab; addr < (size_t)page_tab + sizeof(page_tab); addr+=PAGE_SIZE) {
+        b_map_page(addr,(addr - (size_t)page_tab) + 0xFFC00000,PAGE_FLAGS_KERNEL);
+    }
+    b_sc_kprintf("Mapping page directory");
+    for (size_t addr = (size_t)page_dir; addr < (size_t)page_dir + sizeof(page_dir); addr+=PAGE_SIZE) {
+        b_map_page(addr,(addr - (size_t)page_dir) + 0xFFFFF000,PAGE_FLAGS_KERNEL);
+    }
+
     // Map memory for the allocator
     b_sc_kprintf("Mapping allocator memory");
     b_sc_kprintf("allocator physical address: %x", (((size_t)aligned_kernel_virtual_end) - (size_t)aligned_kernel_virtual_end + (((size_t)kernel_virtual_physical_end + PAGE_SIZE))) & 0xFFFFF000);
@@ -132,15 +141,7 @@ mmu_data_t* b_mmu_init(multiboot_info_t* mbd) {
     mmudat.PageDirectory = (size_t*)0xFFFFF000;
     mmudat.PageTables = (size_t*)0xFFC00000;
     
-    // High tables
-    b_sc_kprintf("Mapping page tables");
-    for(size_t addr = (size_t)page_tab; addr < (size_t)page_tab + sizeof(page_tab); addr+=PAGE_SIZE) {
-        b_map_page(addr,(addr - (size_t)page_tab) + 0xFFC00000,PAGE_FLAGS_KERNEL);
-    }
-    b_sc_kprintf("Mapping page directory");
-    for (size_t addr = (size_t)page_dir; addr < (size_t)page_dir + sizeof(page_dir); addr+=PAGE_SIZE) {
-        b_map_page(addr,(addr - (size_t)page_dir) + 0xFFFFF000,PAGE_FLAGS_KERNEL);
-    }
+
     return &mmudat;
 
 }

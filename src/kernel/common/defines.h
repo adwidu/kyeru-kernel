@@ -4,6 +4,9 @@
 #define NULL ((void*)0)
 #define true 1
 #define false 0
+
+#define DEBUG_STOP for(int i = 0; i < 0xFFFFFFFF; i++);
+
 typedef unsigned int uint32_t;
 typedef unsigned short uint16_t;
 typedef unsigned char uint8_t;
@@ -24,5 +27,7 @@ extern char kernel_virtual_end[];
 extern char kernel_virtual_physical_start[];
 extern char kernel_virtual_physical_end[];
 extern char aligned_kernel_virtual_end[];
+
+
 
 #endif

@@ -1,20 +1,22 @@
-#include <kernel/boot/bootstrap/boot_init.h>
+#include <kernel/boot/boot_init.h>
 
 #include <kernel/mem/mem.h>
 
-#include <kernel/boot/boot_drivers/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vga_text/vga_text.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
-#include <kernel/boot/bootstrap/gdt/gdt.h>
+#include <kernel/boot/gdt/gdt.h>
 #include <kernel/kernelMain.h>
 
 multiboot_info_t* mbd;
 uint32_t magic;
 
 
-
+// First function in C in the kernel. Enable paging and jump to high half
 void Start(multiboot_info_t* _mbd, uint32_t _magic) {
+
     b_GDT_Initialize();
+
 
     magic = _magic;
     mbd = _mbd;
@@ -68,8 +70,7 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
     // test kMain
     if(((uint32_t*)kMain)[0] == 0x83E58955) { // 0x55 0x89 0xE5 0x83 is the first 4 bytes of a standard function in x86.
         b_sc_kprintf("Hey! kMain seems like a valid function! (Valid entry magic)");
-        for(int i = 0; i < 0x0FFFFFFF; i++);
-
+        DEBUG_STOP
         kMain(mbd, mmu_dat);
     }
     else {

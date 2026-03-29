@@ -26,3 +26,39 @@ void testTask_4() {
         sc_poll_tty_buf();
     }
 }
+void testTask_5() {
+    for(int i = 100; i > 0; i--) {
+        kprintf("E");
+        sc_poll_tty_buf();
+    }
+}
+void testTask_6() {
+    for(int i = 5; i > 0; i--) {
+        kprintf("F");
+        sc_poll_tty_buf();
+    }
+}
+void testTask_7() {
+    for(int i = 24; i > 0; i--) {
+        kprintf("G");
+        sc_poll_tty_buf();
+    }
+}
+void testTask_8() {
+    for(int i = 7; i > 0; i--) {
+        kprintf("H");
+        sc_poll_tty_buf();
+    }
+}
+void testTask_9() {
+    for(int i = 100; i > 0; i--) {
+        kprintf("I");
+        sc_poll_tty_buf();
+    }
+}
+void testTask_A() {
+    for(int i = 100; i > 0; i--) {
+        kprintf("J");
+        sc_poll_tty_buf();
+    }
+}
