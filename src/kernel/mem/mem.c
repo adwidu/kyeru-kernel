@@ -30,8 +30,8 @@ void* get_unallocated_virtual_address_high() {
     size_t pdi = current_virt_addr >> 22;
     size_t pti = (current_virt_addr >> 12) & 0x3FF;
 
-    size_t* page_directory = (size_t*)0xFFFFF000;
-    size_t* page_table = (size_t*)(0xFFC00000 + (pdi << 12));
+    size_t* page_directory = (size_t*)PAGE_DIRECTORY_VIRTUAL;
+    size_t* page_table = (size_t*)(PAGE_TABLE_VIRTUAL + (pdi << 12));
 
 
     while(current_virt_addr < 0xFFFFFFFF && 
@@ -43,8 +43,8 @@ void* get_unallocated_virtual_address_high() {
         pdi = current_virt_addr >> 22;
         pti = (current_virt_addr >> 12) & 0x3FF;
 
-        page_directory = (size_t*)0xFFFFF000;
-        page_table = (size_t*)(0xFFC00000 + (pdi << 12));
+        page_directory = (size_t*)PAGE_DIRECTORY_VIRTUAL;
+        page_table = (size_t*)(PAGE_TABLE_VIRTUAL + (pdi << 12));
     }
     if(current_virt_addr == 0xFFFFFFFF || current_virt_addr < 0xC0000000) {
         return 0;
@@ -59,8 +59,8 @@ bool mem_check_allocated(size_t addr) {
     size_t pdi = addr >> 22;
     size_t pti = (addr >> 12) & 0x3FF;
 
-    size_t* page_directory = (size_t*)0xFFFFF000;
-    size_t* page_table = (size_t*)(0xFFC00000 + (pdi << 12));
+    size_t* page_directory = (size_t*)PAGE_DIRECTORY_VIRTUAL;
+    size_t* page_table = (size_t*)(PAGE_TABLE_VIRTUAL + (pdi << 12));
 
     if(addr < 0xFFFFFFFF && 
         (page_directory[pdi] & PAGE_PRESENT) &&
@@ -79,8 +79,8 @@ size_t mem_vir_to_phys(size_t v_addr) {
 
     
 
-    size_t* page_directory = (size_t*)0xFFFFF000;
-    size_t* page_table = (size_t*)(0xFFC00000 + (pdi << 12));
+    size_t* page_directory = (size_t*)PAGE_DIRECTORY_VIRTUAL;
+    size_t* page_table = (size_t*)(PAGE_TABLE_VIRTUAL + (pdi << 12));
 
     if(v_addr < 0xFFFFFFFF && 
         (page_directory[pdi] & PAGE_PRESENT) &&
@@ -116,11 +116,11 @@ void* get_next_free_page() {
     return (void*)vAddr;
 }
 
-void mem_migrate(mmu_data_t* mmdat) { 
-    freelist_head = mmdat->freelist_head;
+void mem_migrate(void* fl_h) { 
+    freelist_head = fl_h;
     
-    _PageDirectory = mmdat->PageDirectory;
-    _PageTables = mmdat->PageTables;
+    _PageDirectory = (size_t*)PAGE_DIRECTORY_VIRTUAL;
+    _PageTables = (void*)PAGE_TABLE_VIRTUAL;
 }
 
 void map_page(size_t phys_addr, size_t virt_addr, size_t flags) {
@@ -194,8 +194,7 @@ void free_page_noset(size_t virt_addr) {
         _PageDirectory[pd_index] = page_table;
     }
 
-    //kprintf("Freeing: 0x%x, table: 0x%x, dir: 0x%x\n", virt_addr,((size_t)(&((size_t*)page_table)[pt_index]) - (size_t)page_table) + (size_t)_PageTables,&_PageDirectory[pd_index]);
-    //sc_poll_tty_buf();
+
     size_t* index_ptr = (size_t*)(((size_t)(&((size_t*)page_table)[pt_index]) - (size_t)page_table) + (size_t)_PageTables);
     index_ptr[pt_index] = 0x00000000;
 }

@@ -22,7 +22,7 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
     mbd = _mbd;
 
     if(magic != MULTIBOOT_BOOTLOADER_MAGIC) {
-        // Something went wrong
+        // Something went horribly wrong
         // Change screen color to red with black text
         uint16_t* scPointer = (uint16_t*)0xB8000;
 
@@ -52,16 +52,13 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
     
     b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", mbd->mem_upper*1024, mbd->mem_upper, mbd->mem_upper/1024);
     if(mbd->mem_upper < 16*1024) {
-
         b_sc_kprintf("Not enough memory to boot AdwiduOS! This machine will not do it :(");
-
         while(1);
     }
 
-    mmu_data_t * mmu_dat;
 
     // Memory manager init
-    mmu_dat = b_mmu_init(mbd); 
+    void* _freelist = b_mmu_init(mbd); 
     
     b_sc_kprintf("");
     b_sc_kprintf("Paging is enabled!, trying to jump from prekernel to main");
@@ -71,7 +68,7 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
     if(((uint32_t*)kMain)[0] == 0x83E58955) { // 0x55 0x89 0xE5 0x83 is the first 4 bytes of a standard function in x86.
         b_sc_kprintf("Hey! kMain seems like a valid function! (Valid entry magic)");
         DEBUG_STOP
-        kMain(mbd, mmu_dat);
+        kMain(mbd, _freelist);
     }
     else {
         // Fucked up somehow
@@ -79,8 +76,5 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
         b_sc_kprintf("Did we change anything in the paging setup or the linker script?");
     
     }
-
-
-
     while(1);
 }

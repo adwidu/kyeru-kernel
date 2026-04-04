@@ -16,16 +16,14 @@
 #include <testTasks/tasks.h>
 
 void* v_mbd;
-void* v_mmdat;
 tty_handle_t* tty;
-
-void kMain(void* _mbd,void* _mmdat) {
+void* v_freelist;
+void kMain(void* _mbd,void* _freelist) {
     v_mbd = _mbd;
-    v_mmdat = _mmdat;
-
+    v_freelist = _freelist;
     disable_interrupts();
 
-    mem_migrate(v_mmdat); 
+    mem_migrate(_freelist); 
 
     GDT_Initialize();
     IDT_Initialize();
@@ -52,10 +50,12 @@ void kWorker_init() {
     kprintf("Loading version: %s\n", OSVERSION);
     kprintf("Build Date: %s\n", OSBUILDDATE);
     
-    kprintf("MMU data: \n\tPointer: 0x%x\n\tFreelist head: 0x%x\n\tPage dir: 0x%x\n\tPage tab: 0x%x\n", v_mmdat, ((mmu_data_t*)v_mmdat)->freelist_head, ((mmu_data_t*)v_mmdat)->PageDirectory, ((mmu_data_t*)v_mmdat)->PageTables);
+    #ifdef DEBUG
+    kprintf("MMU data: \n\tFreelist head: 0x%x\n\tPage dir: 0x%x\n\tPage tab: 0x%x\n", v_freelist, PAGE_DIRECTORY_VIRTUAL, PAGE_TABLE_VIRTUAL);
     kprintf("GDT: 0x%x\nIDT: 0x%x\n", GDT_Get_addr(), IDT_Get_addr());
     kprintf("\nSystem bounds:\n\tPhys start: 0x%x, Phys end: 0x%x\n\tVirt start: 0x%x, Virt end: 0x%x\n\tVirt start (Phys): 0x%x, Virt end (Phys): 0x%x\n\tVirt end (align): 0x%x\n", kernel_physical_start, kernel_physical_end, kernel_virtual_start, kernel_virtual_end, kernel_virtual_physical_start, kernel_virtual_physical_end, aligned_kernel_virtual_end);
     sc_poll_tty_buf();
+
 
 
 
@@ -107,6 +107,8 @@ void kWorker_init() {
 
     kprintf("Scheduler....\n");
     kprintf("Trying first tests....\n");
+    #endif
+
     sc_poll_tty_buf();
     sched_AddProc(&testTask_1, "TEST0");
     sched_AddProc(&testTask_2, "TEST1");

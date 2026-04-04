@@ -79,23 +79,17 @@ void b_sc_print_char_at_cursor(char toPrint) {
 // Print a 32bit long hexadecimal word on the screen, for debugging
 void b_sc_print_hex_at_cursor(uint32_t toPrint) {
     char* b_table = "0123456789ABCDEF";
-    uint8_t a,b,c,d,e,f,g,h;
-    a = *(((toPrint >> 28) & 0x0F) + b_table);     
-    b = *(((toPrint >> 24) & 0x0F) + b_table);     
-    c = *(((toPrint >> 20) & 0x0F) + b_table);     
-    d = *(((toPrint >> 16) & 0x0F) + b_table);     
-    e = *(((toPrint >> 12) & 0x0F) + b_table);     
-    f = *(((toPrint >> 8) & 0x0F) + b_table);     
-    g = *(((toPrint >> 4) & 0x0F) + b_table);     
-    h = *((toPrint & 0x0F) + b_table);     
-    b_sc_print_char_at_cursor(a);
-    b_sc_print_char_at_cursor(b);
-    b_sc_print_char_at_cursor(c);
-    b_sc_print_char_at_cursor(d);
-    b_sc_print_char_at_cursor(e);
-    b_sc_print_char_at_cursor(f);
-    b_sc_print_char_at_cursor(g);
-    b_sc_print_char_at_cursor(h);
+    char buf[9];
+    buf[0] = *(((toPrint >> 28) & 0x0F) + b_table);     
+    buf[1] = *(((toPrint >> 24) & 0x0F) + b_table);     
+    buf[2] = *(((toPrint >> 20) & 0x0F) + b_table);     
+    buf[3] = *(((toPrint >> 16) & 0x0F) + b_table);     
+    buf[4] = *(((toPrint >> 12) & 0x0F) + b_table);     
+    buf[5] = *(((toPrint >> 8) & 0x0F) + b_table);     
+    buf[6] = *(((toPrint >> 4) & 0x0F) + b_table);     
+    buf[7] = *((toPrint & 0x0F) + b_table);     
+    buf[8] = 0x00;
+    b_sc_print_string_at_cursor(buf);
     
 }
 
@@ -163,6 +157,9 @@ void b_sc_clear(void) {
 
 // Standard kernel level printf
 void b_sc_kprintf(const char* buffer, ...) {
+    #ifndef DEBUG
+    return;
+    #endif
     __builtin_va_list args;   
     __builtin_va_start(args, buffer);
     b_sc_print_string_at_cursor("[PREKERNEL] ");
@@ -187,9 +184,7 @@ void b_sc_kprintf(const char* buffer, ...) {
                     b_sc_print_char_at_cursor((char)value);
                     break;
                 
-                case 'i':
-                case 'd': 
-                case 'u':
+                case 'i': case 'd': case 'u':
                     value = (void*)__builtin_va_arg(args, uint32_t);
                     b_sc_print_int_at_cursor((uint32_t)value);
                     break;
@@ -213,12 +208,11 @@ void b_sc_kprintf(const char* buffer, ...) {
     b_sc_print_char_at_cursor('\n');
     uint32_t position = b_cur_pos;
     if(position+1 >= MAX_ROWS * MAX_COLUMNS) {
-        
-        
 
         // Scroll the screen down
         for (int y = 0; y < MAX_ROWS-1; y++) {
             for (int x = 0; x < MAX_COLUMNS; x++) {
+
                 // Copy over the data to the column on top
                 ((uint16_t*)SCR_ADDR)[y*MAX_COLUMNS + x] = ((uint16_t*)SCR_ADDR)[(y+1)*MAX_COLUMNS + x];
 

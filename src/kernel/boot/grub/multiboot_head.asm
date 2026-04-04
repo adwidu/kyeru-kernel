@@ -1,3 +1,5 @@
+; This part is required by multiboot compliant bootloaders
+; Do not touch
 
 MAGIC_NUMBER equ 0x1BADB002
 ALIGN_MODULES   equ 0x00000001      ; tell GRUB to align modules
