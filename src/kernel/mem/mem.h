@@ -34,10 +34,8 @@ void* get_unallocated_virtual_address_high();
 void mem_migrate(void* mmdat);
 bool mem_check_allocated(size_t addr);
 size_t mem_vir_to_phys(size_t v_addr);
-void map_page(size_t phys_addr, size_t virt_addr, size_t flags);
-void map_page_noset(size_t phys_addr, size_t virt_addr, size_t flags);
-void free_page(size_t virt_addr);
-void free_page_noset(size_t virt_addr);
+void map_page(size_t phys_addr, size_t virt_addr, size_t flags, bool zeroout);
+void free_page(size_t virt_addr, bool zeroout);
 
 
 

@@ -55,7 +55,7 @@ void kfree(uint32_t ptr,uint32_t size) {
 				((uint8_t*)_ptr)[j] = 0x00;
 			}
 
-			free_page(_ptr);
+			free_page(_ptr, false);
 		}
 		else {
 		}

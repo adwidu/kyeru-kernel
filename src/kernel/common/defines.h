@@ -36,7 +36,7 @@ extern char aligned_kernel_virtual_end[];
 
 #ifdef DEBUG
 
-#define DEBUG_STOP for(int i = 0; i < 0xFFFFFFFF; i++);
+#define DEBUG_STOP for(int i = 0; i < DEBUGWAIT; i++);
 
 #else
 

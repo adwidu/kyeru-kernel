@@ -120,9 +120,7 @@ void* b_mmu_init(multiboot_info_t* mbd) {
     b_map_page((size_t)_freelist_head, (size_t)aligned_kernel_virtual_end, PAGE_FLAGS_KERNEL);
     _freelist_head = (freelist_entry_t*)aligned_kernel_virtual_end;
     
-    
     __enable_paging((size_t)&page_dir);
-    
     return &_freelist_head;
  
 }
@@ -142,7 +140,6 @@ void b_map_page(size_t phys_addr, size_t virt_addr, size_t flags) {
 
         page_dir[pd_index] = ((size_t)page_table) | flags | PAGE_PRESENT;
     }
-
     page_table[pt_index] = (phys_addr & 0xFFFFF000) | (flags & 0xFFF) | PAGE_PRESENT;
 }
 
@@ -155,26 +152,22 @@ size_t* b_allocate_page() {
         current = current->next;
     }
     b_sc_kprintf("Allocating page from freelist entry at %x", (size_t)current);
-    if(current->prev != 0) {
+    if(current->prev != 0)
         current->prev->next = 0;
-    }
-    if(current->length >= PAGE_SIZE) {
+
+    if(current->length >= PAGE_SIZE)
         current->length -= PAGE_SIZE;
-        
-    }
+
     if(current->length < PAGE_SIZE) {
-        if(current->prev != 0) {
+        if(current->prev != 0)
             current->prev->next = 0;
-        } else {
+        else
             _freelist_head->length = 0;
-        }
     }
-
-
     size_t* page = (size_t*)(((size_t)current->addr + (size_t)current->length+1) & 0xFFFFF000);
 
-    b_memset(page, 0, PAGE_SIZE);
 
+    b_memset(page, 0, PAGE_SIZE);
     return page;
 
 }

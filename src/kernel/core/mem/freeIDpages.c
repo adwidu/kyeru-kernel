@@ -9,7 +9,7 @@ void freeIDPages(void) {
 
     uint32_t index = (uint32_t)kernel_physical_start;
     while(true) {
-        free_page_noset(index);
+        free_page(index, false);
         invlpg(index);
         
         index += 0x1000;

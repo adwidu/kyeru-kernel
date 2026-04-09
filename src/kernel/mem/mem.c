@@ -18,8 +18,8 @@
 mmu_memblk_t* _memory_blocks;
 
 /// Page Directory and Page Tables
-size_t* _PageDirectory;
-size_t* _PageTables;
+size_t* _PageDirectory = (size_t*)PAGE_DIRECTORY_VIRTUAL;
+size_t* _PageTables = (size_t*)PAGE_TABLE_VIRTUAL;
 size_t* next_free_page; 
 size_t* freelist_head;
 
@@ -55,7 +55,6 @@ void* get_unallocated_virtual_address_high() {
 }
 
 bool mem_check_allocated(size_t addr) {
-
     size_t pdi = addr >> 22;
     size_t pti = (addr >> 12) & 0x3FF;
 
@@ -112,18 +111,16 @@ void* get_next_free_page() {
     size_t addr = (size_t)((current->addr + current->length - PAGE_SIZE) & 0xFFFFF000);
     size_t vAddr = (size_t)get_unallocated_virtual_address_high();
     current->length -= PAGE_SIZE;
-    map_page(addr, vAddr, PAGE_FLAGS_KERNEL);
+    map_page(addr, vAddr, PAGE_FLAGS_KERNEL, true);
     return (void*)vAddr;
 }
 
 void mem_migrate(void* fl_h) { 
     freelist_head = fl_h;
-    
-    _PageDirectory = (size_t*)PAGE_DIRECTORY_VIRTUAL;
-    _PageTables = (void*)PAGE_TABLE_VIRTUAL;
+
 }
 
-void map_page(size_t phys_addr, size_t virt_addr, size_t flags) {
+void map_page(size_t phys_addr, size_t virt_addr, size_t flags, bool zeroout) {
     size_t pd_index = virt_addr >> 22;         // Top 10 bits
     size_t pt_index = (virt_addr >> 12) & 0x3FF; // Next 10 bits
 
@@ -133,7 +130,8 @@ void map_page(size_t phys_addr, size_t virt_addr, size_t flags) {
         page_table = (size_t*)(_PageDirectory[pd_index] & 0xFFFFF000);
     } else {
         page_table = (size_t*)_PageTables[pd_index];
-        kmemset(page_table, 0, PAGE_SIZE);
+        if(zeroout)
+            kmemset(page_table, 0, PAGE_SIZE);
 
         _PageDirectory[pd_index] = ((size_t)page_table) | flags | PAGE_PRESENT;
     }
@@ -141,8 +139,7 @@ void map_page(size_t phys_addr, size_t virt_addr, size_t flags) {
     page_table[pt_index] = (phys_addr & 0xFFFFF000) | (flags & 0xFFF) | PAGE_PRESENT;
 }
 
-
-void map_page_noset(size_t phys_addr, size_t virt_addr, size_t flags) {
+void free_page(size_t virt_addr, bool zeroout) {
     size_t pd_index = virt_addr >> 22;         // Top 10 bits
     size_t pt_index = (virt_addr >> 12) & 0x3FF; // Next 10 bits
 
@@ -153,23 +150,8 @@ void map_page_noset(size_t phys_addr, size_t virt_addr, size_t flags) {
     } else {
         page_table = (size_t*)_PageTables[pd_index];
 
-        _PageDirectory[pd_index] = ((size_t)page_table) | flags | PAGE_PRESENT;
-    }
-
-    page_table[pt_index] = (phys_addr & 0xFFFFF000) | (flags & 0xFFF) | PAGE_PRESENT;
-}
-
-void free_page(size_t virt_addr) {
-    size_t pd_index = virt_addr >> 22;         // Top 10 bits
-    size_t pt_index = (virt_addr >> 12) & 0x3FF; // Next 10 bits
-
-    // Get the page table address from the page directory
-    size_t* page_table;
-    if (_PageDirectory[pd_index] & PAGE_PRESENT) {
-        page_table = (size_t*)(_PageDirectory[pd_index] & 0xFFFFF000);
-    } else {
-        page_table = (size_t*)_PageTables[pd_index];
-        kmemset(page_table, 0, PAGE_SIZE);
+        if(zeroout)
+            kmemset(page_table, 0, PAGE_SIZE);
 
         _PageDirectory[pd_index] = ((size_t)page_table);
     }
@@ -177,27 +159,6 @@ void free_page(size_t virt_addr) {
     page_table[pt_index] = 0x00000000;
 }
 
-void free_page_noset(size_t virt_addr) {
-    size_t pd_index = virt_addr >> 22;         // Top 10 bits
-    size_t pt_index = (virt_addr >> 12) & 0x3FF; // Next 10 bits
-
-
-    // Get the page table address from the page directory
-    size_t page_table;
-
-    if (_PageDirectory[pd_index] & PAGE_PRESENT) {
-        page_table = (size_t)_PageDirectory + (pd_index * sizeof(size_t*))  & 0xFFFFF000;
-        
-    } else {
-        page_table = _PageTables[pd_index];
-
-        _PageDirectory[pd_index] = page_table;
-    }
-
-
-    size_t* index_ptr = (size_t*)(((size_t)(&((size_t*)page_table)[pt_index]) - (size_t)page_table) + (size_t)_PageTables);
-    index_ptr[pt_index] = 0x00000000;
-}
 
 size_t* allocate_page() {
     // This function allocates a page from the freelist

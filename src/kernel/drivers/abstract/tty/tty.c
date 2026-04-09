@@ -1,7 +1,6 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/core/mem/kstdmem.h>
 #include <kernel/cpuio.h>
-#include <kernel/core/mem/kstring.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
 #define MAX_COLUMNS 80
@@ -17,6 +16,7 @@ void* tty_get_current_handle() {
 void tty_set_current_handle(void* handle) {
     tty_current_handle = (tty_handle_t*)handle;
 }
+
 void* tty_get_new_handle() {
     if(global_tty_handles == 0x00) {
         global_tty_handles = kmalloc(sizeof(tty_handle_t));
