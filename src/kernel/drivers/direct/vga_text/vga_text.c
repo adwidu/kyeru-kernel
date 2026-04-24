@@ -30,14 +30,14 @@ bool sc_request_show_tty(void* hnd) {
 }
 void sc_poll_tty_buf() {
     tty_handle_t* handle = tty_get_current_handle();
-    if(handle == 0x00) {
+    if(handle == 0x00)
         return;
-    }
+    
     uint16_t *screenPtr = (uint16_t*)SCREEN_ADDRESS;
 
-    
+    uint32_t scroll = MAX_COLUMNS*handle->scroll_offset;
     for(int i = 0; i < MAX_COLUMNS*MAX_ROWS; i++) {
-        screenPtr[i] = handle->buf[i+(MAX_COLUMNS*handle->scroll_offset)];
+        screenPtr[i] = handle->buf[i+(scroll)];
     }
     sc_set_cursor_pos(handle->cursor_x, handle->cursor_y);
 }

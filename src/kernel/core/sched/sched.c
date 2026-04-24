@@ -36,7 +36,7 @@ void sched_Initialize() {
 
 }
 
-void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
+void sched_AddProc(void* proc_entrypoint, char* proc_name) {
     disable_interrupts();
     sched_process_t* newProc = kmalloc(sizeof(sched_process_t));
     
@@ -54,8 +54,7 @@ void sched_AddProc(void* proc_entrypoint_physical, char* proc_name) {
     
 
     
-    newProc->proc_entrypoint_physical = proc_entrypoint_physical;
-    newProc->proc_entrypoint_virtual = proc_entrypoint_physical;
+    newProc->proc_entrypoint = proc_entrypoint;
     newProc->proc_name = proc_name;
     newProc->task = 0;
 
