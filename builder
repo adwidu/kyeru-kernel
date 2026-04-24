@@ -2,7 +2,7 @@
 set -euo pipefail
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-REFACTOR+BOOT_ROUTINES~git20260408"
+OSVERSION="0.0.0a-REFACTOR+BOOT_ROUTINES~git20260424"
 
 SymDir=./sym
 SrcDir=./src
@@ -42,7 +42,7 @@ CFlags=(-c
                 -DOSNAME=\"${OSNAME}\"
                 -DOSVERSION=\"${OSVERSION}\"
                 -DHANG_ON_EXCEPTION
-#                -DDEBUG
+                -DDEBUG
                 -DDEBUGWAIT=0xFFFFFFFF
 )
  

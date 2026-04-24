@@ -56,9 +56,3 @@ void testTask_9() {
         sc_poll_tty_buf();
     }
 }
-void testTask_A() {
-    for(int i = 100; i > 0; i--) {
-        kprintf("J");
-        sc_poll_tty_buf();
-    }
-}

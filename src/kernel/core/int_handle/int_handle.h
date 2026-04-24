@@ -21,6 +21,6 @@ typedef size_t (*int_handle_call)(void*);
 void int_hook_call(uint8_t, int_handle_call);
 
 void int_init_call_hook_array();
-size_t int_handle_internal(struct interrupt_data*);
-void int_err_handle_internal(struct interrupt_data*);
+size_t int_hnd(struct interrupt_data*);
+void except_hnd(struct interrupt_data*);
 #endif

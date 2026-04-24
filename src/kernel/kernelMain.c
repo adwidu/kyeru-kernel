@@ -49,6 +49,7 @@ void kWorker_init() {
     kprintf("Welcome to %s!\n", OSNAME);
     kprintf("Loading version: %s\n", OSVERSION);
     kprintf("Build Date: %s\n", OSBUILDDATE);
+    freeIDPages();
     
     #ifdef DEBUG
     kprintf("MMU data: \n\tFreelist head: 0x%x\n\tPage dir: 0x%x\n\tPage tab: 0x%x\n", v_freelist, PAGE_DIRECTORY_VIRTUAL, PAGE_TABLE_VIRTUAL);
@@ -60,7 +61,6 @@ void kWorker_init() {
 
 
     
-    freeIDPages();
     // kernel memory allocator SELF TEST 1:
     // using allocated memory test
     
@@ -119,7 +119,6 @@ void kWorker_init() {
     sched_AddProc(&testTask_7, "TEST6");
     sched_AddProc(&testTask_8, "TEST7");
     sched_AddProc(&testTask_9, "TEST8");
-    sched_AddProc(&testTask_A, "TEST9");
 
 
 }

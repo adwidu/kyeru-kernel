@@ -18,7 +18,7 @@ void int_hook_call(uint8_t int_num, int_handle_call call) {
     hooks[int_num] = call;
 }
 
-size_t int_handle_internal(struct interrupt_data* data) {
+size_t int_hnd(struct interrupt_data* data) {
 
     // pic ack
 
@@ -31,14 +31,12 @@ size_t int_handle_internal(struct interrupt_data* data) {
     }
     size_t ret_val = 0;
     if(hooks[data->int_no] != 0)
-    {
         ret_val = hooks[data->int_no](data);
-    }
 
 
     return ret_val;
 }
-void int_err_handle_internal(struct interrupt_data* data) {
+void except_hnd(struct interrupt_data* data) {
     sc_poll_tty_buf();    
 
     for(uint32_t i = 0xFFFFFFFF; i>0; i--);

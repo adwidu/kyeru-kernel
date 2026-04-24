@@ -13,17 +13,17 @@ void CMOS_select(uint8_t reg);
 uint32_t BCD_to_bin(uint32_t val);
 
 size_t read_CMOS_time(void*);
-char* sysclock_get_string();
+
 typedef struct system_date {
-    unsigned char second;
-    unsigned char minute;
-    unsigned char hour;
-    unsigned char day;
-    unsigned char weekday;  
-    unsigned char month;
-    unsigned char year;
-    unsigned char century;
-    unsigned char flags;
+    uint8_t second;
+    uint8_t minute;
+    uint8_t hour;
+    uint8_t day;
+    uint8_t weekday;  
+    uint8_t month;
+    uint8_t year;
+    uint8_t century;
+    uint8_t flags;
 } system_date_t;
 system_date_t* get_sysclock();
 

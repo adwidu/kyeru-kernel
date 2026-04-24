@@ -1,315 +1,304 @@
-extern int_handle_internal
-extern int_err_handle_internal
+extern int_hnd
+extern except_hnd
 extern kprintf
 
-%macro error_code_interrupt_handler 1
-global interrupt_handler_%1
-interrupt_handler_%1:
+%macro err_hnd 1
+global int_hnd_%1
+int_hnd_%1:
     push dword %1                    ; push the interrupt number
-    jmp common_exception_handler    ; jump to the common handler
+    jmp except_hnd_internal    ; jump to the common handler
 %endmacro
 
-common_exception_handler:               ; the common parts of the generic interrupt handler
-    ; save the registers
-    pushad
-    push esp
 
-    call int_err_handle_internal
-    add esp, 4
-
-    pop edi
-    pop esi
-    pop ebp
-    pop esp
-    pop ebx
-    pop edx
-    pop ecx
-    pop eax
-
-
-    add esp, 8
-
-    iretd
-%macro no_error_code_interrupt_handler 1
-global interrupt_handler_%1
-interrupt_handler_%1:
+%macro int_hnd 1
+global int_hnd_%1
+int_hnd_%1:
     push dword 0x00000000   ; push 0 as error code
     push dword %1                    ; push the interrupt number
-    jmp common_int_handle_internal    ; jump to the common handler
+    jmp int_hnd_internal    ; jump to the common handler
 %endmacro
-common_int_handle_internal:               ; the common parts of the generic interrupt handler
+
+except_hnd_internal:               ; the common parts of the generic interrupt handler
     ; save the registers
     pushad 
     push esp
-    call int_handle_internal
+    call except_hnd
     add esp, 4
 
-    test eax, eax 
-    jz .int_handle_end_no_switch
+    jmp gen_int_hnd_end
 
-    mov esp, eax
+
+int_hnd_internal:               ; the common parts of the generic interrupt handler
+    ; save the registers
+    pushad 
+    push esp
+    call int_hnd
+    add esp, 4
+
+    test eax, eax ; DO WE CHANGE ESP? 
+    jz gen_int_hnd_end
+
+    mov esp, eax ; Change esp
 
     
-.int_handle_end_no_switch:
+gen_int_hnd_end:
     popad
     add esp, 8
     iretd
 
-error_code_interrupt_handler 0
-error_code_interrupt_handler 1
-error_code_interrupt_handler 2
-error_code_interrupt_handler 3
-error_code_interrupt_handler 4
-error_code_interrupt_handler 5
-error_code_interrupt_handler 6
-error_code_interrupt_handler 7
-error_code_interrupt_handler 8
-error_code_interrupt_handler 9
-error_code_interrupt_handler 10
-error_code_interrupt_handler 11
-error_code_interrupt_handler 12
-error_code_interrupt_handler 13
-error_code_interrupt_handler 14
-error_code_interrupt_handler 15
-error_code_interrupt_handler 16
-error_code_interrupt_handler 17
-error_code_interrupt_handler 18
-error_code_interrupt_handler 19
-error_code_interrupt_handler 20
-error_code_interrupt_handler 21
-error_code_interrupt_handler 22
-error_code_interrupt_handler 23
-error_code_interrupt_handler 24
-error_code_interrupt_handler 25
-error_code_interrupt_handler 26
-error_code_interrupt_handler 27
-error_code_interrupt_handler 28
-error_code_interrupt_handler 29
-error_code_interrupt_handler 30
-error_code_interrupt_handler 31
-no_error_code_interrupt_handler 32
-no_error_code_interrupt_handler 33
-no_error_code_interrupt_handler 34
-no_error_code_interrupt_handler 35
-no_error_code_interrupt_handler 36
-no_error_code_interrupt_handler 37
-no_error_code_interrupt_handler 38
-no_error_code_interrupt_handler 39
-no_error_code_interrupt_handler 40
-no_error_code_interrupt_handler 41
-no_error_code_interrupt_handler 42
-no_error_code_interrupt_handler 43
-no_error_code_interrupt_handler 44
-no_error_code_interrupt_handler 45
-no_error_code_interrupt_handler 46
-no_error_code_interrupt_handler 47
-no_error_code_interrupt_handler 48
-no_error_code_interrupt_handler 49
-no_error_code_interrupt_handler 50
-no_error_code_interrupt_handler 51
-no_error_code_interrupt_handler 52
-no_error_code_interrupt_handler 53
-error_code_interrupt_handler 54
-error_code_interrupt_handler 55
-error_code_interrupt_handler 56
-error_code_interrupt_handler 57
-error_code_interrupt_handler 58
-error_code_interrupt_handler 59
-error_code_interrupt_handler 60
-error_code_interrupt_handler 61
-error_code_interrupt_handler 62
-error_code_interrupt_handler 63
-no_error_code_interrupt_handler 64
-error_code_interrupt_handler 65
-error_code_interrupt_handler 66
-error_code_interrupt_handler 67
-error_code_interrupt_handler 68
-error_code_interrupt_handler 69
-error_code_interrupt_handler 70
-error_code_interrupt_handler 71
-error_code_interrupt_handler 72
-error_code_interrupt_handler 73
-error_code_interrupt_handler 74
-error_code_interrupt_handler 75
-error_code_interrupt_handler 76
-error_code_interrupt_handler 77
-error_code_interrupt_handler 78
-error_code_interrupt_handler 79
-error_code_interrupt_handler 80
-error_code_interrupt_handler 81
-error_code_interrupt_handler 82
-error_code_interrupt_handler 83
-error_code_interrupt_handler 84
-error_code_interrupt_handler 85
-error_code_interrupt_handler 86
-error_code_interrupt_handler 87
-error_code_interrupt_handler 88
-error_code_interrupt_handler 89
-error_code_interrupt_handler 90
-error_code_interrupt_handler 91
-error_code_interrupt_handler 92
-error_code_interrupt_handler 93
-error_code_interrupt_handler 94
-error_code_interrupt_handler 95
-error_code_interrupt_handler 96
-error_code_interrupt_handler 97
-error_code_interrupt_handler 98
-error_code_interrupt_handler 99
-error_code_interrupt_handler 100
-error_code_interrupt_handler 101
-error_code_interrupt_handler 102
-error_code_interrupt_handler 103
-error_code_interrupt_handler 104
-error_code_interrupt_handler 105
-error_code_interrupt_handler 106
-error_code_interrupt_handler 107
-error_code_interrupt_handler 108
-error_code_interrupt_handler 109
-error_code_interrupt_handler 110
-error_code_interrupt_handler 111
-error_code_interrupt_handler 112
-error_code_interrupt_handler 113
-error_code_interrupt_handler 114
-error_code_interrupt_handler 115
-error_code_interrupt_handler 116
-error_code_interrupt_handler 117
-error_code_interrupt_handler 118
-error_code_interrupt_handler 119
-error_code_interrupt_handler 120
-error_code_interrupt_handler 121
-error_code_interrupt_handler 122
-error_code_interrupt_handler 123
-error_code_interrupt_handler 124
-error_code_interrupt_handler 125
-error_code_interrupt_handler 126
-error_code_interrupt_handler 127
-error_code_interrupt_handler 128
-error_code_interrupt_handler 129
-error_code_interrupt_handler 130
-error_code_interrupt_handler 131
-error_code_interrupt_handler 132
-error_code_interrupt_handler 133
-error_code_interrupt_handler 134
-error_code_interrupt_handler 135
-error_code_interrupt_handler 136
-error_code_interrupt_handler 137
-error_code_interrupt_handler 138
-error_code_interrupt_handler 139
-error_code_interrupt_handler 140
-error_code_interrupt_handler 141
-error_code_interrupt_handler 142
-error_code_interrupt_handler 143
-error_code_interrupt_handler 144
-error_code_interrupt_handler 145
-error_code_interrupt_handler 146
-error_code_interrupt_handler 147
-error_code_interrupt_handler 148
-error_code_interrupt_handler 149
-error_code_interrupt_handler 150
-error_code_interrupt_handler 151
-error_code_interrupt_handler 152
-error_code_interrupt_handler 153
-error_code_interrupt_handler 154
-error_code_interrupt_handler 155
-error_code_interrupt_handler 156
-error_code_interrupt_handler 157
-error_code_interrupt_handler 158
-error_code_interrupt_handler 159
-error_code_interrupt_handler 160
-error_code_interrupt_handler 161
-error_code_interrupt_handler 162
-error_code_interrupt_handler 163
-error_code_interrupt_handler 164
-error_code_interrupt_handler 165
-error_code_interrupt_handler 166
-error_code_interrupt_handler 167
-error_code_interrupt_handler 168
-error_code_interrupt_handler 169
-error_code_interrupt_handler 170
-error_code_interrupt_handler 171
-error_code_interrupt_handler 172
-error_code_interrupt_handler 173
-error_code_interrupt_handler 174
-error_code_interrupt_handler 175
-error_code_interrupt_handler 176
-error_code_interrupt_handler 177
-error_code_interrupt_handler 178
-error_code_interrupt_handler 179
-error_code_interrupt_handler 180
-error_code_interrupt_handler 181
-error_code_interrupt_handler 182
-error_code_interrupt_handler 183
-error_code_interrupt_handler 184
-error_code_interrupt_handler 185
-error_code_interrupt_handler 186
-error_code_interrupt_handler 187
-error_code_interrupt_handler 188
-error_code_interrupt_handler 189
-error_code_interrupt_handler 190
-error_code_interrupt_handler 191
-error_code_interrupt_handler 192
-error_code_interrupt_handler 193
-error_code_interrupt_handler 194
-error_code_interrupt_handler 195
-error_code_interrupt_handler 196
-error_code_interrupt_handler 197
-error_code_interrupt_handler 198
-error_code_interrupt_handler 199
-error_code_interrupt_handler 200
-error_code_interrupt_handler 201
-error_code_interrupt_handler 202
-error_code_interrupt_handler 203
-error_code_interrupt_handler 204
-no_error_code_interrupt_handler 205
-error_code_interrupt_handler 206
-error_code_interrupt_handler 207
-error_code_interrupt_handler 208
-error_code_interrupt_handler 209
-error_code_interrupt_handler 210
-error_code_interrupt_handler 211
-error_code_interrupt_handler 212
-error_code_interrupt_handler 213
-error_code_interrupt_handler 214
-error_code_interrupt_handler 215
-error_code_interrupt_handler 216
-error_code_interrupt_handler 217
-error_code_interrupt_handler 218
-error_code_interrupt_handler 219
-error_code_interrupt_handler 220
-error_code_interrupt_handler 221
-error_code_interrupt_handler 222
-error_code_interrupt_handler 223
-error_code_interrupt_handler 224
-error_code_interrupt_handler 225
-error_code_interrupt_handler 226
-error_code_interrupt_handler 227
-error_code_interrupt_handler 228
-error_code_interrupt_handler 229
-error_code_interrupt_handler 230
-error_code_interrupt_handler 231
-error_code_interrupt_handler 232
-error_code_interrupt_handler 233
-error_code_interrupt_handler 234
-error_code_interrupt_handler 235
-error_code_interrupt_handler 236
-error_code_interrupt_handler 237
-error_code_interrupt_handler 238
-error_code_interrupt_handler 239
-error_code_interrupt_handler 240
-error_code_interrupt_handler 241
-error_code_interrupt_handler 242
-error_code_interrupt_handler 243
-error_code_interrupt_handler 244
-error_code_interrupt_handler 245
-error_code_interrupt_handler 246
-error_code_interrupt_handler 247
-error_code_interrupt_handler 248
-error_code_interrupt_handler 249
-error_code_interrupt_handler 250
-error_code_interrupt_handler 251
-error_code_interrupt_handler 252
-error_code_interrupt_handler 253
-error_code_interrupt_handler 254
-error_code_interrupt_handler 255
-
-
+err_hnd 0
+err_hnd 1
+err_hnd 2
+err_hnd 3
+err_hnd 4
+err_hnd 5
+err_hnd 6
+err_hnd 7
+err_hnd 8
+err_hnd 9
+err_hnd 10
+err_hnd 11
+err_hnd 12
+err_hnd 13
+err_hnd 14
+err_hnd 15
+err_hnd 16
+err_hnd 17
+err_hnd 18
+err_hnd 19
+err_hnd 20
+err_hnd 21
+err_hnd 22
+err_hnd 23
+err_hnd 24
+err_hnd 25
+err_hnd 26
+err_hnd 27
+err_hnd 28
+err_hnd 29
+err_hnd 30
+err_hnd 31
+int_hnd 32
+int_hnd 33
+int_hnd 34
+int_hnd 35
+int_hnd 36
+int_hnd 37
+int_hnd 38
+int_hnd 39
+int_hnd 40
+int_hnd 41
+int_hnd 42
+int_hnd 43
+int_hnd 44
+int_hnd 45
+int_hnd 46
+int_hnd 47
+int_hnd 48
+int_hnd 49
+int_hnd 50
+int_hnd 51
+int_hnd 52
+int_hnd 53
+err_hnd 54
+err_hnd 55
+err_hnd 56
+err_hnd 57
+err_hnd 58
+err_hnd 59
+err_hnd 60
+err_hnd 61
+err_hnd 62
+err_hnd 63
+int_hnd 64
+err_hnd 65
+err_hnd 66
+err_hnd 67
+err_hnd 68
+err_hnd 69
+err_hnd 70
+err_hnd 71
+err_hnd 72
+err_hnd 73
+err_hnd 74
+err_hnd 75
+err_hnd 76
+err_hnd 77
+err_hnd 78
+err_hnd 79
+err_hnd 80
+err_hnd 81
+err_hnd 82
+err_hnd 83
+err_hnd 84
+err_hnd 85
+err_hnd 86
+err_hnd 87
+err_hnd 88
+err_hnd 89
+err_hnd 90
+err_hnd 91
+err_hnd 92
+err_hnd 93
+err_hnd 94
+err_hnd 95
+err_hnd 96
+err_hnd 97
+err_hnd 98
+err_hnd 99
+err_hnd 100
+err_hnd 101
+err_hnd 102
+err_hnd 103
+err_hnd 104
+err_hnd 105
+err_hnd 106
+err_hnd 107
+err_hnd 108
+err_hnd 109
+err_hnd 110
+err_hnd 111
+err_hnd 112
+err_hnd 113
+err_hnd 114
+err_hnd 115
+err_hnd 116
+err_hnd 117
+err_hnd 118
+err_hnd 119
+err_hnd 120
+err_hnd 121
+err_hnd 122
+err_hnd 123
+err_hnd 124
+err_hnd 125
+err_hnd 126
+err_hnd 127
+err_hnd 128
+err_hnd 129
+err_hnd 130
+err_hnd 131
+err_hnd 132
+err_hnd 133
+err_hnd 134
+err_hnd 135
+err_hnd 136
+err_hnd 137
+err_hnd 138
+err_hnd 139
+err_hnd 140
+err_hnd 141
+err_hnd 142
+err_hnd 143
+err_hnd 144
+err_hnd 145
+err_hnd 146
+err_hnd 147
+err_hnd 148
+err_hnd 149
+err_hnd 150
+err_hnd 151
+err_hnd 152
+err_hnd 153
+err_hnd 154
+err_hnd 155
+err_hnd 156
+err_hnd 157
+err_hnd 158
+err_hnd 159
+err_hnd 160
+err_hnd 161
+err_hnd 162
+err_hnd 163
+err_hnd 164
+err_hnd 165
+err_hnd 166
+err_hnd 167
+err_hnd 168
+err_hnd 169
+err_hnd 170
+err_hnd 171
+err_hnd 172
+err_hnd 173
+err_hnd 174
+err_hnd 175
+err_hnd 176
+err_hnd 177
+err_hnd 178
+err_hnd 179
+err_hnd 180
+err_hnd 181
+err_hnd 182
+err_hnd 183
+err_hnd 184
+err_hnd 185
+err_hnd 186
+err_hnd 187
+err_hnd 188
+err_hnd 189
+err_hnd 190
+err_hnd 191
+err_hnd 192
+err_hnd 193
+err_hnd 194
+err_hnd 195
+err_hnd 196
+err_hnd 197
+err_hnd 198
+err_hnd 199
+err_hnd 200
+err_hnd 201
+err_hnd 202
+err_hnd 203
+err_hnd 204
+int_hnd 205
+err_hnd 206
+err_hnd 207
+err_hnd 208
+err_hnd 209
+err_hnd 210
+err_hnd 211
+err_hnd 212
+err_hnd 213
+err_hnd 214
+err_hnd 215
+err_hnd 216
+err_hnd 217
+err_hnd 218
+err_hnd 219
+err_hnd 220
+err_hnd 221
+err_hnd 222
+err_hnd 223
+err_hnd 224
+err_hnd 225
+err_hnd 226
+err_hnd 227
+err_hnd 228
+err_hnd 229
+err_hnd 230
+err_hnd 231
+err_hnd 232
+err_hnd 233
+err_hnd 234
+err_hnd 235
+err_hnd 236
+err_hnd 237
+err_hnd 238
+err_hnd 239
+err_hnd 240
+err_hnd 241
+err_hnd 242
+err_hnd 243
+err_hnd 244
+err_hnd 245
+err_hnd 246
+err_hnd 247
+err_hnd 248
+err_hnd 249
+err_hnd 250
+err_hnd 251
+err_hnd 252
+err_hnd 253
+err_hnd 254
+err_hnd 255

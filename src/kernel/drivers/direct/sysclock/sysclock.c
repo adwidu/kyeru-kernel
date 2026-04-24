@@ -1,8 +1,8 @@
 #include <kernel/drivers/direct/sysclock/sysclock.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/core/int_handle/int_handle.h>
-#include <kernel/cpuio.h>
 #include <kernel/core/mem/kstdmem.h>
+#include <kernel/cpuio.h>
 
 #define NMI_MASK 1<<7
 system_date_t* sysclock;
@@ -35,72 +35,49 @@ void sysclock_init() {
 }
 
 size_t read_CMOS_time(void* irqDat) {
-    bool UpdateInProgress = false;
+
     CMOS_select(0x0A);
-    if(CMOS_read() & 0x80) {
-        UpdateInProgress = true;
-    }
-    while(UpdateInProgress) {
+    while(CMOS_read() & 0x80) {
         CMOS_select(0x0A);
-        UpdateInProgress = CMOS_read() & 0x80;
     }
 
 
 
     sysclock->flags = 0;
+
     CMOS_select(0x0B);  
     sysclock->flags = CMOS_read();
-    if(sysclock->flags & SYSCLOCK_BINARY_MODE) {
-        CMOS_select(0x00);
-        sysclock->second = CMOS_read();
-        CMOS_select(0x02);
-        sysclock->minute = CMOS_read();
-        CMOS_select(0x04);
-        sysclock->hour = CMOS_read();
-        if(!(sysclock->flags & SYSCLOCK_24H_MODE)) {
-            _Bool isPM = sysclock->hour & 0x80;
-            sysclock->hour & 0b01111111;
-            if(sysclock->hour == 12) {
-                sysclock->hour = 0;
-            }
-            sysclock->hour = sysclock->hour + isPM * 12;
+    CMOS_select(0x00);
+    sysclock->second = CMOS_read();
+    CMOS_select(0x02);
+    sysclock->minute = CMOS_read();
+    CMOS_select(0x04);
+    sysclock->hour = CMOS_read();
+    if(!(sysclock->flags & SYSCLOCK_24H_MODE)) {
+        _Bool isPM = sysclock->hour & 0x80;
+        sysclock->hour & 0b01111111;
+        if(sysclock->hour == 12) {
+            sysclock->hour = 0;
         }
-        CMOS_select(0x07);
-        sysclock->day = CMOS_read();
-        CMOS_select(0x08);
-        sysclock->month = CMOS_read();
-        CMOS_select(0x09);
-        sysclock->year = CMOS_read();
-        CMOS_select(0x32);
-        sysclock->century = CMOS_read();
+        sysclock->hour = sysclock->hour + isPM * 12;
     }
-    else {  
-        CMOS_select(0x00);
-        sysclock->second = BCD_to_bin(CMOS_read());
-        CMOS_select(0x02);
-        sysclock->minute = BCD_to_bin(CMOS_read());
-        CMOS_select(0x04);
-        sysclock->hour = CMOS_read();
-        if(!(sysclock->flags & SYSCLOCK_24H_MODE)) {
-            _Bool isPM = sysclock->hour & 0x80;
-            sysclock->hour & 0b01111111;
-            sysclock->hour = BCD_to_bin(sysclock->hour);               
-            if(sysclock->hour == 12) {
-                sysclock->hour = 0;
-            }
-            sysclock->hour = sysclock->hour + (isPM * 12);
-        }
-        else sysclock->hour = BCD_to_bin(sysclock->hour);               
+    CMOS_select(0x07);
+    sysclock->day = CMOS_read();
+    CMOS_select(0x08);
+    sysclock->month = CMOS_read();
+    CMOS_select(0x09);
+    sysclock->year = CMOS_read();
+    CMOS_select(0x32);
+    sysclock->century = CMOS_read();
 
-        CMOS_select(0x07);
-        sysclock->day = BCD_to_bin(CMOS_read());
-        CMOS_select(0x08);
-        sysclock->month = BCD_to_bin(CMOS_read());
-        CMOS_select(0x09);
-        sysclock->year = BCD_to_bin(CMOS_read());
-        CMOS_select(0x32);
-        sysclock->century = BCD_to_bin(CMOS_read());
+
+    if(!(sysclock->flags & SYSCLOCK_BINARY_MODE)) {
+        uint8_t* dat = (uint8_t*)sysclock;
+        for(int i = 0; i < sizeof(system_date_t) - 1; i++) {
+            dat[i] = BCD_to_bin(dat[i]);
+        }
     }
+
     
     sysclock->weekday = (sysclock->day + 13*(sysclock->month + 1)/5 + sysclock->year + sysclock->year/4 + sysclock->century/4 + 5*sysclock->century) % 7;
     
@@ -128,7 +105,7 @@ uint32_t BCD_to_bin(uint32_t val) {
     return ((val / 16) * 10 + (val % 16));
 }
 
-void int_as_str(unsigned char toPrint, char* buffer) {
+void int_as_str(uint8_t toPrint, char* buffer) {
     buffer[0] = 0x00;
     buffer[1] = 0x00;
     int index =0;
@@ -147,49 +124,6 @@ void int_as_str(unsigned char toPrint, char* buffer) {
         buffer[0] = '0';
     }
     
-}
-
-char* sysclock_get_string() {
-    char* temp = "00";
-    int_as_str(sysclock->day,temp);
-    time_string[0] = temp[0];
-    time_string[1] = temp[1];
-
-    temp = "00";
-    int_as_str(sysclock->month,temp);
-    time_string[3] = temp[0];
-    time_string[4] = temp[1];
-
-    temp = "00";
-    int_as_str(sysclock->century,temp);
-    time_string[6] = temp[0];
-    time_string[7] = temp[1];
-
-    temp = "00";
-    int_as_str(sysclock->year,temp);
-    time_string[8] = temp[0];
-    time_string[9] = temp[1];
-    
-    temp = "00";
-    int_as_str(sysclock->hour,temp);
-    time_string[11] = temp[0];
-    time_string[12] = temp[1];
-
-    
-    temp = "00";
-    int_as_str(sysclock->minute,temp);
-    time_string[14] = temp[0];
-    time_string[15] = temp[1];
-
-    temp = "00";
-    int_as_str(sysclock->second,temp);
-    time_string[17] = temp[0];
-    time_string[18] = temp[1];
-    time_string[19] = 0x00;
-
-    return time_string;
-
-
 }
 system_date_t* get_sysclock() {
     return sysclock;
