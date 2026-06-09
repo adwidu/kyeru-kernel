@@ -1,32 +1,39 @@
+// Include just for init debugging
+#include <kernel/boot/drivers/vga_text/vga_text.h>
 
 // Init includes
-#include <kernel/kernelMain.h>
+#include <kernel/kMain.h>
 #include <kernel/core/DTs/gdt/gdt.h>
 #include <kernel/core/DTs/idt/idt.h>
-#include <kernel/mem/mem.h>
 
 // Driver/Core includes
+#include <kernel/core/mm/vmm.h>
 #include <kernel/core/mem/kstdmem.h>
 #include <kernel/core/mem/freeIDpages.h>
 #include <kernel/core/sched/sched.h>
+
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/drivers/direct/sysclock/sysclock.h>
 
+// Multiboot.h
+#include <kernel/boot/grub/multiboot.h>
+
 #include <testTasks/tasks.h>
-
-void* v_mbd;
 tty_handle_t* tty;
-void* v_freelist;
-void kMain(void* _mbd,void* _freelist) {
-    v_mbd = _mbd;
-    v_freelist = _freelist;
-    disable_interrupts();
+void kMain(size_t memorysize,void* bitmap) {
+    cli();
 
-    mem_migrate(_freelist); 
+    b_sc_kprintf("[KMain] On kernel main! Init migration Phase 2");
+    b_sc_kprintf("[KMain] Detected memory: %i", memorysize);
+
+    vmm_mmmigrate(bitmap, memorysize);
 
     GDT_Initialize();
     IDT_Initialize();
+
+
+
     tty = tty_get_new_handle();
     sysclock_init();
 
@@ -35,7 +42,7 @@ void kMain(void* _mbd,void* _freelist) {
     sched_Initialize();
     sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
     sched_AddProc(&kWorker_init, "kWorker_0INIT");
-    enable_interrupts();
+    sti();
     
     while(1) {
         halt_cpu();
@@ -43,7 +50,7 @@ void kMain(void* _mbd,void* _freelist) {
 }
 
 void kWorker_init() {
-    disable_interrupts();
+    cli();
     tty->current_screen_color = SCR_C_BLACK << 8 | SCR_C_BWHITE;
     tty_clear(tty);
     kprintf("Welcome to %s!\n", OSNAME);
@@ -52,7 +59,6 @@ void kWorker_init() {
     freeIDPages();
     
     #ifdef DEBUG
-    kprintf("MMU data: \n\tFreelist head: 0x%x\n\tPage dir: 0x%x\n\tPage tab: 0x%x\n", v_freelist, PAGE_DIRECTORY_VIRTUAL, PAGE_TABLE_VIRTUAL);
     kprintf("GDT: 0x%x\nIDT: 0x%x\n", GDT_Get_addr(), IDT_Get_addr());
     kprintf("\nSystem bounds:\n\tPhys start: 0x%x, Phys end: 0x%x\n\tVirt start: 0x%x, Virt end: 0x%x\n\tVirt start (Phys): 0x%x, Virt end (Phys): 0x%x\n\tVirt end (align): 0x%x\n", kernel_physical_start, kernel_physical_end, kernel_virtual_start, kernel_virtual_end, kernel_virtual_physical_start, kernel_virtual_physical_end, aligned_kernel_virtual_end);
     sc_poll_tty_buf();
@@ -103,7 +109,7 @@ void kWorker_init() {
     }
     kfree((uint32_t)mem, 4096 * 3);
     kfree((uint32_t)mem2, 4096 * 3);
-    enable_interrupts();
+    sti();
 
     kprintf("Scheduler....\n");
     kprintf("Trying first tests....\n");

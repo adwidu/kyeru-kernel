@@ -21,6 +21,6 @@ loader:
 
     
 section .bss
-align 16                         ; align at 4 bytes
+align 16                         ; align at 16 bytes
 kernel_stack:                   ; label for the kernel stack
     resb KERNEL_STACK_SIZE                  ; reserve stack for the kernel

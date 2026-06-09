@@ -1,12 +1,8 @@
 #include <kernel/core/mem/kstdmem.h>
-#include <kernel/mem/mem.h>
+//#include <kernel/mem/mem.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
-#define PAGE_PRESENT 0x1
-#define PAGE_RW      0x2
-#define PAGE_KERNEL      0x0
-#define PAGE_FLAGS_KERNEL (PAGE_PRESENT | PAGE_RW | PAGE_KERNEL)
-#define PAGE_SIZE   4096
+
 
 bool kmemcmp(char* block1, char* block2, size_t compareSize) {
 	for(unsigned int i = 0; i < compareSize; i++) {
@@ -23,7 +19,7 @@ void kmemset(void* block, uint8_t value, size_t size) {
 }
 
 
-void* kmalloc(size_t size) {
+void* kmalloc(size_t size) {/*
 	if(size == 0)
 		return 0x00;
 	size_t* initAddr = 0x00000000;
@@ -40,9 +36,9 @@ void* kmalloc(size_t size) {
 		}
 	}
 
-	return (void*)initAddr;
+	return (void*)initAddr;*/
 }
-void kfree(uint32_t ptr,uint32_t size) {
+void kfree(uint32_t ptr,uint32_t size) {/*
 	if(size == 0 || ptr == 0)
 		return;
 	if(size % PAGE_SIZE != 0) {
@@ -59,7 +55,7 @@ void kfree(uint32_t ptr,uint32_t size) {
 		}
 		else {
 		}
-	}
+	}*/
 }
 void kmemcpy(void* dest, void* src, uint32_t blkSize) {
     uint8_t* d = (uint8_t*)dest;

@@ -1,12 +1,12 @@
-#include <kernel/boot/boot_init.h>
+#include <kernel/boot/init.h>
 
-#include <kernel/mem/mem.h>
+//#include <kernel/mem/mem.h>
 
 #include <kernel/boot/drivers/vga_text/vga_text.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
 
-#include <kernel/boot/gdt/gdt.h>
-#include <kernel/kernelMain.h>
+#include <kernel/boot/core/gdt/gdt.h>
+#include <kernel/boot/core/meminit.h>
+#include <kernel/kMain.h>
 
 multiboot_info_t* mbd;
 uint32_t magic;
@@ -45,13 +45,14 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
         while(1);
     }
 
+    size_t memsize = mbd->mem_upper;
     b_sc_clear();
 
     b_sc_kprintf("Booting %s", OSNAME);
     b_sc_kprintf("Version: %s", OSVERSION);
     b_sc_kprintf("Debug busywait: 0x%x", DEBUGWAIT);
     
-    b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", mbd->mem_upper*1024, mbd->mem_upper, mbd->mem_upper/1024);
+    b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", memsize*1024, memsize, memsize/1024);
     if(mbd->mem_upper < 16*1024) {
         b_sc_kprintf("Not enough memory to boot AdwiduOS! This machine will not do it :(");
         while(1);
@@ -59,20 +60,20 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
 
 
     // Memory manager init
-    void* _freelist = b_mmu_init(mbd); 
+    void* bitmap = b_mmu_init(mbd); 
     
     b_sc_kprintf("");
-    b_sc_kprintf("Paging is enabled!, trying to jump from prekernel to main");
     
     
     // test kMain
     if(((uint32_t*)kMain)[0] == 0x83E58955) { // 0x55 0x89 0xE5 0x83 is the first 4 bytes of a standard function in x86.
-        b_sc_kprintf("Hey! kMain seems like a valid function! (Valid entry magic)");
+        b_sc_kprintf("Paging is enabled!, kMain is Valid");
         DEBUG_STOP
-        kMain(mbd, _freelist);
+        kMain(memsize, bitmap);
     }
     else {
         // Fucked up somehow
+        b_sc_kprintf("Paging is enabled!, kMain is not Valid");
         b_sc_kprintf("kMain does not seem like a valid function! Halting!");
         b_sc_kprintf("Did we change anything in the paging setup or the linker script?");
     

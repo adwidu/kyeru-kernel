@@ -1,14 +1,25 @@
 #!/bin/bash
-set -euo pipefail
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-REFACTOR+BOOT_ROUTINES~git20260424"
+OSVERSION="0.0.0a-REFACTOR+BOOT_ROUTINES"
+
+DefaultTargets=(clean compile)
 
 SymDir=./sym
 SrcDir=./src
 BuildDir=./build
 ISOdir=iso
 VMName=testOS
+
+DEBUG=1
+DEBUG_LEVEL=0
+DEBUG_WAIT=0xFFFFFFFF
+
+
+
+DATE=$(date +%Y-%m-%d)
+OSVERSION="${OSVERSION}~${DATE}"
+set -euo pipefail
 
 CFlags=(-c
                 -m32
@@ -33,19 +44,17 @@ CFlags=(-c
                 -Waddress-of-packed-member
                 
                 -I./src/
-                -include ./src/kernel/common/flags.h
-                -include ./src/kernel/common/asm_wrap/asm_int.h
-                -include ./src/kernel/common/asm_wrap/asm_hlt.h
-                -include ./src/kernel/common/asm_wrap/asm_interrupts.h
-                -include ./src/kernel/common/asm_wrap/asm_invlpg.h
-                -include ./src/kernel/common/defines.h
+                -include ./src/kernel/common/includes.h
                 -DOSNAME=\"${OSNAME}\"
                 -DOSVERSION=\"${OSVERSION}\"
                 -DHANG_ON_EXCEPTION
-                -DDEBUG
-                -DDEBUGWAIT=0xFFFFFFFF
+                -DDEBUG_LEVEL=${DEBUG_LEVEL}
+                -DDEBUGWAIT=${DEBUG_WAIT}
 )
- 
+if [[ $DEBUG -ge 1 ]] ; then
+    CFlags+=(-DDEBUG)
+fi
+
 # Targets array
 targets=(
     "run"
@@ -133,7 +142,7 @@ function compileCFiles {
         mkdir -p "${BuildDir}/$(dirname "$_file")"
         if [[ ! -f "${BuildDir}/${_file}.o" || "${SrcDir}/$_file" -nt "${BuildDir}/${_file}.o" ]]; then
             echo "${SrcDir}/$_file > ${BuildDir}/${_file}.o"
-            gcc ${CFlags[@]} -DOSBUILDDATE=\"${bDate}\" "${SrcDir}/$_file" -o "${BuildDir}/${_file}.o"
+            gcc ${CFlags[@]} -DOSBUILDDATE=\"${DATE}\" "${SrcDir}/$_file" -o "${BuildDir}/${_file}.o"
         fi
     done
 
@@ -197,15 +206,15 @@ function disassembly {
     objdump -h  ${ISOdir}/boot/kernel.elf >> ${SymDir}/sectionsMap.txt
     readelf -Ws  ${ISOdir}/boot/kernel.elf >> ${SymDir}/symbolsMap.txt
 
-    objdump -s -j .boot ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/boot.dump
-    objdump -s -j .b_rodata ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_rodata.dump
-    objdump -s -j .b_data ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_data.dump
-    objdump -s -j .b_bss ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_bss.dump
+    objdump -s -j .boot ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/boot.dump || true
+    objdump -s -j .b_rodata ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_rodata.dump || true
+    objdump -s -j .b_data ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_data.dump || true
+    objdump -s -j .b_bss ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/b_bss.dump || true
 
-    objdump -s -j .text ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/text.dump
-    objdump -s -j .rodata ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/rodata.dump
-    objdump -s -j .data ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/data.dump
-    objdump -s -j .bss ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/bss.dump
+    objdump -s -j .text ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/text.dump || true
+    objdump -s -j .rodata ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/rodata.dump || true
+    objdump -s -j .data ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/data.dump || true
+    objdump -s -j .bss ${ISOdir}/boot/kernel.elf >> ${SymDir}/sections/bss.dump || true
 
 }
 
@@ -217,8 +226,15 @@ function buildtree {
     find ${BuildDir} -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort
 }
 function compile {
-    bDate="$(date -I)"
-    echo "Building ${bDate}"
+    echo "Building:"
+    echo "        DEBUG = ${DEBUG}"
+    echo "        DEBUG LEVEL = ${DEBUG_LEVEL}"
+    echo "        DEBUG BUSY WAIT LOOP TIME = ${DEBUG_WAIT}"
+    echo "        DATE = ${DATE}"
+    echo ${DATE} > ./build/.date
+
+    
+
     verifyDependencies
     softclean
     compileCFiles
@@ -231,7 +247,25 @@ function compile {
 
 
 if [ $# -eq 0 ]; then
-    compile
+    if [[ "${DATE}" != "$(cat build/.date)" ]]; then
+        echo ${DATE} > ./build/.date
+        echo "Date changed!! (${DATE} > $(cat build/.date))"
+
+        clean
+        compile
+    else
+
+        for arg in "${DefaultTargets[@]}"; do
+            echo "Selected target: ${arg}"
+
+            if [[ " ${targets[*]} " =~ " ${arg} " ]]; then
+                ${arg}
+            else
+                echo "Unknown target"
+                exit 1
+            fi
+        done
+    fi
 else 
     for arg in "${@}"; do
         echo "Selected target: ${arg}"

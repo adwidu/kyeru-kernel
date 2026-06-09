@@ -2,8 +2,7 @@
 #define SCHED_H
 
 typedef struct sched_process {
-    void* proc_entrypoint_virtual;
-    void* proc_entrypoint_physical;
+    void* proc_entrypoint;
     char* proc_name;
     size_t proc_size; // in pages
     struct sched_task* task;

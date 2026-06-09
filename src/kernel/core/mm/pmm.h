@@ -1,0 +1,10 @@
+#ifndef PMM_H
+#define PMM_H
+
+void pmm_alloc(size_t);
+void pmm_free(size_t);
+bool pmm_is_used(size_t);
+void pmm_init(void*, size_t);
+
+
+#endif

@@ -1,8 +1,8 @@
-#include <kernel/mem/mem.h>
+//#include <kernel/mem/mem.h>
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
-void freeIDPages(void) {
+void freeIDPages(void) {/*
 
     kprintf("Freeing identity pages... ");
     sc_poll_tty_buf();
@@ -19,5 +19,5 @@ void freeIDPages(void) {
     }
 
     kprintf("Done\n");
-    sc_poll_tty_buf();
+    sc_poll_tty_buf();*/
 }

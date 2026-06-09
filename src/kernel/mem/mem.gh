@@ -1,32 +1,19 @@
 #ifndef MEMORY_MANAGEMENT_H
 #define MEMORY_MANAGEMENT_H
-#include <kernel/boot/grub/multiboot.h>
 
-typedef struct mmu_memblk_t { 
-    size_t address;
-    size_t length;
-    size_t type;
-}__attribute__((packed)) mmu_memblk_t;
 
-typedef struct freelist_entry {
+typedef struct bitmap {
     size_t addr; 
     size_t length;
-    struct freelist_entry* prev;
-    struct freelist_entry* next;
-} freelist_entry_t;
+} bitmap_t;
 
 
-
-extern void __enable_paging(size_t page_directory);
 
 
 
 void* b_mmu_init(multiboot_info_t*);
 void b_map_page(size_t phys_addr, size_t virt_addr, size_t flags);
 size_t* b_allocate_page();
-
-
-size_t* allocate_page();
 
 void* get_next_free_page();
 void* get_unallocated_virtual_address_high();

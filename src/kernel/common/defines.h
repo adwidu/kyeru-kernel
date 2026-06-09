@@ -25,6 +25,13 @@ typedef struct uint64 {
 #define PAGE_DIRECTORY_VIRTUAL 0xFFFFF000
 
 
+#define PAGE_PRESENT 0x1
+#define PAGE_RW      0x2
+#define PAGE_KERNEL  0x0
+#define PAGE_FLAGS_KERNEL (PAGE_PRESENT | PAGE_RW | PAGE_KERNEL)
+
+#define PAGE_SIZE   4096
+
 extern char kernel_physical_start[];
 extern char kernel_physical_end[];
 extern char kernel_virtual_start[];

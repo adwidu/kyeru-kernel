@@ -1,7 +1,5 @@
 [bits 32]
 
-extern kmalloc
-extern kMain
 
 global __enable_paging
 

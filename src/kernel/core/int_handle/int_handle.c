@@ -3,7 +3,7 @@
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/core/sched/sched.h>
-#include <kernel/mem/mem.h>
+//#include <kernel/mem/mem.h>
 int_handle_call hooks[256];
 
 void int_init_call_hook_array() 
@@ -18,7 +18,7 @@ void int_hook_call(uint8_t int_num, int_handle_call call) {
     hooks[int_num] = call;
 }
 
-size_t int_hnd(struct interrupt_data* data) {
+size_t int_hnd(struct interrupt_data* data) {}/*
 
     // pic ack
 
@@ -35,8 +35,8 @@ size_t int_hnd(struct interrupt_data* data) {
 
 
     return ret_val;
-}
-void except_hnd(struct interrupt_data* data) {
+}*/
+void except_hnd(struct interrupt_data* data) {/*
     sc_poll_tty_buf();    
 
     for(uint32_t i = 0xFFFFFFFF; i>0; i--);
@@ -76,5 +76,5 @@ void except_hnd(struct interrupt_data* data) {
     sc_poll_tty_buf();
     if(HANG_ON_EXCEPTION) {
         while(1);
-    }
+    }*/
 }

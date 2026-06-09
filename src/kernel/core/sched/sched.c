@@ -1,6 +1,6 @@
 #include <kernel/core/sched/sched.h>
 #include <kernel/core/mem/kstdmem.h>
-#include <kernel/mem/mem.h>
+//#include <kernel/mem/mem.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/drivers/direct/pit/pit.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
@@ -37,7 +37,7 @@ void sched_Initialize() {
 }
 
 void sched_AddProc(void* proc_entrypoint, char* proc_name) {
-    disable_interrupts();
+    cli();
     sched_process_t* newProc = kmalloc(sizeof(sched_process_t));
     
     if(proc_list_head == nullptr) {
@@ -109,7 +109,7 @@ void sched_CreateTask(sched_process_t* proc) {
         size_t stack_top = proc->task->stack + 0x1000;
 
         size_t* sp = (size_t*)stack_top;
-        *(--sp) = (size_t)proc->proc_entrypoint_virtual;
+        *(--sp) = (size_t)proc->proc_entrypoint;
         struct interrupt_data* frame = (struct interrupt_data*)(sp - 1 - sizeof(struct interrupt_data));
 
         kmemset(frame, 0, sizeof(*frame));
@@ -130,14 +130,14 @@ void sched_CreateTask(sched_process_t* proc) {
     }
 }
 void sched_taskTrampoline() {
-    disable_interrupts();
+    cli();
     void (*entry)();
-    entry = (void (*)())current_proc->proc_entrypoint_virtual;
-    enable_interrupts();
+    entry = (void (*)())current_proc->proc_entrypoint;
+    sti();
     entry();
-    disable_interrupts();
+    cli();
     current_proc->task->state = TASK_DEAD;
-    enable_interrupts();
+    sti();
     while(1) {halt_cpu()};
 }
 void sched_NoTasksLeftError() {
@@ -147,14 +147,14 @@ void sched_NoTasksLeftError() {
     ((tty_handle_t*)tty_get_current_handle())->current_screen_color = 0x4F;
     kprintf("No tasks or all idle, halting system");
     sc_poll_tty_buf();
-    disable_interrupts();
+    cli();
     halt_cpu();
 }
 void sched_ZombieCatcher() {
 
 
     while(1) {
-        disable_interrupts();
+        cli();
 
         sched_process_t* proc = current_proc->next;
 
@@ -210,7 +210,7 @@ void sched_ZombieCatcher() {
             sched_NoTasksLeftError();
         
 
-        enable_interrupts();
+        sti();
     }
 }
 

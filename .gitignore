@@ -7,3 +7,4 @@ sym/*
 os.iso
 VM/*
 VM/**/*/
+build/
