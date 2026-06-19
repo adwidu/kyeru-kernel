@@ -32,13 +32,13 @@ typedef struct uint64 {
 
 #define PAGE_SIZE   4096
 
-extern char kernel_physical_start[];
-extern char kernel_physical_end[];
-extern char kernel_virtual_start[];
-extern char kernel_virtual_end[];
-extern char kernel_virtual_physical_start[];
-extern char kernel_virtual_physical_end[];
-extern char aligned_kernel_virtual_end[];
+extern char KERNEL_PHYSICAL_START[];
+extern char KERNEL_PHYSICAL_END[];
+extern char KERNEL_VIRTUAL_START[];
+extern char KERNEL_VIRTUAL_END[];
+extern char KERNEL_VIRTUAL_PHYSICAL_START[];
+extern char KERNEL_VIRTUAL_PHYSICAL_END[];
+extern char ALIGNED_KERNEL_VIRTUAL_END[];
 
 
 #ifdef DEBUG

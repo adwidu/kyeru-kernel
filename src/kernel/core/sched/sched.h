@@ -2,9 +2,9 @@
 #define SCHED_H
 
 typedef struct sched_process {
-    void* proc_entrypoint;
-    char* proc_name;
-    size_t proc_size; // in pages
+    void* procEntryPoint;
+    char* procName;
+    size_t procSize; // in pages
     struct sched_task* task;
     struct sched_process* next;
     struct sched_process* prev;
@@ -18,17 +18,17 @@ enum task_state {
     TASK_PAUSED
 };
 
-void sched_Initialize();
+void sched_init();
 
 
-void sched_AddProc(void* proc_entrypoint, char* proc_name);
+void sched_add_proc(void* proc_entrypoint, char* proc_name);
 size_t sched_hook(void*);
 size_t sched_get_call_count_internal();
-void sched_CreateTask(sched_process_t*);
-void sched_taskTrampoline();
-void sched_NoTasksLeftError();
-void sched_ZombieCatcher();
+void sched_create_task(sched_process_t*);
+void sched_task_trampoline();
+void sched_no_tasks_left_error();
+void sched_zombie_catcher();
 
-char* sched_GetCurrentTaskIDName();
-int sched_GetCurrentTaskID();
+char* sched_get_current_task_id_name();
+int sched_get_current_task_id();
 #endif

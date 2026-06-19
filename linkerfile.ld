@@ -1,12 +1,12 @@
-ENTRY(loader)
+ENTRY(b_loader)
 
-PROVIDE(kernel_physical_start = 0x00100000);
-PROVIDE(kernel_virtual_start = 0xC0000000);
+PROVIDE(KERNEL_PHYSICAL_START = 0x00100000);
+PROVIDE(KERNEL_VIRTUAL_START = 0xC0000000);
 
 SECTIONS {
 
     /* Multiboot header is physically at 0x00100000 */
-    . = kernel_physical_start;
+    . = KERNEL_PHYSICAL_START;
     .multiboot : AT(0x00100000) {
         KEEP(*(.multiboot))
     }
@@ -83,13 +83,13 @@ SECTIONS {
         ./build/kernel/boot/drivers/mem/kstdmem.c.o(.bss)
     }
 
-    PROVIDE(kernel_physical_end = . );
+    PROVIDE(KERNEL_PHYSICAL_END = . );
 
-    PROVIDE(kernel_virtual_physical_start = ( (kernel_physical_end + 0x1000) & 0xFFFFF000 ) );
-    . = kernel_virtual_start;
+    PROVIDE(KERNEL_VIRTUAL_PHYSICAL_START = ( (KERNEL_PHYSICAL_END + 0x1000) & 0xFFFFF000 ) );
+    . = KERNEL_VIRTUAL_START;
 
     /* Virtual kernel sections - everything else */
-    .text : AT(kernel_virtual_physical_start) {
+    .text : AT(KERNEL_VIRTUAL_PHYSICAL_START) {
         *(.text)
     }
 
@@ -108,9 +108,9 @@ SECTIONS {
 
     /DISCARD/ : { *(.eh_frame*) }
 
-    PROVIDE(kernel_virtual_end = .);
-    PROVIDE(kernel_virtual_physical_end = . - kernel_virtual_start+kernel_virtual_physical_start);
+    PROVIDE(KERNEL_VIRTUAL_END = .);
+    PROVIDE(KERNEL_VIRTUAL_PHYSICAL_END = . - KERNEL_VIRTUAL_START+KERNEL_VIRTUAL_PHYSICAL_START);
     . = (. + 0x1000) & 0xFFFFF000; /* align to next page */
 
-    PROVIDE(aligned_kernel_virtual_end = ((. + 0x1000 - 1) & 0xFFFFF000));
+    PROVIDE(ALIGNED_KERNEL_VIRTUAL_END = ((. + 0x1000 - 1) & 0xFFFFF000));
 }

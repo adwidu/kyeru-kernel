@@ -7,15 +7,14 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <testTasks/tasks.h>
 
-extern void freeIDPages(void);
 
-size_t sched_last_id = 0;
-size_t sched_calls = 0;
-size_t default_eflags = 0x00200246;
-size_t default_cs = 0x00000008;
-sched_process_t* proc_list_head = nullptr;
-sched_process_t* current_proc = nullptr;
-sched_process_t* pend_clean_proc = nullptr;
+size_t schedLastID = 0;
+size_t schedCalls = 0;
+size_t defaultEFlags = 0x00200246;
+size_t defaultCS = 0x00000008;
+sched_process_t* procListHead = nullptr;
+sched_process_t* currentProc = nullptr;
+sched_process_t* pendCleanProc = nullptr;
 
 
 typedef struct sched_task {
@@ -30,76 +29,76 @@ typedef struct sched_task {
 
 
 
-void sched_Initialize() {
+void sched_init() {
     pit_init();
-    int_hook_call(0x20, &sched_hook);
+    isr_hook_call(0x20, &sched_hook);
 
 }
 
-void sched_AddProc(void* proc_entrypoint, char* proc_name) {
+void sched_add_proc(void* procEntryPoint, char* procName) {
     cli();
     sched_process_t* newProc = kmalloc(sizeof(sched_process_t));
     
-    if(proc_list_head == nullptr) {
-        proc_list_head = newProc;
-        newProc->next = proc_list_head;
-        newProc->prev = proc_list_head;
-        newProc->last = proc_list_head;
+    if(procListHead == nullptr) {
+        procListHead = newProc;
+        newProc->next = procListHead;
+        newProc->prev = procListHead;
+        newProc->last = procListHead;
     }
     
-    newProc->next = proc_list_head;
-    newProc->prev = proc_list_head->last;
-    proc_list_head->last->next = newProc;
-    proc_list_head->last = newProc;
+    newProc->next = procListHead;
+    newProc->prev = procListHead->last;
+    procListHead->last->next = newProc;
+    procListHead->last = newProc;
     
 
     
-    newProc->proc_entrypoint = proc_entrypoint;
-    newProc->proc_name = proc_name;
+    newProc->procEntryPoint = procEntryPoint;
+    newProc->procName = procName;
     newProc->task = 0;
 
-    sched_CreateTask(newProc);
+    sched_create_task(newProc);
 
 
 }
 
 size_t sched_hook(void* irqDat) {
 
-    if((void*)proc_list_head == nullptr) {
+    if((void*)procListHead == nullptr) {
         return 0;
     }
-    sched_calls++;
+    schedCalls++;
 
-    sched_calls = 0;
-    bool first_call = false;
+    schedCalls = 0;
+    bool firstCall = false;
 
 
-    if(current_proc == nullptr) {
-        current_proc = proc_list_head->last;
-        first_call = true;
+    if(currentProc == nullptr) {
+        currentProc = procListHead->last;
+        firstCall = true;
     }
     struct interrupt_data* frame = irqDat;
 
-    if (current_proc != nullptr && current_proc->task != nullptr && !first_call) {
-        current_proc->task->frame = irqDat;
+    if (currentProc != nullptr && currentProc->task != nullptr && !firstCall) {
+        currentProc->task->frame = irqDat;
     }
-    current_proc = current_proc->next;
+    currentProc = currentProc->next;
     
-    sched_process_t *start = current_proc;
-    while (current_proc && current_proc->task && current_proc->task->state == TASK_PAUSED) {
-        current_proc = current_proc->next;
-        if (current_proc == start) {
-            sched_NoTasksLeftError(); // or idle task
+    sched_process_t *start = currentProc;
+    while (currentProc && currentProc->task && currentProc->task->state == TASK_PAUSED) {
+        currentProc = currentProc->next;
+        if (currentProc == start) {
+            sched_no_tasks_left_error(); // or idle task
         }
     }
 
-    return (size_t)current_proc->task->frame;        
+    return (size_t)currentProc->task->frame;        
 }
 size_t sched_get_call_count_internal() {
-    return sched_calls;
+    return schedCalls;
 }
 
-void sched_CreateTask(sched_process_t* proc) {
+void sched_create_task(sched_process_t* proc) {
     if((void*)proc->task == 0x0) {
         proc->task = kmalloc(sizeof(sched_task_t));
 
@@ -109,14 +108,14 @@ void sched_CreateTask(sched_process_t* proc) {
         size_t stack_top = proc->task->stack + 0x1000;
 
         size_t* sp = (size_t*)stack_top;
-        *(--sp) = (size_t)proc->proc_entrypoint;
+        *(--sp) = (size_t)proc->procEntryPoint;
         struct interrupt_data* frame = (struct interrupt_data*)(sp - 1 - sizeof(struct interrupt_data));
 
         kmemset(frame, 0, sizeof(*frame));
 
-        frame->eip      = (size_t)&sched_taskTrampoline;
-        frame->cs       = default_cs;
-        frame->eflags   = default_eflags | (1 << 9); // IF
+        frame->eip      = (size_t)&sched_task_trampoline;
+        frame->cs       = defaultCS;
+        frame->eflags   = defaultEFlags | (1 << 9); // IF
         frame->int_no   = 0;
         frame->err = 0;
 
@@ -125,98 +124,98 @@ void sched_CreateTask(sched_process_t* proc) {
 
         proc->task->frame = frame;
         proc->task->state = TASK_RUNNING;
-        proc->task->taskID = sched_last_id++;
+        proc->task->taskID = schedLastID++;
 
     }
 }
-void sched_taskTrampoline() {
+void sched_task_trampoline() {
     cli();
     void (*entry)();
-    entry = (void (*)())current_proc->proc_entrypoint;
+    entry = (void (*)())currentProc->procEntryPoint;
     sti();
     entry();
     cli();
-    current_proc->task->state = TASK_DEAD;
+    currentProc->task->state = TASK_DEAD;
     sti();
     while(1) {halt_cpu()};
 }
-void sched_NoTasksLeftError() {
-    ((tty_handle_t*)tty_get_current_handle())->cursor_x = 0;
-    ((tty_handle_t*)tty_get_current_handle())->cursor_y = 24;
-    ((tty_handle_t*)tty_get_current_handle())->scroll_offset = 0;
-    ((tty_handle_t*)tty_get_current_handle())->current_screen_color = 0x4F;
+void sched_no_tasks_left_error() {
+    ((tty_handle_t*)tty_get_current_handle())->cursorX = 0;
+    ((tty_handle_t*)tty_get_current_handle())->cursorY = 24;
+    ((tty_handle_t*)tty_get_current_handle())->scrollOffset = 0;
+    ((tty_handle_t*)tty_get_current_handle())->currentScreenColor = 0x4F;
     kprintf("No tasks or all idle, halting system");
     sc_poll_tty_buf();
     cli();
     halt_cpu();
 }
-void sched_ZombieCatcher() {
+void sched_zombie_catcher() {
 
 
     while(1) {
         cli();
 
-        sched_process_t* proc = current_proc->next;
+        sched_process_t* proc = currentProc->next;
 
-        while(proc != 0x0000 && proc->task != 0x0000 && proc != current_proc) {
+        while(proc != 0x0000 && proc->task != 0x0000 && proc != currentProc) {
             sched_process_t* next = proc->next;        
 
             if(proc->task->state == TASK_DEAD) {
 
-                if(pend_clean_proc != nullptr) {        
-                    kfree(pend_clean_proc->task->stack, 0x1000);
-                    kfree((size_t)pend_clean_proc, 0x1000);
-                    pend_clean_proc = nullptr;
+                if(pendCleanProc != nullptr) {        
+                    kfree(pendCleanProc->task->stack, 0x1000);
+                    kfree((size_t)pendCleanProc, 0x1000);
+                    pendCleanProc = nullptr;
                 }
 
-                pend_clean_proc = proc;
+                pendCleanProc = proc;
                 
 
 
-                bool was_last = (pend_clean_proc == proc_list_head->last);
+                bool wasLast = (pendCleanProc == procListHead->last);
 
-                if(proc == proc_list_head)
-                    proc_list_head = next;
+                if(proc == procListHead)
+                    procListHead = next;
 
                 proc->prev->next = proc->next;
                 proc->next->prev = proc->prev;
 
 
-                if (was_last)
-                    proc_list_head->last = pend_clean_proc->prev;
+                if (wasLast)
+                    procListHead->last = pendCleanProc->prev;
 
             }
             proc = next;
         }
 
-        sched_process_t* iter = proc_list_head;
+        sched_process_t* iter = procListHead;
         sched_process_t* zombieCatcher;
         int count = 0;
-        int dead_count = 0;
+        int deadCount = 0;
 
         do {
-            if(iter->proc_name == "zombieCatcher") {
+            if(iter->procName == "zombieCatcher") {
                 zombieCatcher = iter;
             }
 
             if(iter->task->state != TASK_RUNNING)
-                dead_count++;
+                deadCount++;
 
             iter = iter->next;
             count++;
-        } while((void*)iter != (void*)proc_list_head);
+        } while((void*)iter != (void*)procListHead);
     
-        if(dead_count == count - 1)
-            sched_NoTasksLeftError();
+        if(deadCount == count - 1)
+            sched_no_tasks_left_error();
         
 
         sti();
     }
 }
 
-char* sched_GetCurrentTaskIDName() {
-    return current_proc->proc_name;
+char* sched_get_current_task_id_name() {
+    return currentProc->procName;
 } 
-int sched_GetCurrentTaskID() {
-    return current_proc->task->taskID;
+int sched_get_current_task_id() {
+    return currentProc->task->taskID;
 }

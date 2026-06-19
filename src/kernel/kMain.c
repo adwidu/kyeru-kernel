@@ -29,8 +29,12 @@ void kMain(size_t memorysize,void* bitmap) {
 
     vmm_mmmigrate(bitmap, memorysize);
 
-    GDT_Initialize();
-    IDT_Initialize();
+    b_sc_kprintf("[KMain] VMM fully migrated");
+
+    gdt_init();
+    idt_init();
+    
+    b_sc_kprintf("[KMain] GDT/IDT fully migrated");
 
 
 
@@ -39,9 +43,9 @@ void kMain(size_t memorysize,void* bitmap) {
 
 
 
-    sched_Initialize();
-    sched_AddProc(&sched_ZombieCatcher, "zombieCatcher");
-    sched_AddProc(&kWorker_init, "kWorker_0INIT");
+    sched_init();
+    sched_add_proc(&sched_zombie_catcher, "zombieCatcher");
+    sched_add_proc(&kWorker_init, "kWorker_0INIT");
     sti();
     
     while(1) {
@@ -51,16 +55,17 @@ void kMain(size_t memorysize,void* bitmap) {
 
 void kWorker_init() {
     cli();
-    tty->current_screen_color = SCR_C_BLACK << 8 | SCR_C_BWHITE;
+    tty->currentScreenColor = SCR_C_BLACK << 8 | SCR_C_BWHITE;
     tty_clear(tty);
+    b_sc_kprintf("[KMain] in kWorker0");
     kprintf("Welcome to %s!\n", OSNAME);
     kprintf("Loading version: %s\n", OSVERSION);
     kprintf("Build Date: %s\n", OSBUILDDATE);
-    freeIDPages();
+    free_id_pages();
     
     #ifdef DEBUG
-    kprintf("GDT: 0x%x\nIDT: 0x%x\n", GDT_Get_addr(), IDT_Get_addr());
-    kprintf("\nSystem bounds:\n\tPhys start: 0x%x, Phys end: 0x%x\n\tVirt start: 0x%x, Virt end: 0x%x\n\tVirt start (Phys): 0x%x, Virt end (Phys): 0x%x\n\tVirt end (align): 0x%x\n", kernel_physical_start, kernel_physical_end, kernel_virtual_start, kernel_virtual_end, kernel_virtual_physical_start, kernel_virtual_physical_end, aligned_kernel_virtual_end);
+    kprintf("GDT: 0x%x\nIDT: 0x%x\n", gdt_get_addr(), idt_get_addr());
+    kprintf("\nSystem bounds:\n\tPhys start: 0x%x, Phys end: 0x%x\n\tVirt start: 0x%x, Virt end: 0x%x\n\tVirt start (Phys): 0x%x, Virt end (Phys): 0x%x\n\tVirt end (align): 0x%x\n", KERNEL_PHYSICAL_START, KERNEL_PHYSICAL_END, KERNEL_VIRTUAL_START, KERNEL_VIRTUAL_END, KERNEL_VIRTUAL_PHYSICAL_START, KERNEL_VIRTUAL_PHYSICAL_END, ALIGNED_KERNEL_VIRTUAL_END);
     sc_poll_tty_buf();
 
 
@@ -116,15 +121,15 @@ void kWorker_init() {
     #endif
 
     sc_poll_tty_buf();
-    sched_AddProc(&testTask_1, "TEST0");
-    sched_AddProc(&testTask_2, "TEST1");
-    sched_AddProc(&testTask_3, "TEST2");
-    sched_AddProc(&testTask_4, "TEST3");
-    sched_AddProc(&testTask_5, "TEST4");
-    sched_AddProc(&testTask_6, "TEST5");
-    sched_AddProc(&testTask_7, "TEST6");
-    sched_AddProc(&testTask_8, "TEST7");
-    sched_AddProc(&testTask_9, "TEST8");
+    sched_add_proc(&test_task_1, "TEST0");
+    sched_add_proc(&test_task_2, "TEST1");
+    sched_add_proc(&test_task_3, "TEST2");
+    sched_add_proc(&test_task_4, "TEST3");
+    sched_add_proc(&test_task_5, "TEST4");
+    sched_add_proc(&test_task_6, "TEST5");
+    sched_add_proc(&test_task_7, "TEST6");
+    sched_add_proc(&test_task_8, "TEST7");
+    sched_add_proc(&test_task_9, "TEST8");
 
 
 }

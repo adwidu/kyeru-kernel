@@ -1,6 +1,5 @@
-extern int_hnd
-extern except_hnd
-extern kprintf
+extern isr_hnd
+extern isr_except_hnd
 
 %macro _err_hnd 1
 global int_hnd_%1
@@ -22,7 +21,7 @@ except_hnd_internal:               ; the common parts of the generic interrupt h
     ; save the registers
     pushad 
     push esp
-    call except_hnd
+    call isr_except_hnd
     add esp, 4
 
     jmp gen_int_hnd_end
@@ -32,7 +31,7 @@ int_hnd_internal:               ; the common parts of the generic interrupt hand
     ; save the registers
     pushad 
     push esp
-    call int_hnd
+    call isr_hnd
     add esp, 4
 
     test eax, eax ; DO WE CHANGE ESP? 

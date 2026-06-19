@@ -1,4 +1,5 @@
-
+#ifndef IDT_EXTERNS_H
+#define IDT_EXTERNS_H
 #pragma region UGLY PART
 #pragma region EXTERNS
 
@@ -261,7 +262,7 @@ extern size_t int_hnd_255;
 #pragma endregion
 
 #pragma region ARRAY
-size_t interrupt_handlers[256] = {
+size_t INT_HNDS[256] = {
 	(size_t)&int_hnd_0,
 	(size_t)&int_hnd_1,
 	(size_t)&int_hnd_2,
@@ -521,3 +522,4 @@ size_t interrupt_handlers[256] = {
 };
 #pragma endregion
 #pragma endregion
+#endif

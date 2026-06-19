@@ -27,7 +27,7 @@ void* kmalloc(size_t size) {/*
 		size = (size + PAGE_SIZE) & 0xFFFFF000;
 	}
 	for(uint32_t i = 0; i < size / PAGE_SIZE; i++) {
-		void* page = get_next_free_page();
+		void* page = vmm_get_page();
 		if(page == 0x00) {
 			return 0x00;
 		}

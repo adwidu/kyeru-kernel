@@ -1,14 +1,14 @@
 #ifndef TASKS_H
 #define TASKS_H
 
-void testTask_1();
-void testTask_2();
-void testTask_3();
-void testTask_4();
-void testTask_5();
-void testTask_6();
-void testTask_7();
-void testTask_8();
-void testTask_9();
+void test_task_1();
+void test_task_2();
+void test_task_3();
+void test_task_4();
+void test_task_5();
+void test_task_6();
+void test_task_7();
+void test_task_8();
+void test_task_9();
 
 #endif

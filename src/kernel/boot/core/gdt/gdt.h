@@ -15,5 +15,5 @@ struct GDT_Descriptor{
     size_t base;
 } __attribute__((packed));
 
-void b_GDT_Initialize();
+void b_gdt_init();
 #endif

@@ -6,13 +6,13 @@
 
 void sysclock_init();
 
-void CMOS_select(uint8_t reg);
-uint8_t CMOS_read();
-void CMOS_select(uint8_t reg);
+void cmos_select(uint8_t reg);
+uint8_t cmos_read();
+void cmos_select(uint8_t reg);
 
-uint32_t BCD_to_bin(uint32_t val);
+uint32_t bcd_to_bin(uint32_t val);
 
-size_t read_CMOS_time(void*);
+size_t read_cmos_time(void*);
 
 typedef struct system_date {
     uint8_t second;

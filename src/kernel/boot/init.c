@@ -13,9 +13,9 @@ uint32_t magic;
 
 
 // First function in C in the kernel. Enable paging and jump to high half
-void Start(multiboot_info_t* _mbd, uint32_t _magic) {
+void b_init(multiboot_info_t* _mbd, uint32_t _magic) {
 
-    b_GDT_Initialize();
+    b_gdt_init();
 
 
     magic = _magic;
@@ -45,14 +45,14 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
         while(1);
     }
 
-    size_t memsize = mbd->mem_upper;
+    size_t memSize = mbd->mem_upper;
     b_sc_clear();
 
     b_sc_kprintf("Booting %s", OSNAME);
     b_sc_kprintf("Version: %s", OSVERSION);
     b_sc_kprintf("Debug busywait: 0x%x", DEBUGWAIT);
     
-    b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", memsize*1024, memsize, memsize/1024);
+    b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", memSize*1024, memSize, memSize/1024);
     if(mbd->mem_upper < 16*1024) {
         b_sc_kprintf("Not enough memory to boot AdwiduOS! This machine will not do it :(");
         while(1);
@@ -69,7 +69,7 @@ void Start(multiboot_info_t* _mbd, uint32_t _magic) {
     if(((uint32_t*)kMain)[0] == 0x83E58955) { // 0x55 0x89 0xE5 0x83 is the first 4 bytes of a standard function in x86.
         b_sc_kprintf("Paging is enabled!, kMain is Valid");
         DEBUG_STOP
-        kMain(memsize, bitmap);
+        kMain(memSize, bitmap);
     }
     else {
         // Fucked up somehow

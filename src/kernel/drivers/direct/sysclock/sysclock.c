@@ -5,18 +5,18 @@
 #include <kernel/cpuio.h>
 
 #define NMI_MASK 1<<7
-system_date_t* sysclock;
-char* time_string;
+system_date_t* sysClock;
+char* timeString;
 void sysclock_init() {
 
 
-    sysclock = kmalloc(sizeof(system_date_t) + 0x21);
-    time_string = (void*)sysclock + sizeof(system_date_t);
-    time_string = "dd/MM/yyyy hh:mm:ss";
+    sysClock = kmalloc(sizeof(system_date_t) + 0x21);
+    timeString = (void*)sysClock + sizeof(system_date_t);
+    timeString = "dd/MM/yyyy hh:mm:ss";
 
     // Init thingy
     outb(0x70, 0x8B);
-    unsigned char prev = CMOS_read();
+    unsigned char prev = cmos_read();
     
     outb(0x70, 0x8B);
     outb(0x71, prev | 0x40);
@@ -31,55 +31,55 @@ void sysclock_init() {
     outb(0x71, (prev & 0xF0) | 0x0F); //write only our rate to A. Note, rate is the bottom 4 bits.
 
 
-    int_hook_call(0x28, &read_CMOS_time);
+    isr_hook_call(0x28, &read_cmos_time);
 }
 
-size_t read_CMOS_time(void* irqDat) {
+size_t read_cmos_time(void* irqDat) {
 
-    CMOS_select(0x0A);
-    while(CMOS_read() & 0x80) {
-        CMOS_select(0x0A);
+    cmos_select(0x0A);
+    while(cmos_read() & 0x80) {
+        cmos_select(0x0A);
     }
 
 
 
-    sysclock->flags = 0;
+    sysClock->flags = 0;
 
-    CMOS_select(0x0B);  
-    sysclock->flags = CMOS_read();
-    CMOS_select(0x00);
-    sysclock->second = CMOS_read();
-    CMOS_select(0x02);
-    sysclock->minute = CMOS_read();
-    CMOS_select(0x04);
-    sysclock->hour = CMOS_read();
-    if(!(sysclock->flags & SYSCLOCK_24H_MODE)) {
-        _Bool isPM = sysclock->hour & 0x80;
-        sysclock->hour & 0b01111111;
-        if(sysclock->hour == 12) {
-            sysclock->hour = 0;
+    cmos_select(0x0B);  
+    sysClock->flags = cmos_read();
+    cmos_select(0x00);
+    sysClock->second = cmos_read();
+    cmos_select(0x02);
+    sysClock->minute = cmos_read();
+    cmos_select(0x04);
+    sysClock->hour = cmos_read();
+    if(!(sysClock->flags & SYSCLOCK_24H_MODE)) {
+        _Bool isPM = sysClock->hour & 0x80;
+        sysClock->hour & 0b01111111;
+        if(sysClock->hour == 12) {
+            sysClock->hour = 0;
         }
-        sysclock->hour = sysclock->hour + isPM * 12;
+        sysClock->hour = sysClock->hour + isPM * 12;
     }
-    CMOS_select(0x07);
-    sysclock->day = CMOS_read();
-    CMOS_select(0x08);
-    sysclock->month = CMOS_read();
-    CMOS_select(0x09);
-    sysclock->year = CMOS_read();
-    CMOS_select(0x32);
-    sysclock->century = CMOS_read();
+    cmos_select(0x07);
+    sysClock->day = cmos_read();
+    cmos_select(0x08);
+    sysClock->month = cmos_read();
+    cmos_select(0x09);
+    sysClock->year = cmos_read();
+    cmos_select(0x32);
+    sysClock->century = cmos_read();
 
 
-    if(!(sysclock->flags & SYSCLOCK_BINARY_MODE)) {
-        uint8_t* dat = (uint8_t*)sysclock;
+    if(!(sysClock->flags & SYSCLOCK_BINARY_MODE)) {
+        uint8_t* dat = (uint8_t*)sysClock;
         for(int i = 0; i < sizeof(system_date_t) - 1; i++) {
-            dat[i] = BCD_to_bin(dat[i]);
+            dat[i] = bcd_to_bin(dat[i]);
         }
     }
 
     
-    sysclock->weekday = (sysclock->day + 13*(sysclock->month + 1)/5 + sysclock->year + sysclock->year/4 + sysclock->century/4 + 5*sysclock->century) % 7;
+    sysClock->weekday = (sysClock->day + 13*(sysClock->month + 1)/5 + sysClock->year + sysClock->year/4 + sysClock->century/4 + 5*sysClock->century) % 7;
     
     // Reenable IRQ 8
     outb(0x70, 0x0C);	// select register C
@@ -88,20 +88,20 @@ size_t read_CMOS_time(void* irqDat) {
 }
 
 
-void CMOS_select(uint8_t reg) {
+void cmos_select(uint8_t reg) {
     outb(0x70, NMI_MASK | reg & 0b01111111);
     io_wait();
 }
-void CMOS_write(uint8_t val) {
+void cmos_write(uint8_t val) {
     outb(0x71, val);
     io_wait();
 }
-uint8_t CMOS_read() {
+uint8_t cmos_read() {
     uint32_t val = inb(0x71);
     io_wait();
     return val;
 }
-uint32_t BCD_to_bin(uint32_t val) {
+uint32_t bcd_to_bin(uint32_t val) {
     return ((val / 16) * 10 + (val % 16));
 }
 
@@ -126,5 +126,5 @@ void int_as_str(uint8_t toPrint, char* buffer) {
     
 }
 system_date_t* get_sysclock() {
-    return sysclock;
+    return sysClock;
 }

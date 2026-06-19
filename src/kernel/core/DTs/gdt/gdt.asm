@@ -1,7 +1,7 @@
 [bits 32]
 section .text
-global GDT_load
-GDT_load:
+global gdt_load
+gdt_load:
     push ebp
     mov ebp, esp
 

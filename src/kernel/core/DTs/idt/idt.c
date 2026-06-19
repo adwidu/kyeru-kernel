@@ -25,28 +25,28 @@
 
 
 struct IDT_entry __attribute__((aligned(16))) idt[256];
-struct IDT_descriptor idt_desc;
+struct IDT_descriptor idtDesc;
 
-void __attribute__((cdecl)) IDT_load(size_t);
+void __attribute__((cdecl)) idt_load(size_t);
 
-void IDT_SetGate(int interrupt, size_t base, unsigned short segmentDescriptor, unsigned char flags){
-    idt[interrupt].base_low = base & 0xFFFF;
-    idt[interrupt].base_high = (base >> 16) & 0xFFFF;
+void idt_set_gate(int inter, size_t base, unsigned short segmentDescriptor, unsigned char flags){
+    idt[inter].base_low = base & 0xFFFF;
+    idt[inter].base_high = (base >> 16) & 0xFFFF;
 
-    idt[interrupt].sel = segmentDescriptor;
+    idt[inter].sel = segmentDescriptor;
 
-    idt[interrupt].always0 = 0;
+    idt[inter].always0 = 0;
 
-    idt[interrupt].flags = flags;
+    idt[inter].flags = flags;
 }
 
-void IDT_EnableGate(int interrupt) {
-    FLAG_SET(idt[interrupt].flags, IDT_FLAG_PRESENT);
+void idt_enable_gate(int inter) {
+    FLAG_SET(idt[inter].flags, IDT_FLAG_PRESENT);
 }
-void IDT_DisableGate(int interrupt) {
-    FLAG_UNSET(idt[interrupt].flags, IDT_FLAG_PRESENT);
+void idt_disable_gate(int inter) {
+    FLAG_UNSET(idt[inter].flags, IDT_FLAG_PRESENT);
 }
-void IDT_Initialize() {
+void idt_init() {
 
     // Setup the PIC(s)
     // PIC Initialization
@@ -65,22 +65,22 @@ void IDT_Initialize() {
     outb(PIC_SLAVE_DATA, ICW4_8086);
     io_wait();
 
-	idt_desc.limit = sizeof(idt) - 1;
-    idt_desc.base = idt;
+	idtDesc.limit = sizeof(idt) - 1;
+    idtDesc.base = idt;
 
     for (int i = 0; i < 256; i++) {
-        IDT_SetGate(i, (size_t)(interrupt_handlers[i]), 0x08, 0x8E);
+        idt_set_gate(i, (size_t)(INT_HNDS[i]), 0x08, 0x8E);
 
     }
-	int_init_call_hook_array();
+	isr_init_call_hook_array();
 
 
     outb(PIC_MASTER_DATA, 0x0); // Unmask all IRQs
     outb(PIC_SLAVE_DATA, 0x0);
 
-    IDT_load((size_t)&idt_desc);
+    idt_load((size_t)&idtDesc);
 
 }
-void* IDT_Get_addr() {
+void* idt_get_addr() {
 	return idt;
 }

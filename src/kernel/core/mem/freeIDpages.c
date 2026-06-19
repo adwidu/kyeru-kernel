@@ -2,7 +2,7 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
-void freeIDPages(void) {/*
+void free_id_pages(void) {/*
 
     kprintf("Freeing identity pages... ");
     sc_poll_tty_buf();

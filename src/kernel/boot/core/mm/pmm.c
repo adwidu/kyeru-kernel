@@ -7,25 +7,25 @@
 
 
 void* _bitmap;
-size_t _bitmap_size;
-size_t _bitmap_bytes;
-void b_pmm_init(void * bitmap, size_t memsize) {
+size_t _bitmapSize;
+size_t _bitmapBytes;
+void b_pmm_init(void* bitmap, size_t memSize) {
     _bitmap = (uint8_t*)((size_t)bitmap);
 
-    _bitmap_size = (memsize / PAGE_SIZE) / 8;
+    _bitmapSize = (memSize / PAGE_SIZE) / 8;
     
-    _bitmap_bytes = memsize;
-    for(int i = 0; i < _bitmap_size; i++) {
-        for(int j = 0; j < _bitmap_size*32; j+=4) {
+    _bitmapBytes = memSize;
+    for(int i = 0; i < _bitmapSize; i++) {
+        for(int j = 0; j < _bitmapSize*32; j+=4) {
             ((uint32_t*)_bitmap)[(i*PAGE_SIZE)+j] = 0x00000000;
             ((uint32_t*)_bitmap)[(i*PAGE_SIZE)+j+1] = 0x00000000;
             ((uint32_t*)_bitmap)[(i*PAGE_SIZE)+j+2] = 0x00000000;
             ((uint32_t*)_bitmap)[(i*PAGE_SIZE)+j+3] = 0x00000000;
         }
     }
-    b_sc_kprintf("[PMM] MemSize Size: 0x%x", memsize);
-    b_sc_kprintf("[PMM] Bitmap Size: 0x%xP 0x%xB (%iB)", _bitmap_size, _bitmap_bytes, _bitmap_bytes);
-    for(size_t i = 0; i < ((_bitmap_size) & 0xFFFFF000); i+= PAGE_SIZE)
+    b_sc_kprintf("[PMM] MemSize Size: 0x%x", memSize);
+    b_sc_kprintf("[PMM] Bitmap Size: 0x%xP 0x%xB (%iB)", _bitmapSize, _bitmapBytes, _bitmapBytes);
+    for(size_t i = 0; i < ((_bitmapSize) & 0xFFFFF000); i += PAGE_SIZE)
         b_pmm_alloc(((size_t)bitmap)+i);
 }
 
@@ -49,7 +49,7 @@ void b_pmm_alloc(size_t addr) {
 
 void b_pmm_dump() {
     b_sc_kprintf("[PMM] bitmap:");
-    for(uint32_t i = 0; i < _bitmap_bytes; i+=4) {
+    for(uint32_t i = 0; i < _bitmapBytes; i+=4) {
         b_sc_kprintf("[PMM] %i: 0x%x 0x%x 0x%x 0x%x",i, ((uint32_t*)_bitmap)[i], ((uint32_t*)_bitmap)[i+1], ((uint32_t*)_bitmap)[i+2], ((uint32_t*)_bitmap)[i+3] );
     }
     

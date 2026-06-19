@@ -24,11 +24,11 @@ typedef enum SCREEN_COLOR {
 typedef struct tty_handle {
     struct tty_handle* prev;
     struct tty_handle* next;
-    bool buf_blocked;
-    SCREEN_COLOR current_screen_color;
-    uint8_t cursor_x;
-    uint8_t cursor_y;
-    uint32_t scroll_offset;
+    bool bufBlocked;
+    SCREEN_COLOR currentScreenColor;
+    uint8_t cursorX;
+    uint8_t cursorY;
+    uint32_t scrollOffset;
     uint16_t buf[80*25*2]; // 2 pages of buffer
 } tty_handle_t;
 

@@ -1,8 +1,8 @@
 [bits 32]
 section .text
-global b_GDT_load
+global b_gdt_load
 ; Load the GDTR
-b_GDT_load:
+b_gdt_load:
     push ebp
     mov ebp, esp
 

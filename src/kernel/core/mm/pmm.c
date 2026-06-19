@@ -1,17 +1,17 @@
 #include <kernel/core/mm/pmm.h>
 #include <kernel/boot/drivers/vga_text/vga_text.h>
-size_t bitmap_size, bitmap_bytes;
+size_t bitmapSize, bitmapBytes;
 uint8_t* bitmap;
 
 
-void pmm_init(void * bmp, size_t memsize) {
+void pmm_init(void * bmp, size_t memSize) {
     bitmap = (uint8_t*)((size_t)bmp);
-    bitmap_size = (memsize / PAGE_SIZE) / 8;
-    bitmap_bytes = memsize;
+    bitmapSize = (memSize / PAGE_SIZE) / 8;
+    bitmapBytes = memSize;
 
     b_sc_kprintf("[PMM] Bitmap at: 0x%x", bitmap);
-    b_sc_kprintf("[PMM] MemSize Size: 0x%x", memsize);
-    b_sc_kprintf("[PMM] Bitmap Size: 0x%xP 0x%xB", bitmap_size, bitmap_bytes);
+    b_sc_kprintf("[PMM] MemSize Size: 0x%x", memSize);
+    b_sc_kprintf("[PMM] Bitmap Size: 0x%xP 0x%xB", bitmapSize, bitmapBytes);
 }
 
 void pmm_free(size_t addr) {
@@ -55,4 +55,7 @@ bool pmm_is_used(size_t addr) {
     
     return bitmap[byte] & (1 << bit);
 
+}
+size_t pmm_get_free(size_t startPoint) {
+    return 0x00000000;
 }

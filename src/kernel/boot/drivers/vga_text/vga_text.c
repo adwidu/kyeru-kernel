@@ -24,11 +24,11 @@ adjust the boot level code. At the moment of writing this i cant think of such c
 #define SCR_ADDR (unsigned char*)0x000B8000
 
 
-uint16_t b_cur_pos = 0;
+uint16_t bCurPos = 0;
 
 // print a character at the current cursor position with given background and foreground colors
 void b_sc_print_char_at_cursor(char toPrint) {
-    uint32_t position = b_cur_pos;
+    uint32_t position = bCurPos;
     
     // Calculate attribute byte of the raw data on the screen
     uint16_t* scPointer = (uint16_t*)SCR_ADDR;
@@ -66,7 +66,7 @@ void b_sc_print_char_at_cursor(char toPrint) {
 
 
     // Set cursor on screen
-    b_cur_pos = ++position;
+    bCurPos = ++position;
     
     b_outb(SCR_CTRL, 14);
     b_outb(SCR_DATA, ((position>>8) & 0x00FF));
@@ -78,16 +78,16 @@ void b_sc_print_char_at_cursor(char toPrint) {
 
 // Print a 32bit long hexadecimal word on the screen, for debugging
 void b_sc_print_hex_at_cursor(uint32_t toPrint) {
-    char* b_table = "0123456789ABCDEF";
+    char* bTable = "0123456789ABCDEF";
     char buf[9];
-    buf[0] = *(((toPrint >> 28) & 0x0F) + b_table);     
-    buf[1] = *(((toPrint >> 24) & 0x0F) + b_table);     
-    buf[2] = *(((toPrint >> 20) & 0x0F) + b_table);     
-    buf[3] = *(((toPrint >> 16) & 0x0F) + b_table);     
-    buf[4] = *(((toPrint >> 12) & 0x0F) + b_table);     
-    buf[5] = *(((toPrint >> 8) & 0x0F) + b_table);     
-    buf[6] = *(((toPrint >> 4) & 0x0F) + b_table);     
-    buf[7] = *((toPrint & 0x0F) + b_table);     
+    buf[0] = *(((toPrint >> 28) & 0x0F) + bTable);     
+    buf[1] = *(((toPrint >> 24) & 0x0F) + bTable);     
+    buf[2] = *(((toPrint >> 20) & 0x0F) + bTable);     
+    buf[3] = *(((toPrint >> 16) & 0x0F) + bTable);     
+    buf[4] = *(((toPrint >> 12) & 0x0F) + bTable);     
+    buf[5] = *(((toPrint >> 8) & 0x0F) + bTable);     
+    buf[6] = *(((toPrint >> 4) & 0x0F) + bTable);     
+    buf[7] = *((toPrint & 0x0F) + bTable);     
     buf[8] = 0x00;
     b_sc_print_string_at_cursor(buf);
     
@@ -112,7 +112,7 @@ void b_sc_print_int_at_cursor(uint32_t toPrint) {
 
 // Print a string on the screen
 void b_sc_print_string_at_cursor(char* string) {
-    uint32_t position = b_cur_pos;
+    uint32_t position = bCurPos;
     
     uint16_t* scPointer = (uint16_t*)SCR_ADDR;
     int i = 0;
@@ -132,7 +132,7 @@ void b_sc_print_string_at_cursor(char* string) {
     position = position+i;
 
     // Set cursor position without calling sc_set_cursor_pos
-    b_cur_pos = position;
+    bCurPos = position;
     b_outb(SCR_CTRL, 14);
     b_outb(SCR_DATA, ((position>>8) & 0x00FF));
     b_outb(SCR_CTRL, 15);
@@ -148,11 +148,11 @@ void b_sc_clear(void) {
         scPointer[i] = dat;
     }
 
-    b_cur_pos = 0;
+    bCurPos = 0;
     b_outb(SCR_CTRL, 14);
-    b_outb(SCR_DATA, ((b_cur_pos >>8) & 0x00FF));
+    b_outb(SCR_DATA, ((bCurPos >>8) & 0x00FF));
     b_outb(SCR_CTRL, 15);
-    b_outb(SCR_DATA, (b_cur_pos  & 0x00FF));
+    b_outb(SCR_DATA, (bCurPos  & 0x00FF));
 }
 
 // Standard kernel level printf
@@ -206,7 +206,7 @@ void b_sc_kprintf(const char* buffer, ...) {
         }
     }
     b_sc_print_char_at_cursor('\n');
-    uint32_t position = b_cur_pos;
+    uint32_t position = bCurPos;
     if(position+1 >= MAX_ROWS * MAX_COLUMNS) {
 
         // Scroll the screen down
@@ -224,11 +224,11 @@ void b_sc_kprintf(const char* buffer, ...) {
             ((uint16_t*)SCR_ADDR)[MAX_COLUMNS * (MAX_ROWS-1) + j] = 0x0720;
         }
         // Tell the screen where to put the cursor
-        b_cur_pos = MAX_COLUMNS * (MAX_ROWS-1);
+        bCurPos = MAX_COLUMNS * (MAX_ROWS-1);
         b_outb(SCR_CTRL, 14);
-        b_outb(SCR_DATA, ((b_cur_pos >>8) & 0x00FF));
+        b_outb(SCR_DATA, ((bCurPos >>8) & 0x00FF));
         b_outb(SCR_CTRL, 15);
-        b_outb(SCR_DATA, (b_cur_pos  & 0x00FF));
+        b_outb(SCR_DATA, (bCurPos  & 0x00FF));
 
         position = MAX_COLUMNS * (MAX_ROWS-1);
     }
