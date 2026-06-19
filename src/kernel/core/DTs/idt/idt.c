@@ -29,7 +29,7 @@ struct IDT_descriptor idtDesc;
 
 void __attribute__((cdecl)) idt_load(size_t);
 
-void idt_set_gate(int inter, size_t base, unsigned short segmentDescriptor, unsigned char flags){
+void idt_set_gate(int inter, size_t base, uint16_t segmentDescriptor, uint8_t flags){
     idt[inter].base_low = base & 0xFFFF;
     idt[inter].base_high = (base >> 16) & 0xFFFF;
 
