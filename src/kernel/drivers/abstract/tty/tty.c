@@ -1,13 +1,14 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/core/mem/kstdmem.h>
+#include <kernel/boot/drivers/vga_text/vga_text.h>
 #include <kernel/cpuio.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
 #define MAX_COLUMNS 80
 #define MAX_ROWS 25
 
-tty_handle_t* globalTTYHandles;
-tty_handle_t* ttyCurrentHnd;
+tty_handle_t* globalTTYHandles = 0x00000000;
+tty_handle_t* ttyCurrentHnd = 0x00000000;
 void* tty_get_current_handle() {
     return ttyCurrentHnd;
 }
@@ -16,18 +17,25 @@ void tty_set_current_handle(void* hnd) {
 }
 
 void* tty_get_new_handle() {
+    b_sc_kprintf("[TTY] Creating new TTY, current tty head: 0x%x", globalTTYHandles);
     if(globalTTYHandles == 0x00) {
+        
         globalTTYHandles = kmalloc(sizeof(tty_handle_t));
+        b_sc_kprintf("[TTY] First TTY created at 0x%x, setting up", globalTTYHandles);
+        
         globalTTYHandles->prev = 0x00;
         globalTTYHandles->cursorX = 0;
         globalTTYHandles->cursorY = 0;
-        globalTTYHandles->scrollOffset = 0;
+        //globalTTYHandles->scrollOffset = 0;
         globalTTYHandles->currentScreenColor = 0x0F; // White on black
         globalTTYHandles->next = 0x00;
         for(int i = 0; i < 80*25*2; i++) {
             globalTTYHandles->buf[i] = 0x0F20;
         }
+        b_sc_kprintf("[TTY] First TTY fully set up at 0x%x", globalTTYHandles);
         sc_request_show_tty(globalTTYHandles);
+        b_sc_kprintf("[TTY] Returning to caller!");
+
         return globalTTYHandles;
     }
 
@@ -36,13 +44,14 @@ void* tty_get_new_handle() {
     while(iter != 0x00) {
         if(iter->next == 0x00) {
             tty_handle_t* newHandle = kmalloc(sizeof(tty_handle_t));
+            b_sc_kprintf("[TTY] New tty Address: 0x%x", newHandle);
             newHandle->prev = iter;
             newHandle->next = 0x00;
             iter->next = newHandle;
             newHandle->cursorX = 0;
             newHandle->cursorY = 0;
             newHandle->currentScreenColor = 0x0F; // White on black
-            newHandle->scrollOffset = 0;
+            //newHandle->scrollOffset = 0;
             for(int i = 0; i < 80*25*2; i++)
                 newHandle->buf[i] = 0x0F20;
             return newHandle;
@@ -76,7 +85,7 @@ void tty_release_handle(void* handle) {
 
 
 void tty_print_char(tty_handle_t* _ttyCurrentHnd, char toPrint, uint32_t positionX, uint32_t positionY) {
-    size_t position = (positionY+ttyCurrentHnd->scrollOffset)* MAX_COLUMNS + positionX;
+    size_t position = (positionY/*+ttyCurrentHnd->scrollOffset*/)* MAX_COLUMNS + positionX;
     uint16_t* scPointer = (uint16_t*)_ttyCurrentHnd->buf;
     scPointer[position] = _ttyCurrentHnd->currentScreenColor << 8 | toPrint;
 }
@@ -101,7 +110,7 @@ void tty_print_string(tty_handle_t* _ttyCurrentHnd, char* string, uint32_t posit
     _ttyCurrentHnd->cursorY = (positionY + (i / MAX_COLUMNS));
     while(_ttyCurrentHnd->cursorY >= MAX_ROWS) {
         _ttyCurrentHnd->cursorY--;
-        _ttyCurrentHnd->scrollOffset++;
+//        _ttyCurrentHnd->scrollOffset++;
     }
 }
 
@@ -119,7 +128,7 @@ void tty_print_hex(tty_handle_t* _ttyCurrentHnd, uint32_t toPrint, uint32_t posi
     string[7] = *(char*)((toPrint & 0x0F) + hexTable);     
     string[8] = 0x00;     
 
-    size_t position = (positionY+_ttyCurrentHnd->scrollOffset)* MAX_COLUMNS + positionX;
+    size_t position = (positionY/*+_ttyCurrentHnd->scrollOffset*/)* MAX_COLUMNS + positionX;
 
     for(uint8_t i = 0; i < 8; i++) {
         uint16_t dat = _ttyCurrentHnd->currentScreenColor << 8 | string[i];
@@ -189,13 +198,13 @@ void kprintf(const char* buffer, ...)
                 break;
 
                 case '\b':
-                    ttyCurrentHnd->buf[ttyCurrentHnd->cursorX+((ttyCurrentHnd->scrollOffset + ttyCurrentHnd->cursorY) * MAX_COLUMNS)] = 0x0F20;
+                    ttyCurrentHnd->buf[ttyCurrentHnd->cursorX+((/*ttyCurrentHnd->scrollOffset*/ + ttyCurrentHnd->cursorY) * MAX_COLUMNS)] = 0x0F20;
                     ttyCurrentHnd->cursorX-=2;
                     continue;
                 break;
                 case '\t': 
-                    ttyCurrentHnd->buf[ttyCurrentHnd->cursorX+((ttyCurrentHnd->scrollOffset + ttyCurrentHnd->cursorY) * MAX_COLUMNS)] = 0x0F20;
-                    ttyCurrentHnd->buf[ttyCurrentHnd->cursorX+((ttyCurrentHnd->scrollOffset + ttyCurrentHnd->cursorY) * MAX_COLUMNS)] = 0x0F20;
+                    ttyCurrentHnd->buf[ttyCurrentHnd->cursorX+((/*ttyCurrentHnd->scrollOffset*/ + ttyCurrentHnd->cursorY) * MAX_COLUMNS)] = 0x0F20;
+                    ttyCurrentHnd->buf[ttyCurrentHnd->cursorX+((/*ttyCurrentHnd->scrollOffset*/ + ttyCurrentHnd->cursorY) * MAX_COLUMNS)] = 0x0F20;
                     ttyCurrentHnd->cursorX+=2;
                     continue;
                 break;
@@ -269,14 +278,14 @@ void kprintf(const char* buffer, ...)
     ttyCurrentHnd->bufBlocked = false;
     while(ttyCurrentHnd->cursorY >= MAX_ROWS) {
 
-        ttyCurrentHnd->scrollOffset++;
+        //ttyCurrentHnd->scrollOffset++;
         ttyCurrentHnd->cursorY--;
         ttyCurrentHnd->cursorX=0;
-        if(ttyCurrentHnd->scrollOffset >= MAX_ROWS) {
+/*        if(ttyCurrentHnd->scrollOffset >= MAX_ROWS) {
             ttyCurrentHnd->scrollOffset = 0;
             ttyCurrentHnd->cursorY = 0;
             tty_clear(ttyCurrentHnd);
-        }
+        }*/
     }
 
 }
@@ -303,13 +312,13 @@ void tty_kprintf(tty_handle_t* handle, char* buffer, ...) {
                 break;
 
                 case '\b':
-                    handle->buf[handle->cursorX+((handle->scrollOffset + handle->cursorY) * MAX_COLUMNS)] = 0x0F20;
+                    handle->buf[handle->cursorX+((/*handle->scrollOffset*/ + handle->cursorY) * MAX_COLUMNS)] = 0x0F20;
                     handle->cursorX-=2;
                     continue;
                 break;
                 case '\t': 
-                    handle->buf[handle->cursorX+((handle->scrollOffset + handle->cursorY) * MAX_COLUMNS)] = 0x0F20;
-                    handle->buf[handle->cursorX+((handle->scrollOffset + handle->cursorY) * MAX_COLUMNS)] = 0x0F20;
+                    handle->buf[handle->cursorX+((/*handle->scrollOffset*/ + handle->cursorY) * MAX_COLUMNS)] = 0x0F20;
+                    handle->buf[handle->cursorX+((/*handle->scrollOffset*/ + handle->cursorY) * MAX_COLUMNS)] = 0x0F20;
                     
                     handle->cursorX+=2;
                     continue;
@@ -384,12 +393,12 @@ void tty_kprintf(tty_handle_t* handle, char* buffer, ...) {
     handle->bufBlocked = true;
 
     uint32_t position = handle->cursorY * MAX_ROWS + handle->cursorX;
-    if(position >= MAX_ROWS * MAX_COLUMNS / 2) {
+    if(position >= MAX_ROWS * MAX_COLUMNS / 2) {/*
         handle->scrollOffset++;
         if(handle->scrollOffset >= MAX_ROWS-1) {
             handle->scrollOffset = 0;
             tty_clear(handle);
-        }
+        }*/
         handle->cursorY--;
 
     }

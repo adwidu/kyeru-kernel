@@ -1,9 +1,9 @@
 #!/bin/bash
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-REFACTOR+BOOT_ROUTINES"
+OSVERSION="0.0.0a-PMM/VMM-Boot_Alloc"
 
-DefaultTargets=(clean compile)
+DefaultTargets=(compile)
 
 SymDir=./sym
 SrcDir=./src
@@ -231,7 +231,7 @@ function compile {
     echo "        DEBUG LEVEL = ${DEBUG_LEVEL}"
     echo "        DEBUG BUSY WAIT LOOP TIME = ${DEBUG_WAIT}"
     echo "        DATE = ${DATE}"
-    echo ${DATE} > ./build/.date
+    echo ${DATE} > ./build/.options
 
     
 
@@ -247,9 +247,9 @@ function compile {
 
 
 if [ $# -eq 0 ]; then
-    if [[ "${DATE}" != "$(cat build/.date)" ]]; then
-        echo ${DATE} > ./build/.date
-        echo "Date changed!! (${DATE} > $(cat build/.date))"
+    if [[ "${DATE}" != "$(cat build/.options)" ]]; then
+        echo ${DATE} > ./build/.options
+        echo "Date changed!! (${DATE} > $(cat build/.options))"
 
         clean
         compile

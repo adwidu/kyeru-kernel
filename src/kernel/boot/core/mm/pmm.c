@@ -9,34 +9,47 @@
 void* _bitmap;
 size_t _bitmapSize;
 size_t _bitmapBytes;
-void b_pmm_init(void* bitmap, size_t memSize) {
+size_t _baseAddr;
+void b_pmm_init(void* bitmap, size_t memSize, size_t baseAddr) {
     _bitmap = (uint8_t*)((size_t)bitmap);
-
-    _bitmapSize = (memSize / PAGE_SIZE) / 8;
+    _bitmapBytes = (memSize / PAGE_SIZE) / 8;
+    _bitmapSize = (memSize / PAGE_SIZE) + (memSize % PAGE_SIZE != 0 ? 1 : 0);
+    _baseAddr = baseAddr;
     
-    _bitmapBytes = memSize;
-    for(int i = 0; i < _bitmapSize; i++) {
-        for(int j = 0; j < _bitmapSize*32; j+=4) {
-            ((uint32_t*)_bitmap)[(i*PAGE_SIZE)+j] = 0x00000000;
-            ((uint32_t*)_bitmap)[(i*PAGE_SIZE)+j+1] = 0x00000000;
-            ((uint32_t*)_bitmap)[(i*PAGE_SIZE)+j+2] = 0x00000000;
-            ((uint32_t*)_bitmap)[(i*PAGE_SIZE)+j+3] = 0x00000000;
+    b_sc_kprintf("[PMM] Base: 0x%x", _baseAddr);
+    b_sc_kprintf("[PMM] MemSize Size: 0x%x", memSize);
+    b_sc_kprintf("[PMM] Bitmap Size: 0x%x Pages 0x%x Bytes (%i Bytes)", _bitmapSize, _bitmapBytes, _bitmapBytes);
+    b_sc_kprintf("[PMM] Bitmap Bounds: 0x%x - 0x%x", _bitmap, _bitmap + _bitmapBytes);
+
+    for(size_t i = (size_t)_bitmap; i < (size_t)_bitmap + _bitmapBytes; ) {
+        if(i+4 > (size_t)_bitmap+_bitmapBytes) {
+            #if DEBUG_LEVEL >= 2
+                b_sc_kprintf("[PMM] Cleaning block: 0x%x", i);
+            #endif
+            b_memset((void*)i, 0x0, 4);
+            i++;
+        }
+        else {
+            #if DEBUG_LEVEL >= 2
+                b_sc_kprintf("[PMM] Cleaning blocks: 0x%x - 0x%x", i, i+12);
+            #endif
+            b_memset((void*)i, 0x0, 12);
+            i+=12;
         }
     }
-    b_sc_kprintf("[PMM] MemSize Size: 0x%x", memSize);
-    b_sc_kprintf("[PMM] Bitmap Size: 0x%xP 0x%xB (%iB)", _bitmapSize, _bitmapBytes, _bitmapBytes);
     for(size_t i = 0; i < ((_bitmapSize) & 0xFFFFF000); i += PAGE_SIZE)
         b_pmm_alloc(((size_t)bitmap)+i);
 }
 
 void b_pmm_alloc(size_t addr) {
+    if(addr < _baseAddr) return;
 
     size_t byte = addr >> 12;
 
     size_t bit = byte % 8;
     byte /= 8; 
 
-    #if DEBUG_LEVEL >= 1
+    #if DEBUG_LEVEL >= 2
     b_sc_kprintf("[PMM] Allocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
     #endif
     ((uint8_t*)_bitmap)[byte] |= (1 << bit);
@@ -54,4 +67,6 @@ void b_pmm_dump() {
     }
     
 }
-
+size_t b_pmm_get_base_addr() {
+    return _baseAddr;
+}

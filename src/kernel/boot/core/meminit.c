@@ -12,27 +12,34 @@ typedef struct mmu_memblk_t {
 
 
 mmu_memblk_t largestUsableMemBlock = {0,0,0};
-
-
-void* b_mmu_init(multiboot_info_t* mbd) {
-
+void* b_mmu_get_memsize(multiboot_info_t* mbd) {
+    if(largestUsableMemBlock.address != 0x00 || largestUsableMemBlock.length != 0x00) 
+        return (void*)largestUsableMemBlock.length;
+    
     // Memory map by GRUB
     size_t mmapEnd = mbd->mmap_addr + mbd->mmap_length;
     multiboot_memory_map_t* mmapEntry = (void*)mbd->mmap_addr;
 
     size_t memEntry = 0;
     size_t usableMemEntry = 0;
-
+    size_t memSize=0;
 
     // Look for the largest memory block
+    #if DEBUG_LEVEL >= 1
     b_sc_kprintf("Looking for the largest available memory block...");
+    #endif
     while((size_t)mmapEntry < mmapEnd) {
 
+        
+        #if DEBUG_LEVEL >= 1
+        b_sc_kprintf("MemBlock: Len: 0x%x%x, Addr: 0x%x%x Type: %i", mmapEntry->len_high, mmapEntry->len_low, mmapEntry->addr_high, mmapEntry->addr_low, mmapEntry->type);
+        #endif
         // If current block usable block is larger than selected, select it.
         if(mmapEntry->type == MULTIBOOT_MEMORY_AVAILABLE) {
-            if(mmapEntry->len >= largestUsableMemBlock.length) {
-                largestUsableMemBlock.length = mmapEntry->len;
-                largestUsableMemBlock.address = mmapEntry->addr;
+            
+            if(mmapEntry->len_low >= largestUsableMemBlock.length) {
+                largestUsableMemBlock.length = mmapEntry->len_low;
+                largestUsableMemBlock.address = mmapEntry->addr_low;
                 largestUsableMemBlock.type = mmapEntry->type;
             }
             
@@ -43,6 +50,14 @@ void* b_mmu_init(multiboot_info_t* mbd) {
         memEntry++;   
         
     }
+    return (void*)largestUsableMemBlock.length;
+}
+
+
+void* b_mmu_init(multiboot_info_t* mbd) {
+
+
+    b_mmu_get_memsize(mbd);
 
     b_sc_kprintf("Creating PMM bitmap...");
     
@@ -51,7 +66,8 @@ void* b_mmu_init(multiboot_info_t* mbd) {
         bitmapAddr = ((size_t)KERNEL_VIRTUAL_PHYSICAL_END + PAGE_SIZE & 0xFFFFF000);
     }
 
-    b_pmm_init((void*)bitmapAddr, mbd->mem_upper);
+    b_sc_kprintf("Initializing PMM bitmap...");
+    b_pmm_init((void*)bitmapAddr, largestUsableMemBlock.length, largestUsableMemBlock.address);
     b_vmm_init();
 
     // Identity map kernel

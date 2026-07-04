@@ -121,7 +121,7 @@ void map_page(size_t phys_addr, size_t virt_addr, size_t flags, bool zeroout) {
     // Get the page table address from the page directory
     size_t* page_table;
     if (_PageDirectory[pd_index] & PAGE_PRESENT) {
-        page_table = (size_t*super handy later for things like ATA/AHCI DMA buffers, framebuffers, and MMIO regions where the physical memory already exists and you just need a virtual mapping. That's one of those functions that seems niche at first and then suddenly gets used everywhere in kernel code.)(_PageDirectory[pd_index] & 0xFFFFF000);
+        page_table = (size_t*)(_PageDirectory[pd_index] & 0xFFFFF000);
     } else {
         page_table = (size_t*)_PageTables[pd_index];
         if(zeroout)

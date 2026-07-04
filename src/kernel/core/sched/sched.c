@@ -1,6 +1,6 @@
+#include <kernel/boot/drivers/vga_text/vga_text.h>
 #include <kernel/core/sched/sched.h>
 #include <kernel/core/mem/kstdmem.h>
-//#include <kernel/mem/mem.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/drivers/direct/pit/pit.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
@@ -37,6 +37,7 @@ void sched_init() {
 
 void sched_add_proc(void* procEntryPoint, char* procName) {
     cli();
+    b_sc_kprintf("Creating a new process");
     sched_process_t* newProc = kmalloc(sizeof(sched_process_t));
     
     if(procListHead == nullptr) {
@@ -142,7 +143,6 @@ void sched_task_trampoline() {
 void sched_no_tasks_left_error() {
     ((tty_handle_t*)tty_get_current_handle())->cursorX = 0;
     ((tty_handle_t*)tty_get_current_handle())->cursorY = 24;
-    ((tty_handle_t*)tty_get_current_handle())->scrollOffset = 0;
     ((tty_handle_t*)tty_get_current_handle())->currentScreenColor = 0x4F;
     kprintf("No tasks or all idle, halting system");
     sc_poll_tty_buf();

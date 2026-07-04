@@ -15,6 +15,7 @@ adjust the boot level code. At the moment of writing this i cant think of such c
 
 
 #include <kernel/boot/drivers/vga_text/vga_text.h>
+#include <kernel/boot/drivers/com0/com0.h>
 #include <kernel/boot/cpuio.h>
 
 #define SCR_CTRL 0x3D4
@@ -23,9 +24,13 @@ adjust the boot level code. At the moment of writing this i cant think of such c
 // Default on x86, needs paging to be changed, this is before paging.
 #define SCR_ADDR (unsigned char*)0x000B8000
 
-
+char* bLogger = nullptr;
+bool bScreenInUse = 0;
 uint16_t bCurPos = 0;
 
+void b_hand_to_tty() {
+    bScreenInUse = true;
+}
 // print a character at the current cursor position with given background and foreground colors
 void b_sc_print_char_at_cursor(char toPrint) {
     uint32_t position = bCurPos;
@@ -42,6 +47,7 @@ void b_sc_print_char_at_cursor(char toPrint) {
         // New line
         case '\n':
             position = position+(MAX_COLUMNS - position%MAX_COLUMNS) - 1;
+            b_com0_send(toPrint);
         break;
 
         // Backspace
@@ -60,7 +66,11 @@ void b_sc_print_char_at_cursor(char toPrint) {
 
         // Normal chars
         default:
-            scPointer[position] = dat;
+            if(!bScreenInUse)
+                scPointer[position] = dat;
+
+            b_com0_send(toPrint);
+
         break;
     }
 
@@ -119,7 +129,12 @@ void b_sc_print_string_at_cursor(char* string) {
 
     while(string[i] != 0x0) {
         uint16_t dat = 0x0700 | string[i];
-    
+        b_com0_send(string[i]);
+        if(bScreenInUse) {
+            i++;
+            continue;
+        }
+
         if(string[i] != '\n') {
             scPointer[position+i] = dat;
             i++;
@@ -155,6 +170,9 @@ void b_sc_clear(void) {
     b_outb(SCR_DATA, (bCurPos  & 0x00FF));
 }
 
+void b_sc_set_print_logger(char* logger) {
+    bLogger = logger;
+}
 // Standard kernel level printf
 void b_sc_kprintf(const char* buffer, ...) {
     #ifndef DEBUG
@@ -162,7 +180,10 @@ void b_sc_kprintf(const char* buffer, ...) {
     #endif
     __builtin_va_list args;   
     __builtin_va_start(args, buffer);
-    b_sc_print_string_at_cursor("[PREKERNEL] ");
+    b_sc_print_char_at_cursor('[');
+    b_sc_print_string_at_cursor(bLogger);
+    b_sc_print_char_at_cursor(']');
+    b_sc_print_char_at_cursor(' ');
     
     if(buffer == 0x00) {
         return;

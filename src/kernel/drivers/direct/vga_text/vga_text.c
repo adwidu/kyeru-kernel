@@ -7,25 +7,37 @@
 #define MAX_ROWS 25
 
 #include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vga_text/vga_text.h>
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/cpuio.h>
 
 bool blockedTTYSwitch = false;
 short globalCursorPos = -1;
 bool sc_request_show_tty(void* hnd) {
+    b_sc_kprintf("[VGA] TTY Requested!");
     tty_handle_t* handle = (tty_handle_t*)hnd;
     if(handle == 0x00 || tty_get_current_handle() == handle || blockedTTYSwitch) {
+        b_sc_kprintf("[VGA] Didnt switch!");
         return false;
     }
+    b_hand_to_tty();
     blockedTTYSwitch = true;
     uint8_t *screenPtr = (uint8_t*)SCREEN_ADDRESS;
+    b_sc_kprintf("[VGA] switching, writing buffer to screen");
+
     for(uint32_t i = 0; i < 80*25; i+=2) {
-        screenPtr[i] = handle->buf[i+(25*(handle->scrollOffset))] & 0x00FF;
-        screenPtr[i+1] = handle->buf[i+(25*(handle->scrollOffset))]>>8;
+
+
+        screenPtr[i+1] = handle->buf[i]>>8;
+        screenPtr[i] = handle->buf[i] & 0x00FF;
+
     }
+    b_sc_kprintf("[VGA] wrote buffer to screen");
+
     sc_set_cursor_pos(handle->cursorX, handle->cursorY);
     tty_set_current_handle(handle);
     blockedTTYSwitch = false;
+    b_sc_kprintf("[VGA] switched!");
     return true;
 }
 void sc_poll_tty_buf() {
@@ -33,11 +45,11 @@ void sc_poll_tty_buf() {
     if(handle == 0x00)
         return;
     
-    uint16_t *screenPtr = (uint16_t*)SCREEN_ADDRESS;
+    uint8_t *screenPtr = (uint8_t*)SCREEN_ADDRESS;
 
-    uint32_t scroll = MAX_COLUMNS*handle->scrollOffset;
-    for(int i = 0; i < MAX_COLUMNS*MAX_ROWS; i++) {
-        screenPtr[i] = handle->buf[i+(scroll)];
+    for(int i = 0; i < MAX_COLUMNS*MAX_ROWS*2; i+=2) {
+        screenPtr[i] = handle->buf[i];
+        screenPtr[i+1] = handle->buf[i+1];
     }
     sc_set_cursor_pos(handle->cursorX, handle->cursorY);
 }

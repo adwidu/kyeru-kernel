@@ -21,31 +21,38 @@
 
 #include <testTasks/tasks.h>
 tty_handle_t* tty;
-void kMain(size_t memorysize,void* bitmap) {
+void kMain(size_t memorysize,void* bitmap, size_t basePhAddr) {
     cli();
+    b_sc_set_print_logger("KERNEL [KMAIN] (INIT2)");
+    b_sc_kprintf("On kernel main! Init migration Phase 2");
+    b_sc_kprintf("Detected memory: %i", memorysize);
 
-    b_sc_kprintf("[KMain] On kernel main! Init migration Phase 2");
-    b_sc_kprintf("[KMain] Detected memory: %i", memorysize);
+    vmm_mmmigrate(bitmap, memorysize, basePhAddr);
 
-    vmm_mmmigrate(bitmap, memorysize);
-
-    b_sc_kprintf("[KMain] VMM fully migrated");
+    b_sc_kprintf("VMM fully migrated");
 
     gdt_init();
     idt_init();
     
-    b_sc_kprintf("[KMain] GDT/IDT fully migrated");
+    b_sc_kprintf("GDT/IDT fully migrated");
 
 
 
     tty = tty_get_new_handle();
     sysclock_init();
+    b_sc_kprintf("Created new TTY handle and initialized sysclock");
+    kprintf("TTY now working");
+    sc_poll_tty_buf();    
 
-
+    DEBUG_STOP;
 
     sched_init();
+    b_sc_kprintf("Created scheduler");
     sched_add_proc(&sched_zombie_catcher, "zombieCatcher");
+    b_sc_kprintf("Created zombieCatcher");
     sched_add_proc(&kWorker_init, "kWorker_0INIT");
+    b_sc_kprintf("Added processes... BYEEE!!!");
+
     sti();
     
     while(1) {
@@ -57,7 +64,8 @@ void kWorker_init() {
     cli();
     tty->currentScreenColor = SCR_C_BLACK << 8 | SCR_C_BWHITE;
     tty_clear(tty);
-    b_sc_kprintf("[KMain] in kWorker0");
+    b_sc_set_print_logger("KERNEL [KWORKER0] (INIT3)");
+    b_sc_kprintf("in kWorker0");
     kprintf("Welcome to %s!\n", OSNAME);
     kprintf("Loading version: %s\n", OSVERSION);
     kprintf("Build Date: %s\n", OSBUILDDATE);

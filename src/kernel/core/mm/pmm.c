@@ -1,26 +1,35 @@
 #include <kernel/core/mm/pmm.h>
 #include <kernel/boot/drivers/vga_text/vga_text.h>
-size_t bitmapSize, bitmapBytes;
+
+
+
 uint8_t* bitmap;
+size_t bitmapSize;
+size_t bitmapBytes;
+size_t baseAddr;
 
-
-void pmm_init(void * bmp, size_t memSize) {
+void pmm_init(void* bmp, size_t memSize, size_t bAddr) {
     bitmap = (uint8_t*)((size_t)bmp);
-    bitmapSize = (memSize / PAGE_SIZE) / 8;
-    bitmapBytes = memSize;
-
-    b_sc_kprintf("[PMM] Bitmap at: 0x%x", bitmap);
+    bitmapBytes = (memSize / PAGE_SIZE) / 8;
+    bitmapSize = (memSize / PAGE_SIZE) + (memSize % PAGE_SIZE != 0 ? 1 : 0);
+    baseAddr = bAddr;
+    
+    b_sc_kprintf("[PMM] Base: 0x%x", baseAddr);
     b_sc_kprintf("[PMM] MemSize Size: 0x%x", memSize);
-    b_sc_kprintf("[PMM] Bitmap Size: 0x%xP 0x%xB", bitmapSize, bitmapBytes);
+    b_sc_kprintf("[PMM] Bitmap Size: 0x%x Pages 0x%x Bytes (%i Bytes)", bitmapSize, bitmapBytes, bitmapBytes);
+    b_sc_kprintf("[PMM] Bitmap Bounds: 0x%x - 0x%x", bitmap, bitmap + bitmapBytes);
+
 }
 
 void pmm_free(size_t addr) {
+    if(addr < baseAddr) return;
+    addr = addr-baseAddr;
     size_t byte = addr >> 12;
     size_t bit = byte % 8;
     byte /= 8; 
     
     bitmap[byte] &= ~(1 << bit);
-    #if DEBUG_LEVEL >= 1
+    #if DEBUG_LEVEL >= 2
     b_sc_kprintf("[PMM] Deallocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
     #endif
     #if DEBUG_LEVEL >= 2
@@ -30,16 +39,25 @@ void pmm_free(size_t addr) {
 }
 void pmm_alloc(size_t addr) {
 
+    if(addr < baseAddr) return;
+    addr = addr-baseAddr;
+    #if DEBUG_LEVEL >= 2
+    b_sc_kprintf("[PMM] Allocating: 0x%x", addr);
+    b_sc_kprintf("[PMM] After debase: 0x%x", addr);
+    #endif
+
     size_t byte = addr >> 12;
 
     size_t bit = byte % 8;
     byte /= 8; 
 
-    #if DEBUG_LEVEL >= 1
+    #if DEBUG_LEVEL >= 2
     b_sc_kprintf("[PMM] Bitmap at: 0x%x", bitmap);
     b_sc_kprintf("[PMM] Allocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
     b_sc_kprintf("[PMM] Allocating: AT: 0x%x", ((uint8_t*)bitmap) + byte);
     #endif
+
+    // HERE
     ((uint8_t*)bitmap)[byte] |= (1 << bit);
 
     #if DEBUG_LEVEL >= 2
@@ -49,6 +67,9 @@ void pmm_alloc(size_t addr) {
 }
 
 bool pmm_is_used(size_t addr) { 
+    if(addr < baseAddr) return 0;
+    addr = addr-baseAddr;
+
     size_t byte = addr >> 12;
     size_t bit = byte % 8;
     byte /= 8; 
@@ -57,5 +78,40 @@ bool pmm_is_used(size_t addr) {
 
 }
 size_t pmm_get_free(size_t startPoint) {
+    startPoint = startPoint-baseAddr;
+    if(startPoint < baseAddr) startPoint = baseAddr;
+
+    for(size_t i = startPoint; i < 0xFFFFF000; i += PAGE_SIZE) {
+        if(pmm_is_used(i))
+            return i;
+    }
     return 0x00000000;
+}
+size_t pmm_available_pages() {
+    size_t available = 0;
+    #if DEBUG_LEVEL >= 2
+    b_sc_kprintf("[PMM] Trying to see available pages");
+    #endif
+    for(size_t i = 0; i < bitmapBytes; i++) {
+        for(size_t j = 0; j < 8; j++) {
+
+            if((bitmap[i] & (1 << j)) == 0) {
+                available++;
+            }
+        }
+    }
+    #if DEBUG_LEVEL >= 2
+    b_sc_kprintf("[PMM] Available pages: %i", available);
+    #endif
+    return available;
+}
+
+
+
+void pmm_update_from_vmm() {
+    size_t* page_tab = ((size_t*)PAGE_TABLE_VIRTUAL);
+    for(int i = 0; i<1024*1024; i++) {
+        if(page_tab[i] & PAGE_PRESENT)
+            pmm_alloc(page_tab[i] & 0xFFFFF000);
+    }
 }

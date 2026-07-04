@@ -1,5 +1,6 @@
 #include <kernel/drivers/direct/sysclock/sysclock.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vga_text/vga_text.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/core/mem/kstdmem.h>
 #include <kernel/cpuio.h>
@@ -9,6 +10,7 @@ system_date_t* sysClock;
 char* timeString;
 void sysclock_init() {
 
+    b_sc_kprintf("[SYSCLOCK] initializing");
 
     sysClock = kmalloc(sizeof(system_date_t) + 0x21);
     timeString = (void*)sysClock + sizeof(system_date_t);

@@ -25,6 +25,7 @@ SECTIONS {
         ./build/kernel/boot/core/mm/pmm.c.o(.text)
         ./build/kernel/boot/core/meminit.c.o(.text )
         
+        ./build/kernel/boot/drivers/com0/com0.c.o(.text)
         ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.text)
         ./build/kernel/boot/drivers/mem/kstdmem.c.o(.text)
 
@@ -44,6 +45,7 @@ SECTIONS {
         ./build/kernel/boot/core/mm/pmm.c.o(.rodata)
         ./build/kernel/boot/core/meminit.c.o(.rodata)
         
+        ./build/kernel/boot/drivers/com0/com0.c.o(.rodata)
         ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.rodata)
         ./build/kernel/boot/drivers/mem/kstdmem.c.o(.rodata)
     }
@@ -62,6 +64,7 @@ SECTIONS {
         ./build/kernel/boot/core/mm/pmm.c.o(.data)
         ./build/kernel/boot/core/meminit.c.o(.data)
         
+        ./build/kernel/boot/drivers/com0/com0.c.o(.data)
         ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.data)
         ./build/kernel/boot/drivers/mem/kstdmem.c.o(.data)
     }
@@ -79,6 +82,7 @@ SECTIONS {
         ./build/kernel/boot/core/mm/pmm.c.o(.bss)
         ./build/kernel/boot/core/meminit.c.o(.bss)
         
+        ./build/kernel/boot/drivers/com0/com0.c.o(.bss)
         ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.bss)
         ./build/kernel/boot/drivers/mem/kstdmem.c.o(.bss)
     }

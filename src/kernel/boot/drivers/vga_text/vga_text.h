@@ -49,5 +49,7 @@ void b_sc_print_hex_at_cursor(uint32_t);
 void b_sc_print_int_at_cursor(uint32_t);
 
 void b_sc_clear(void);
+void b_sc_set_print_logger(char*);
 void b_sc_kprintf(const char * buffer, ...);
+void b_hand_to_tty();
 #endif

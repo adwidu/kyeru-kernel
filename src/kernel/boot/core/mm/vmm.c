@@ -49,7 +49,7 @@ void b_vmm_map(size_t pAddr, size_t vAddr, size_t flags) {
         pageDirs[pdIndex] = ((size_t)pageTable) | flags | PAGE_PRESENT;
     }
 
-    #if DEBUG_LEVEL >= 1
+    #if DEBUG_LEVEL >= 2
     b_sc_kprintf("[VMM] Writing at: 0x%x", &pageTable[ptIndex]);
     #endif
     b_pmm_alloc(pAddr);
