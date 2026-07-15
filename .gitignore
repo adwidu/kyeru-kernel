@@ -4,7 +4,7 @@ build/*.o
 build/**/*.o
 sym/
 sym/*
-os.iso
+*.iso
 VM/*
 VM/**/*/
 build/

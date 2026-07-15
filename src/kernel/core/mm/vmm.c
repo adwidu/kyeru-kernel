@@ -225,6 +225,7 @@ void vmm_free_id_pages(void) {
         if(index != (((uint32_t)KERNEL_VIRTUAL_PHYSICAL_END + 0x1000) & 0xFFFFF000))
             break;
     }
+    pmm_update_from_vmm();
 
     kLogger_put_string("Done\n");
     
