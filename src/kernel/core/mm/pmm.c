@@ -1,4 +1,5 @@
 #include <kernel/core/mm/pmm.h>
+#include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/boot/drivers/vga_text/vga_text.h>
 
 
@@ -30,19 +31,20 @@ void pmm_free(size_t addr) {
     
     bitmap[byte] &= ~(1 << bit);
     #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[PMM] Deallocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
-    #endif
-    #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[PMM] Resulting word: 0x%x = 0x%x",addr, ((uint8_t*)bitmap)[byte]);
+    kLog("[PMM] Deallocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
+    kLog("[PMM] Resulting word: 0x%x = 0x%x",addr, ((uint8_t*)bitmap)[byte]);
     #endif
 
 }
 void pmm_alloc(size_t addr) {
 
     if(addr < baseAddr) return;
-    addr = addr-baseAddr;
     #if DEBUG_LEVEL >= 2
     b_sc_kprintf("[PMM] Allocating: 0x%x", addr);
+    #endif
+    
+    addr = addr-baseAddr;
+    #if DEBUG_LEVEL >= 2
     b_sc_kprintf("[PMM] After debase: 0x%x", addr);
     #endif
 
@@ -52,16 +54,15 @@ void pmm_alloc(size_t addr) {
     byte /= 8; 
 
     #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[PMM] Bitmap at: 0x%x", bitmap);
-    b_sc_kprintf("[PMM] Allocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
-    b_sc_kprintf("[PMM] Allocating: AT: 0x%x", ((uint8_t*)bitmap) + byte);
+    kLog("[PMM] Bitmap at: 0x%x", bitmap);
+    kLog("[PMM] Allocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
+    kLog("[PMM] Allocating: AT: 0x%x", ((uint8_t*)bitmap) + byte);
     #endif
 
-    // HERE
     ((uint8_t*)bitmap)[byte] |= (1 << bit);
 
     #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[PMM] Resulting word: 0x%x = 0x%x",addr, ((uint8_t*)bitmap)[byte]);
+    kLog("[PMM] Resulting word: 0x%x = 0x%x",addr, ((uint8_t*)bitmap)[byte]);
     #endif
 
 }
@@ -78,11 +79,12 @@ bool pmm_is_used(size_t addr) {
 
 }
 size_t pmm_get_free(size_t startPoint) {
-    startPoint = startPoint-baseAddr;
+    startPoint = startPoint;
     if(startPoint < baseAddr) startPoint = baseAddr;
 
     for(size_t i = startPoint; i < 0xFFFFF000; i += PAGE_SIZE) {
-        if(pmm_is_used(i))
+        
+        if(!pmm_is_used(i))
             return i;
     }
     return 0x00000000;
@@ -90,7 +92,7 @@ size_t pmm_get_free(size_t startPoint) {
 size_t pmm_available_pages() {
     size_t available = 0;
     #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[PMM] Trying to see available pages");
+    kLog("[PMM] Trying to see available pages");
     #endif
     for(size_t i = 0; i < bitmapBytes; i++) {
         for(size_t j = 0; j < 8; j++) {
@@ -101,7 +103,7 @@ size_t pmm_available_pages() {
         }
     }
     #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[PMM] Available pages: %i", available);
+    kLog("[PMM] Available pages: %i", available);
     #endif
     return available;
 }

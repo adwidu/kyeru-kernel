@@ -43,6 +43,7 @@ void b_pmm_init(void* bitmap, size_t memSize, size_t baseAddr) {
 
 void b_pmm_alloc(size_t addr) {
     if(addr < _baseAddr) return;
+    addr = addr-_baseAddr;
 
     size_t byte = addr >> 12;
 
@@ -52,7 +53,9 @@ void b_pmm_alloc(size_t addr) {
     #if DEBUG_LEVEL >= 2
     b_sc_kprintf("[PMM] Allocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
     #endif
+    
     ((uint8_t*)_bitmap)[byte] |= (1 << bit);
+
     #if DEBUG_LEVEL >= 2
     b_sc_kprintf("[PMM] Resulting word: 0x%x = 0x%x",addr, ((uint8_t*)_bitmap)[byte]);
     #endif

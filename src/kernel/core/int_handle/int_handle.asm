@@ -1,6 +1,7 @@
 extern isr_hnd
 extern isr_except_hnd
 
+
 %macro _err_hnd 1
 global int_hnd_%1
 int_hnd_%1:
@@ -16,6 +17,9 @@ int_hnd_%1:
     push dword %1                    ; push the interrupt number
     jmp int_hnd_internal    ; jump to the common handler
 %endmacro
+
+
+section .text
 
 except_hnd_internal:               ; the common parts of the generic interrupt handler
     ; save the registers

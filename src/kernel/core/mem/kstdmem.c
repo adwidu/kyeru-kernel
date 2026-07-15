@@ -1,7 +1,6 @@
 #include <kernel/core/mem/kstdmem.h>
 #include <kernel/core/mm/vmm.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
-#include <kernel/boot/drivers/vga_text/vga_text.h>
+#include <kernel/drivers/abstract/kLogger/kLogger.h>
 
 
 
@@ -23,7 +22,7 @@ void kmemset(void* block, uint8_t value, size_t size) {
 
 void* kmalloc(size_t size) {
 	#if DEBUG_LEVEL >= 1
-    b_sc_kprintf("[KMALLOC] Allocating new block of size: %i", size);
+    kLog("[KMALLOC] Allocating new block of size 0x%x", size);
 	#endif
 	if(size == 0)
 		return 0x00;
@@ -31,18 +30,21 @@ void* kmalloc(size_t size) {
 		size = (size + PAGE_SIZE) & 0xFFFFF000;
 	}
 	size_t pages = size / PAGE_SIZE; 
-	#if DEBUG_LEVEL >= 1
-    b_sc_kprintf("[KMALLOC] block size: %i pages", pages);
-	#endif
+	if(size % PAGE_SIZE != 0)
+		pages++;
 
-	void* initAddr = vmm_alloc_many(pages, (size_t)KERNEL_VIRTUAL_START, PAGE_FLAGS_KERNEL);
 	#if DEBUG_LEVEL >= 1
-    b_sc_kprintf("[KMALLOC] Allocated! got 0x%x", initAddr);
+    kLog("[KMALLOC] Allocating %i pages!", pages);
+	#endif
+	void* initAddr = vmm_alloc_many(pages, (size_t)KERNEL_VIRTUAL_START, PAGE_FLAGS_KERNEL);
+
+	#if DEBUG_LEVEL >= 1
+    kLog("[KMALLOC] Allocated! at 0x%x", initAddr);
 	#endif
 
 	kmemset(initAddr, 0x00, pages*PAGE_SIZE);
 	#if DEBUG_LEVEL >= 1
-    b_sc_kprintf("[KMALLOC] Memory block ready!");
+    kLog("[KMALLOC] Memory block ready!");
 	#endif
 	return (void*)initAddr;
 }

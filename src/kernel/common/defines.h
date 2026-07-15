@@ -32,6 +32,9 @@ typedef struct uint64 {
 
 #define PAGE_SIZE   4096
 
+
+#define SCREEN_ADDRESS (uint8_t*)0x000B8000
+
 extern char KERNEL_PHYSICAL_START[];
 extern char KERNEL_PHYSICAL_END[];
 extern char KERNEL_VIRTUAL_START[];
@@ -44,10 +47,34 @@ extern char ALIGNED_KERNEL_VIRTUAL_END[];
 #ifdef DEBUG
 
 #define DEBUG_STOP for(int i = 0; i < DEBUGWAIT; i++);
-
+#define EMERGENCY_TEST(expr)      \
+do {                              \
+    __asm__ volatile ("nop");     \
+    __asm__ volatile ("nop");     \
+    __asm__ volatile ("nop");     \
+    __asm__ volatile ("nop");     \
+    __asm__ volatile ("nop");     \
+    __asm__ volatile ("nop");     \
+    __asm__ volatile ("nop");     \
+    __asm__ volatile ("nop");     \
+    kprintf("Testing expression!\n"); \
+    sc_poll_tty_buf();            \
+                                  \
+    expr;                         \
+                                  \
+    kprintf("Got it!\n");         \
+    sc_poll_tty_buf();            \
+                                  \
+    cli();                        \
+    halt_cpu();                   \
+                                  \
+    kprintf("Shouldn't be here!\n"); \
+    sc_poll_tty_buf();            \
+} while (0);
 #else
 
 #define DEBUG_STOP __asm__ volatile ("nop");
+#define EMERGENCY_TEST(expr) __asm__ volatile ("nop");
 
 #endif
 #endif

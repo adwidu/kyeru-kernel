@@ -69,7 +69,7 @@ void b_init(multiboot_info_t* _mbd, uint32_t _magic) {
     
     
     // test kMain
-    if(((uint32_t*)kMain)[0] == 0x83E58955) { // 0x55 0x89 0xE5 0x83 is the first 4 bytes of a standard function in x86.
+    if(((uint32_t*)kMain)[0] << 8 == 0xE5895500) { // 0x55 0x89 0xE5 0x83 is the first 4 bytes of a standard function in x86.
         b_sc_kprintf("Paging is enabled!, kMain is Valid");
         kMain((size_t)b_mmu_get_memsize(mbd), bitmap, b_pmm_get_base_addr());
     }

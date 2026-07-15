@@ -2,6 +2,7 @@
 #include <kernel/boot/core/mm/vmm.h>
 #include <kernel/core/mm/pmm.h>
 #include <kernel/boot/drivers/vga_text/vga_text.h>
+#include <kernel/drivers/abstract/kLogger/kLogger.h>
 
 
 #define page_dir ((size_t*)PAGE_DIRECTORY_VIRTUAL)
@@ -41,7 +42,7 @@ void vmm_map(size_t phys_addr, size_t virt_addr, size_t flags) {
 
 
     #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[VMM] Writing at: 0x%x", &page_table[pt_index]);
+    kLog("[VMM] Writing at: 0x%x", &page_table[pt_index]);
     #endif
     pmm_alloc(phys_addr);
 
@@ -65,7 +66,7 @@ void vmm_map_no_alloc(size_t phys_addr, size_t virt_addr, size_t flags) {
 
 
     #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[VMM] Writing at: 0x%x", &page_table[pt_index]);
+    kLog("[VMM] Writing at: 0x%x", &page_table[pt_index]);
     #endif
 
 }
@@ -88,7 +89,7 @@ void vmm_free(size_t virt_addr) {
 
 
     #if DEBUG_LEVEL >= 2
-    b_sc_kprintf("[VMM] Writing at: 0x%x", &page_table[pt_index]);
+    kLog("[VMM] Writing at: 0x%x", &page_table[pt_index]);
     #endif
     pmm_free(phys_addr);
 
@@ -151,7 +152,7 @@ void* vmm_alloc_many(size_t pageCount, size_t min_vAddr, size_t flags) {
     }
     size_t vPage = vmm_get_free(min_vAddr);
     #if DEBUG_LEVEL >= 1
-        b_sc_kprintf("[VMM] Allocating many! First attempt at 0x%x!", vPage);
+        kLog("[VMM] Allocating many! First attempt at 0x%x!", vPage);
     #endif
     bool foundBlock = false;
     while(!foundBlock) {
@@ -163,7 +164,7 @@ void* vmm_alloc_many(size_t pageCount, size_t min_vAddr, size_t flags) {
 
             if(vmm_is_free(vPage+(i*PAGE_SIZE)) == false) {
                 #if DEBUG_LEVEL >= 1
-                b_sc_kprintf("[VMM] Didnt work! Found allocated at 0x%x", vPage+(i*PAGE_SIZE));
+                kLog("[VMM] Didnt work! Found allocated at 0x%x", vPage+(i*PAGE_SIZE));
                 #endif
                 foundBlock = false;
                 vPage = vmm_get_free(vPage+(i*PAGE_SIZE));
@@ -180,8 +181,10 @@ void* vmm_alloc_many(size_t pageCount, size_t min_vAddr, size_t flags) {
 }
 
 
-void vmm_free_many(size_t pageCount, size_t vAddr) {
+void vmm_free_many(size_t vAddr, size_t pageCount) {
     bool interrupts = int_enabled();     
+    kLog("[VMM] Freeing many!! from 0x%x to 0x%x!", vAddr, vAddr+(pageCount*PAGE_SIZE));
+
     if(interrupts) 
         cli();
     
@@ -206,4 +209,23 @@ bool vmm_is_free(size_t vAddr) {
         return false;
     }
     return true;
+}
+
+void vmm_free_id_pages(void) {
+    kLog_head();
+    kLogger_put_string("[VMM] Freeing identity pages... ");
+
+    uint32_t index = (uint32_t)KERNEL_PHYSICAL_START;
+    while(true) {
+        vmm_free(index);
+        invlpg(index);
+        
+        index += 0x1000;
+
+        if(index != (((uint32_t)KERNEL_VIRTUAL_PHYSICAL_END + 0x1000) & 0xFFFFF000))
+            break;
+    }
+
+    kLogger_put_string("Done\n");
+    
 }

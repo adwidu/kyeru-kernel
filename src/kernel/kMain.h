@@ -3,4 +3,5 @@
 
 void kMain(size_t, void*, size_t);
 void kWorker_init();
+void dummy_task();
 #endif

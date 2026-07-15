@@ -1,4 +1,5 @@
 #include <kernel/cpuio.h>
+#include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/core/int_handle/int_handle.h>
@@ -16,12 +17,12 @@ void isr_init_call_hook_array()
 
 void isr_hook_call(uint8_t intNum, isr_handle_call call) {
     hooks[intNum] = call;
+    kLog("[ISS] Hooking interrupt %i to function at %x", intNum, call);
 }
 
 size_t isr_hnd(struct interrupt_data* data) {
 
     // pic ack
-
     if(data->int_no >= 0x20 && data->int_no < 0x30) {
         if(data->int_no >= 0x28) {
             outb(0xA0, 0x20); 
@@ -30,26 +31,25 @@ size_t isr_hnd(struct interrupt_data* data) {
         
     }
     size_t ret_val = 0;
-    if(hooks[data->int_no] != 0)
+    if(hooks[data->int_no] != 0) 
         ret_val = hooks[data->int_no](data);
-
-
+    
     return ret_val;
 }
 void isr_except_hnd(struct interrupt_data* data) {
-    sc_poll_tty_buf();    
 
-    for(uint32_t i = 0xFFFFFFFF; i>0; i--);
+    tty_log_kprintf(true);
     tty_handle_t* currentTTY = tty_get_current_handle();
     currentTTY->cursorX = 0;
     currentTTY->cursorY = 0;
     currentTTY->currentScreenColor = 0x4F; // Red background, white foreground
     kprintf("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x\n", data->err, data->int_no);
-    kprintf("REGISTERS:\nEAX:%x, EBX:%x, ECX:%x, EDX:%x\nESI:%x, EDI:%x, EBP:%x\nESP:%x, EIP:%x\n", data->eax, data->ebx, data->ecx, data->edx, data->esi, data->edi, data->ebp, data->esp_dummy, data->eip);
+    kprintf("REGISTERS:\nEAX:%x, EBX:%x, ECX:%x, EDX:%x\n", data->eax, data->ebx, data->ecx, data->edx);
+    kprintf("ESI:%x, EDI:%x, EBP:%x\n", data->esi, data->edi, data->ebp);
+    kprintf("ESP:%x, EIP:%x\n", data->esp_dummy, data->eip);
 
     kprintf("EIP CONTENTS: %x, %x, %x, %x\n", ((uint32_t*)data->eip)[0], ((uint32_t*)data->eip)[1], ((uint32_t*)data->eip)[2], ((uint32_t*)data->eip)[3]);
 
-    sc_poll_tty_buf();    
 
     __asm__ __volatile__ (
         "mov %%cr0, %%eax\n"
@@ -57,7 +57,6 @@ void isr_except_hnd(struct interrupt_data* data) {
         : "=r" (data->eax)
     );
     kprintf("CR0: %x, ", data->eax);
-    sc_poll_tty_buf();
 
 
     __asm__ __volatile__ (
@@ -72,7 +71,6 @@ void isr_except_hnd(struct interrupt_data* data) {
     if(taskName == 0x00000000)
         taskName = "[[UNKNOWN]]";
     kprintf("TASK: %s (%d) \n", taskName, taskID);
-    sc_poll_tty_buf();
     if(HANG_ON_EXCEPTION) {
         while(1);
     }
