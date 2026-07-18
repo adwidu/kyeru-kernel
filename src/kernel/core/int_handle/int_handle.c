@@ -65,7 +65,6 @@ void isr_except_hnd(struct interrupt_data* data) {
         : "=r" (data->eax)
     );
     kprintf("CR2: %x\n", data->eax);
-
     char* taskName = sched_get_current_task_id_name();
     int taskID = sched_get_current_task_id();
     if(taskName == 0x00000000)

@@ -21,6 +21,12 @@ typedef struct uint64 {
 
 #define size_t uint32_t
 
+#if size_t == uint32_t
+#define MAX_UINT 0xFFFFFFFF
+#elif size_t == uint64
+#define MAX_UINT 0xFFFFFFFFFFFFFFFF
+#endif
+
 #define PAGE_TABLE_VIRTUAL 0xFFC00000
 #define PAGE_DIRECTORY_VIRTUAL 0xFFFFF000
 
@@ -42,7 +48,7 @@ extern char KERNEL_VIRTUAL_END[];
 extern char KERNEL_VIRTUAL_PHYSICAL_START[];
 extern char KERNEL_VIRTUAL_PHYSICAL_END[];
 extern char ALIGNED_KERNEL_VIRTUAL_END[];
-
+extern char KERNEL_BBSS[];
 
 #ifdef DEBUG
 
@@ -57,19 +63,13 @@ do {                              \
     __asm__ volatile ("nop");     \
     __asm__ volatile ("nop");     \
     __asm__ volatile ("nop");     \
-    kprintf("Testing expression!\n"); \
-    sc_poll_tty_buf();            \
+    kLog("Testing expression!"); \
                                   \
     expr;                         \
                                   \
-    kprintf("Got it!\n");         \
-    sc_poll_tty_buf();            \
+    kLog("Got it!");         \
                                   \
-    cli();                        \
-    halt_cpu();                   \
                                   \
-    kprintf("Shouldn't be here!\n"); \
-    sc_poll_tty_buf();            \
 } while (0);
 #else
 

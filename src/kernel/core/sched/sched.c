@@ -1,6 +1,7 @@
 #include <kernel/boot/drivers/vga_text/vga_text.h>
 #include <kernel/core/sched/sched.h>
-#include <kernel/core/mem/kstdmem.h>
+#include <kernel/core/mm/kHeap/kHeap.h>
+#include <kernel/core/mm/memUtils/memUtils.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/drivers/direct/pit/pit.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
@@ -155,9 +156,9 @@ void sched_zombie_catcher() {
 
             if(proc->task->state == TASK_DEAD || proc->procName == "dummyTask") {
                 if(pendCleanProc != nullptr) {        
-                    kfree(pendCleanProc->task->stack, 0x1000);
-                    kfree((size_t)pendCleanProc->task, 0x1000);
-                    kfree((size_t)pendCleanProc, 0x1000);
+                    kfree(pendCleanProc->task->stack);
+                    kfree((size_t)pendCleanProc->task);
+                    kfree((size_t)pendCleanProc);
                     pendCleanProc = nullptr;
                 }
 
@@ -205,10 +206,12 @@ void sched_dump() {
 
     sched_process_t* iter = procListHead;
     while (iter && iter->task) {
-        kLog("[SCHEDULER DUMP] Task %d%s@ %x\n\tEIP = 0x%x\n\tProcName = \"%s\"\n\tEntry point = 0x%x\n\tNext = 0x%x\n\tPrev = 0x%x\n\tState = %s",
+        kLog("[SCHEDULER DUMP] Task %d%s@ 0x%x\n\tTASK = 0x%x\n\tStack = 0x%x\n\tEIP = 0x%x\n\tProcName = \"%s\"\n\tEntry point = 0x%x\n\tNext = 0x%x\n\tPrev = 0x%x\n\tState = %s",
             iter->task->taskID,
             (iter == currentProc ? " * ": " "),
             iter,
+            iter->task,
+            iter->task->stack,
             iter->task->frame->eip,
             iter->procName,
             iter->procEntryPoint,

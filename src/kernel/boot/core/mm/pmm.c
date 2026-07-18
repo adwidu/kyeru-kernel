@@ -23,14 +23,14 @@ void b_pmm_init(void* bitmap, size_t memSize, size_t baseAddr) {
 
     for(size_t i = (size_t)_bitmap; i < (size_t)_bitmap + _bitmapBytes; ) {
         if(i+4 > (size_t)_bitmap+_bitmapBytes) {
-            #if DEBUG_LEVEL >= 2
+            #if DEBUG_LEVEL >= 5
                 b_sc_kprintf("[PMM] Cleaning block: 0x%x", i);
             #endif
             b_memset((void*)i, 0x0, 4);
             i++;
         }
         else {
-            #if DEBUG_LEVEL >= 2
+            #if DEBUG_LEVEL >= 5
                 b_sc_kprintf("[PMM] Cleaning blocks: 0x%x - 0x%x", i, i+12);
             #endif
             b_memset((void*)i, 0x0, 12);
@@ -50,26 +50,19 @@ void b_pmm_alloc(size_t addr) {
     size_t bit = byte % 8;
     byte /= 8; 
 
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 5
     b_sc_kprintf("[PMM] Allocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
     #endif
     
     ((uint8_t*)_bitmap)[byte] |= (1 << bit);
 
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 5
     b_sc_kprintf("[PMM] Resulting word: 0x%x = 0x%x",addr, ((uint8_t*)_bitmap)[byte]);
     #endif
 
 }
 
 
-void b_pmm_dump() {
-    b_sc_kprintf("[PMM] bitmap:");
-    for(uint32_t i = 0; i < _bitmapBytes; i+=4) {
-        b_sc_kprintf("[PMM] %i: 0x%x 0x%x 0x%x 0x%x",i, ((uint32_t*)_bitmap)[i], ((uint32_t*)_bitmap)[i+1], ((uint32_t*)_bitmap)[i+2], ((uint32_t*)_bitmap)[i+3] );
-    }
-    
-}
 size_t b_pmm_get_base_addr() {
     return _baseAddr;
 }

@@ -54,6 +54,7 @@ void b_init(multiboot_info_t* _mbd, uint32_t _magic) {
     b_sc_kprintf("Booting %s", OSNAME);
     b_sc_kprintf("Version: %s", OSVERSION);
     b_sc_kprintf("Debug busywait: 0x%x", DEBUGWAIT);
+    b_sc_kprintf("Debug level: %d", DEBUG_LEVEL);
     
     b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", memSize, memSize/1024, memSize/1048576);
     if(memSize < 16*1024) {

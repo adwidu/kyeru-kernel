@@ -12,9 +12,10 @@ ISOdir=iso
 VMName=testOS
 
 DEBUG=1
-DEBUG_LEVEL=0
+DEBUG_LEVEL=2
 DEBUG_WAIT=0xFFFFFFFF
 
+HANG_ON_EXCEPTION=1
 
 
 DATE=$(date +%Y-%m-%d)
@@ -54,7 +55,9 @@ CFlags=(-c
 if [[ $DEBUG -ge 1 ]] ; then
     CFlags+=(-DDEBUG)
 fi
-
+if [[ $HANG_ON_EXCEPTION -ge 1 ]] ; then
+    CFlags+=(-DHANG_ON_EXCEPTION)
+fi
 # Targets array
 targets=(
     "run"

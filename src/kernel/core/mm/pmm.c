@@ -30,7 +30,7 @@ void pmm_free(size_t addr) {
     byte /= 8; 
     
     bitmap[byte] &= ~(1 << bit);
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 3
     kLog("[PMM] Deallocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
     kLog("[PMM] Resulting word: 0x%x = 0x%x",addr, ((uint8_t*)bitmap)[byte]);
     #endif
@@ -39,12 +39,12 @@ void pmm_free(size_t addr) {
 void pmm_alloc(size_t addr) {
 
     if(addr < baseAddr) return;
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 3
     b_sc_kprintf("[PMM] Allocating: 0x%x", addr);
     #endif
     
     addr = addr-baseAddr;
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 3
     b_sc_kprintf("[PMM] After debase: 0x%x", addr);
     #endif
 
@@ -53,7 +53,7 @@ void pmm_alloc(size_t addr) {
     size_t bit = byte % 8;
     byte /= 8; 
 
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 4
     kLog("[PMM] Bitmap at: 0x%x", bitmap);
     kLog("[PMM] Allocating: Addr: 0x%x B: %d, b: %d", addr, byte, bit);
     kLog("[PMM] Allocating: AT: 0x%x", ((uint8_t*)bitmap) + byte);
@@ -61,7 +61,7 @@ void pmm_alloc(size_t addr) {
 
     ((uint8_t*)bitmap)[byte] |= (1 << bit);
 
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 3
     kLog("[PMM] Resulting word: 0x%x = 0x%x",addr, ((uint8_t*)bitmap)[byte]);
     #endif
 
@@ -91,7 +91,7 @@ size_t pmm_get_free(size_t startPoint) {
 }
 size_t pmm_available_pages() {
     size_t available = 0;
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 3
     kLog("[PMM] Trying to see available pages");
     #endif
     for(size_t i = 0; i < bitmapBytes; i++) {
@@ -102,18 +102,20 @@ size_t pmm_available_pages() {
             }
         }
     }
-    #if DEBUG_LEVEL >= 2
+    #if DEBUG_LEVEL >= 3
     kLog("[PMM] Available pages: %i", available);
     #endif
     return available;
 }
 
 
-
 void pmm_update_from_vmm() {
     size_t* page_tab = ((size_t*)PAGE_TABLE_VIRTUAL);
     for(int i = 0; i<1024*1024; i++) {
-        if(page_tab[i] & PAGE_PRESENT)
+        if(page_tab[i] & PAGE_PRESENT) {
+        
             pmm_alloc(page_tab[i] & 0xFFFFF000);
+        }
+
     }
 }

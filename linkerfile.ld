@@ -68,6 +68,8 @@ SECTIONS {
         ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.data)
         ./build/kernel/boot/drivers/mem/kstdmem.c.o(.data)
     }
+    . = ALIGN(0x1000);
+    PROVIDE(KERNEL_BBSS = . );
     
     .b_bss : {
         ./build/kernel/boot/grub/grub_entry.asm.o(.bss)

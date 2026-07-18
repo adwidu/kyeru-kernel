@@ -5,7 +5,8 @@
 
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 
-#include <kernel/core/mem/kstdmem.h>
+#include <kernel/core/mm/kHeap/kHeap.h>
+#include <kernel/core/mm/memUtils/memUtils.h>
 #include <kernel/cpuio.h>
 
 #define MAX_COLUMNS 80
@@ -84,7 +85,7 @@ void tty_release_handle(tty_handle_t* ttyCurrentHnd) {
     }
     for(size_t i = (size_t)ttyCurrentHnd & 0xFFFFF000; i < ((size_t)ttyCurrentHnd + 0x1000) & 0xFFFFF000; i++) {
         if(((uint8_t*)ttyCurrentHnd)[i] != 0x00) return;
-        kfree((size_t)ttyCurrentHnd,1);
+        kfree((size_t)ttyCurrentHnd);
 
     }
 

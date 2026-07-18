@@ -1,5 +1,6 @@
 #include <kernel/drivers/direct/com0/com0.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
+#ifdef DEBUG
 
 char* loggerName;
 
@@ -11,12 +12,12 @@ void kLogger_set_logger(char* logger) {
     loggerName = logger;
 }
 void kLogger_put_char(char c){
-
     com0_send(c);
 }
 
 
 void kLog(char* buffer, ...) {
+
     bool ints = int_enabled();
     cli();
 
@@ -127,6 +128,7 @@ void kLog(char* buffer, ...) {
         sti();
 }
 void kLogger_put_string(char* string) {
+
     while(string[0] != 0x00) {
         com0_send(string[0]);
         string++;
@@ -147,6 +149,13 @@ void kLog_head(void) {
     }    
     com0_send(']');
     com0_send(' ');
-
 }
+#else
+void kLogger_init() {return;}
+void kLogger_set_logger(char*) {return;}
+void kLogger_put_char(char) {return;}
+void kLogger_put_string(char*) {return;}
 
+void kLog(char*, ...) {return;}
+void kLog_head() {return;}
+#endif
