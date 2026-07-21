@@ -37,6 +37,7 @@ void sched_init() {
 }
 
 void sched_add_proc(void* procEntryPoint, char* procName) {
+    bool ints = int_enabled();
     cli();
 
     sched_process_t* newProc = kmalloc(sizeof(sched_process_t));
@@ -59,7 +60,8 @@ void sched_add_proc(void* procEntryPoint, char* procName) {
 
     }
     sched_create_task(newProc);
-
+    if(ints)
+        sti();
 }
 
 size_t sched_hook(void* irqDat) {

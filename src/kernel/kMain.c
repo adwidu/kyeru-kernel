@@ -15,7 +15,9 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 
-#include <kernel/drivers/direct/com0/com0.h>
+#include <kernel/drivers/abstract/kDevice/kDevice.h>
+
+#include <kernel/drivers/direct/ps2/ps2.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/drivers/direct/sysclock/sysclock.h>
 
@@ -51,6 +53,7 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
     b_sc_kprintf("--------STARTING INIT PHASE 2--------");
 
     kLog("Started kLogger");
+    kDevice_init();
 
     tty = tty_get_new_handle();
     sysclock_init();
@@ -89,29 +92,28 @@ void kWorker_init() {
     tty->currentScreenColor = SCR_C_BLACK << 8 | SCR_C_BWHITE;
     tty_clear(tty);
     kLogger_set_logger("KERNEL [KWORKER0] (INIT3)");
-    kLog("in kWorker0!!");
     kprintf("Welcome to %s!\n", OSNAME);
     kprintf("Loading version: %s\n", OSVERSION);
     kprintf("Build Date: %s\n", OSBUILDDATE);
+
     vmm_free_id_pages();
     
-    
-    kprintf("Scheduler....\n");
-    kprintf("Trying first tests....\n");
-    sched_add_proc(&test_task_1, "TEST0");
-    sched_add_proc(&test_task_2, "TEST1");
-    sched_add_proc(&test_task_3, "TEST2");
-    sched_add_proc(&test_task_4, "TEST3");
-    sched_add_proc(&test_task_5, "TEST4");
-    sched_add_proc(&test_task_6, "TEST5");
-    sched_add_proc(&test_task_7, "TEST6");
-    sched_add_proc(&test_task_8, "TEST7");
-    sched_add_proc(&test_task_9, "TEST8");
+    kprintf("Initializing kDevices\n");
 
-    sched_dump();
+    kprintf("Registering PS2 driver\n");
+    kDevice_t* ps2KDevice = kmalloc(sizeof(kDevice_t));
+    ps2KDevice->name = "PS/2 Controller";
+    ps2KDevice->type = KDEVICE_TYPE_PS2_CONTROLLER;
+    ps2KDevice->init = &ps2_init;
+    kDevice_register(ps2KDevice);
     tty_log_kprintf(0);
+    kprintf("Adding echo process\n");
+    
+    sched_add_proc(&test_task_1, "ECHOTEST");
+    sched_dump();
     sti();
 
+    while(1) {halt_cpu();}
 
 }
 void dummy_task() {

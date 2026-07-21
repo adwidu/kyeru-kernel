@@ -29,6 +29,7 @@ size_t isr_hnd(struct interrupt_data* data) {
         }
         outb(0x20, 0x20);
         
+
     }
     size_t ret_val = 0;
     if(hooks[data->int_no] != 0) 

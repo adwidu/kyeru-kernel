@@ -68,9 +68,9 @@ size_t kHeap_verify_new_pages(size_t size) {
 
 	uint32_t newLastOffset = (lastOffset + kHeap_convert_size(size) + sizeof(heapBlock_t));
 	uint32_t newLastPage = newLastOffset / PAGE_SIZE;
-
-	kLog("[KHEAP] lastOffset = 0x%x, lastPage = 0x%x, newLastOffset = 0x%x, newLastPage = 0x%x",lastOffset, lastPage, newLastOffset, newLastPage);
-
+	#if DEBUG_LEVEL >= 2
+		kLog("[KHEAP] lastOffset = 0x%x, lastPage = 0x%x, newLastOffset = 0x%x, newLastPage = 0x%x",lastOffset, lastPage, newLastOffset, newLastPage);
+	#endif
 	return newLastPage - lastPage;
 }
 

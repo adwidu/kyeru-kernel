@@ -1,50 +1,19 @@
 #include <testTasks/tasks.h>
 #include <kernel/core/sched/sched.h>
 #include <kernel/drivers/abstract/tty/tty.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/drivers/abstract/kDevice/kDevice.h>
 #include <kernel/drivers/direct/sysclock/sysclock.h>
 void test_task_1() {
-    for(int i = 20; i > 0; i--) {
-        kprintf("A"); 
-    }
-}
-void test_task_2() {
-    for(int i = 10; i > 0; i--) {
-        kprintf("B");
-    }
-}
-void test_task_3() {
-    for(int i = 50; i > 0; i--) {
-        kprintf("C");
-    }
-}
-void test_task_4() {
-    for(int i = 30; i > 0; i--) {
-        kprintf("D");
-    }
-}
-void test_task_5() {
-    for(int i = 100; i > 0; i--) {
-        kprintf("E");
-    }
-}
-void test_task_6() {
-    for(int i = 5; i > 0; i--) {
-        kprintf("F");
-    }
-}
-void test_task_7() {
-    for(int i = 24; i > 0; i--) {
-        kprintf("G");
-    }
-}
-void test_task_8() {
-    for(int i = 7; i > 0; i--) {
-        kprintf("H");
-    }
-}
-void test_task_9() {
-    for(int i = 100; i > 0; i--) {
-        kprintf("I");
+
+    uint8_t buf[256];
+    kDevice_t* keyboard = kDevice_open_type(KDEVICE_TYPE_KEYBOARD);
+    while(true) {
+        
+        size_t iLim = kDevice_read(keyboard,buf);
+        cli();
+        for(uint16_t i = 0; i < iLim; i++)
+            kprintf("%d\n", buf[i++]); 
+        sti();
+        
     }
 }
