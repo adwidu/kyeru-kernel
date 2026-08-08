@@ -32,7 +32,7 @@ bool ps2kbd_init(void*) {
 
 size_t ps2kbd_read(void* device, void* buf) {
     size_t t = keyBufIndex;
-    if(t <= 3) return 0;
+    if(t <= 3) return 0; 
     kmemcpy(buf, keyBuf, keyBufIndex);
     kmemset(keyBuf, 0x00, 0xFF);
     kmemset(buf, 0x00, 0xFF);
