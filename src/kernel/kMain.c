@@ -11,6 +11,11 @@
 #include <kernel/core/mm/kHeap/kHeap.h>
 #include <kernel/core/mm/memUtils/memUtils.h>
 #include <kernel/core/sched/sched.h>
+#include <kernel/core/syscall/syscall.h>
+
+#include <kernel/core/file/file.h>
+
+#include <kernel/core/sched/process/process.h>
 
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
@@ -57,32 +62,30 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
 
     tty = tty_get_new_handle();
     sysclock_init();
-
     kprintf("Created new TTY handle and initialized sysclock\n");
     kprintf("TTY handle bounds: 0x%x - 0x%x\n", tty, (size_t)tty+sizeof(tty_handle_t) );
 
     sched_init();
     kprintf("Initialized scheduler\n");
 
-    sched_add_proc(&dummy_task, "dummyTask");    
+    sched_add_proc(process_create(&dummy_task, "dummyProc"));    
 
 
-    sched_add_proc(&sched_zombie_catcher, "zombieCatcher");    
+    sched_add_proc(process_create(&sched_zombie_catcher, "zombieCatcher"));    
     kprintf("Created zombieCatcher\n");
 
-    sched_add_proc(&kWorker_init, "kWorker_0INIT");
+    sched_add_proc(process_create(&kWorker_init, "kWorker_0INIT"));
     kprintf("Created kWorker0\n");
 
 
-    kprintf("Dumping scheduler:");
-    sched_dump();
 
 
-    kprintf("Added init processes, handing off to scheduler...");
+    kprintf("Added init processes, handing off to scheduler...\n");
 
     sti();
     
     while(1) {
+
         halt_cpu();
     }
 }
@@ -101,19 +104,26 @@ void kWorker_init() {
     kprintf("Initializing kDevices\n");
 
     kprintf("Registering PS2 driver\n");
+    
     kDevice_t* ps2KDevice = kmalloc(sizeof(kDevice_t));
+    
     ps2KDevice->name = "PS/2 Controller";
     ps2KDevice->type = KDEVICE_TYPE_PS2_CONTROLLER;
     ps2KDevice->init = &ps2_init;
+
     kDevice_register(ps2KDevice);
     tty_log_kprintf(0);
+    syscall_init();
     kprintf("Adding echo process\n");
     
-    sched_add_proc(&test_task_1, "ECHOTEST");
-    sched_dump();
-    sti();
+    process_t* echotest = process_create(&test_task_1, "ECHOTEST");
 
-    while(1) {halt_cpu();}
+    sched_add_proc(echotest);
+    sti();
+    while(1) {
+        ((file_t*)(echotest->task->fds[0]))->fileOps.write(echotest->task->fds[0], 14, "Hello world!\n");
+    }
+
 
 }
 void dummy_task() {

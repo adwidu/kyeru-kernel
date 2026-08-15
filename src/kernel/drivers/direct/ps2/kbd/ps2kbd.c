@@ -13,7 +13,7 @@
 #define PS2_RESET_DEVICE 0xFF
 
 uint8_t keyBuf[256];
-uint8_t keyBufIndex = 0x00;
+uint8_t keyBufIndex = 0x00, keyBufTop = 0x00;
 bool ps2kbd_init(void*) {
 
     ps2_dat_write(PS2_RESET_DEVICE);
@@ -31,21 +31,20 @@ bool ps2kbd_init(void*) {
 }
 
 size_t ps2kbd_read(void* device, void* buf) {
-    size_t t = keyBufIndex;
-    if(t <= 3) return 0; 
-    kmemcpy(buf, keyBuf, keyBufIndex);
-    kmemset(keyBuf, 0x00, 0xFF);
-    kmemset(buf, 0x00, 0xFF);
-    keyBufIndex = 0;
+    uint8_t size = keyBufIndex - keyBufTop;
+    uint8_t* out = buf;
 
-        
-    return t;
+    for (uint8_t i = 0; i < size; i++) {
+        out[i] = keyBuf[keyBufTop + i];
+    }
 
+    keyBufTop = keyBufIndex;
+
+    return size;
 }
 
 size_t ps2kbd_hook(void*) {
     
-    kLog("[PS/2] INTERRUPT (Buffer=%d)",keyBufIndex);
     keyBuf[keyBufIndex++] = ps2_dat_read();
     return 0;
 }

@@ -177,7 +177,7 @@ _err_hnd 124
 _err_hnd 125
 _err_hnd 126
 _err_hnd 127
-_err_hnd 128
+_int_hnd 128
 _err_hnd 129
 _err_hnd 130
 _err_hnd 131

@@ -91,8 +91,24 @@ void tty_release_handle(tty_handle_t* ttyCurrentHnd) {
 
 }
 void tty_print_char(tty_handle_t* handle, char c) {
-    handle->buf[(handle->cursorY*MAX_COLUMNS)+handle->cursorX] = handle->currentScreenColor<<8 | c;
-        handle->cursorX++;
+    switch (c) {
+        case '\n':
+            handle->cursorX=0;
+            handle->cursorY++;
+        break;
+        case '\b':
+            handle->cursorX--;
+        break;
+        
+        case '\t':
+            handle->cursorX+=2;
+        break;
+
+        default:
+            handle->buf[(handle->cursorY*MAX_COLUMNS)+handle->cursorX] = handle->currentScreenColor<<8 | c;
+            handle->cursorX++;
+        break;
+    }
     if(kLogTTY)
         kLogger_put_char(c);
     if((handle->cursorX >= MAX_COLUMNS)) {
