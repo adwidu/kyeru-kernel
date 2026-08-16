@@ -2,7 +2,7 @@
 #include <kernel/core/sched/sched.h>
 
 #include <kernel/core/mm/kHeap/kHeap.h>
-#include <kernel/core/mm/memUtils/memUtils.h>
+#include <lib/string.h>
 
 #include <kernel/core/int_handle/int_handle.h>
 
@@ -14,11 +14,6 @@
 #define defaultEFlags 0x00200246
 #define defaultCS 0x00000008
 size_t procLastID = 0;
-
-static const file_ops_t stdioFileOps = { 
-    .read = &stdio_read,
-    .write = &stdio_write
-};
 
 void *process_create(void *procEntry, char *procName)
 {
@@ -38,14 +33,13 @@ void process_add_task(process_t *proc)
     proc->task = kmalloc(sizeof(process_task_t));
 
     proc->task->stack = (size_t)kmalloc(PAGE_SIZE);
-    process_create_stdio(proc);
     
-    kmemset(&proc->task->frame, 0x00, sizeof(proc->task->frame));
+    memset(&proc->task->frame, 0x00, sizeof(proc->task->frame));
     size_t stack_top = proc->task->stack + PAGE_SIZE;
 
     struct interrupt_data *frame = (struct interrupt_data *)(stack_top - sizeof(struct interrupt_data));
 
-    kmemset(frame, 0, sizeof(*frame));
+    memset(frame, 0, sizeof(*frame));
 
     frame->eip = (size_t)&process_task_trampoline;
     frame->cs = defaultCS;
@@ -77,22 +71,6 @@ void process_task_trampoline()
     {
         halt_cpu()
     };
-}
-void* process_create_stdio(process_t* proc) {
-    file_t* stdin = file_create(FILE_OPMODE_R, stdioFileOps);
-    stdin->openBy = proc->task->taskID;
-    
-
-    file_t* stdout = file_create(FILE_OPMODE_W, stdioFileOps);
-    stdout->openBy = proc->task->taskID;
-
-    file_t* stderr = file_create(FILE_OPMODE_W, stdioFileOps);
-    stderr->openBy = proc->task->taskID;
-    
-    proc->task->fds[0] = stdin;
-    proc->task->fds[1] = stdout;
-    proc->task->fds[2] = stderr;
-
 }
 
 int stdio_read(void *f, size_t count, uint8_t *buffer)

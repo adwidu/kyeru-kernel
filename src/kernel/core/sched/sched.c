@@ -2,13 +2,12 @@
 #include <kernel/core/sched/process/process.h>
 
 #include <kernel/core/mm/kHeap/kHeap.h>
-#include <kernel/core/mm/memUtils/memUtils.h>
+#include <lib/string.h>
 
 #include <kernel/core/int_handle/int_handle.h>
 
 #include <kernel/drivers/direct/pit/pit.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
-#include <kernel/drivers/abstract/tty/tty.h>
 
 
 
@@ -76,10 +75,6 @@ size_t sched_hook(void* irqDat) {
 }
 
 void sched_no_tasks_left_error() {
-    ((tty_handle_t*)tty_get_current_handle())->cursorX = 0;
-    ((tty_handle_t*)tty_get_current_handle())->cursorY = 24;
-    ((tty_handle_t*)tty_get_current_handle())->currentScreenColor = 0x4F;
-    kprintf("No tasks or all idle, halting system");
     kLog("No tasks or all idle, halting system");
     cli();
     halt_cpu();

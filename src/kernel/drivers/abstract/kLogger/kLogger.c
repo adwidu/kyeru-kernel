@@ -121,8 +121,8 @@ void kLog(char* buffer, ...) {
             }
         }
     }
-    if(buffer[i-1] != '\n')
         kLogger_put_char('\n');    
+
     __builtin_va_end(args);
     if(ints)
         sti();

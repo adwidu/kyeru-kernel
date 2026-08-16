@@ -9,7 +9,7 @@
 // Driver/Core includes
 #include <kernel/core/mm/vmm.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
-#include <kernel/core/mm/memUtils/memUtils.h>
+#include <lib/string.h>
 #include <kernel/core/sched/sched.h>
 #include <kernel/core/syscall/syscall.h>
 
@@ -30,7 +30,6 @@
 #include <kernel/boot/grub/multiboot.h>
 
 #include <testTasks/tasks.h>
-tty_handle_t* tty;
 void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
     cli();
 
@@ -54,33 +53,31 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
 
     kLogger_init();
     kLogger_set_logger("KERNEL (INIT2)");
-    tty_log_kprintf(1);
     b_sc_kprintf("--------STARTING INIT PHASE 2--------");
 
     kLog("Started kLogger");
     kDevice_init();
 
-    tty = tty_get_new_handle();
     sysclock_init();
-    kprintf("Created new TTY handle and initialized sysclock\n");
-    kprintf("TTY handle bounds: 0x%x - 0x%x\n", tty, (size_t)tty+sizeof(tty_handle_t) );
+    kLog("Initialized sysclock\n");
 
     sched_init();
-    kprintf("Initialized scheduler\n");
+    kLog("Initialized scheduler\n");
 
     sched_add_proc(process_create(&dummy_task, "dummyProc"));    
 
 
     sched_add_proc(process_create(&sched_zombie_catcher, "zombieCatcher"));    
-    kprintf("Created zombieCatcher\n");
+    kLog("Created zombieCatcher\n");
+    
+    sched_add_proc(process_create(&kWorker_init, "kWorker0_INIT"));
+    
+    kLog("Created kWorker0\n");
 
-    sched_add_proc(process_create(&kWorker_init, "kWorker_0INIT"));
-    kprintf("Created kWorker0\n");
 
 
 
-
-    kprintf("Added init processes, handing off to scheduler...\n");
+    kLog("Added init processes, handing off to scheduler...\n");
 
     sti();
     
@@ -92,36 +89,53 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
 
 void kWorker_init() {
     cli();
-    tty->currentScreenColor = SCR_C_BLACK << 8 | SCR_C_BWHITE;
-    tty_clear(tty);
     kLogger_set_logger("KERNEL [KWORKER0] (INIT3)");
-    kprintf("Welcome to %s!\n", OSNAME);
-    kprintf("Loading version: %s\n", OSVERSION);
-    kprintf("Build Date: %s\n", OSBUILDDATE);
+    kLog("Welcome to %s!\n", OSNAME);
+    kLog("Loading version: %s\n", OSVERSION);
+    kLog("Build Date: %s\n", OSBUILDDATE);
 
     vmm_free_id_pages();
     
-    kprintf("Initializing kDevices\n");
+    kLog("Initializing kDevices\n");
 
-    kprintf("Registering PS2 driver\n");
+    kLog("Registering PS2 driver\n");
     
     kDevice_t* ps2KDevice = kmalloc(sizeof(kDevice_t));
     
     ps2KDevice->name = "PS/2 Controller";
     ps2KDevice->type = KDEVICE_TYPE_PS2_CONTROLLER;
     ps2KDevice->init = &ps2_init;
-
     kDevice_register(ps2KDevice);
-    tty_log_kprintf(0);
+
     syscall_init();
-    kprintf("Adding echo process\n");
+    kLog("Creating framebuffer console\n");
+    kDevice_t* vgaFrameBuffer = kmalloc(sizeof(kDevice_t));
+    vgaFrameBuffer->name = "Console Screen";
+    vgaFrameBuffer->type = KDEVICE_TYPE_TTY;
+    vgaFrameBuffer->init = &vga_init;
+    vgaFrameBuffer->write = &vga_write;
+    vgaFrameBuffer->read = &vga_read;
+    vgaFrameBuffer->control = &vga_control;
+    kDevice_register(vgaFrameBuffer);
+    
+    kLog("Creating tty\n");
+    kDevice_t* tty = kmalloc(sizeof(kDevice_t));
+    tty->name = "TTY";
+    tty->type = KDEVICE_TYPE_TTY;
+    tty->init = &tty_init;
+    kDevice_register(tty);
+
+    tty_set_backend(tty,vgaFrameBuffer);
+
+    kLog("Adding echo process\n");
     
     process_t* echotest = process_create(&test_task_1, "ECHOTEST");
-
+    tty_hook_stdio(tty, echotest);
+    
     sched_add_proc(echotest);
     sti();
     while(1) {
-        ((file_t*)(echotest->task->fds[0]))->fileOps.write(echotest->task->fds[0], 14, "Hello world!\n");
+        halt_cpu();
     }
 
 

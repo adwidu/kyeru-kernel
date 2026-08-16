@@ -36,6 +36,12 @@ kDevice_t* kDevice_open_type(size_t type) {
         iter=iter->next;
     }
 }
-size_t kDevice_read(kDevice_t* device, void* b) {
-    return device->read(device,b);
+size_t kDevice_read(kDevice_t* device, void* b, size_t size) {
+    return device->read(device,b, size);
+}
+size_t kDevice_write(kDevice_t* device, void* b, size_t size) {
+    return device->write(device,b, size);
+}
+size_t kDevice_control(kDevice_t* device, size_t op, void* args) {
+    return device->control(device,op, args);
 }

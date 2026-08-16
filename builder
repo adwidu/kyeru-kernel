@@ -71,6 +71,7 @@ targets=(
     "srctree"
     "buildtree"
     "verifyDependencies"
+    "initialize"
 )
 
 dependencies=(
@@ -189,7 +190,11 @@ function link {
     done
     ld -T linkerfile.ld -melf_i386 -o ${ISOdir}/boot/kernel.elf     ${obj_files[@]}
 }
-
+function initialize {
+    
+    mkdir -p ${SymDir}/sections
+    mkdir -p ${BuildDir}
+}
 function disassembly {
 
     echo "Making disassembly files"
@@ -229,6 +234,8 @@ function buildtree {
     find ${BuildDir} -type f -not -path '*/\.*' | sed 's/^\.\/build\///g' | sort
 }
 function compile {
+
+
     echo "Building:"
     echo "        DEBUG = ${DEBUG}"
     echo "        DEBUG LEVEL = ${DEBUG_LEVEL}"
@@ -247,7 +254,7 @@ function compile {
     run
     
 }
-
+initialize
 
 if [ $# -eq 0 ]; then
     if [[ "${DATE}" != "$(cat build/.options)" ]]; then

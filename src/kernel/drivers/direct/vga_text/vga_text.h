@@ -1,7 +1,11 @@
 #ifndef VGA_TEXT_H
 #define VGA_TEXT_H
 
-void sc_set_cursor_pos(int x, int y);
-bool sc_request_show_tty(void* handle);
-void sc_poll_tty_buf();
+bool vga_init(void*);
+size_t vga_read(void*, void*, size_t);
+size_t vga_write(void*, const void*, size_t);
+size_t vga_control(void*, size_t, void*);
+void vga_set_cursor(void*, size_t x, size_t y);
+void vga_sync_terminal(void*,void*);
+
 #endif

@@ -3,7 +3,7 @@
 #include <kernel/core/mm/pmm.h>
 #include <kernel/boot/drivers/vga_text/vga_text.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
-#include <kernel/core/mm/memUtils/memUtils.h>
+#include <lib/string.h>
 
 
 #define page_dir ((size_t*)PAGE_DIRECTORY_VIRTUAL)
@@ -244,7 +244,7 @@ void vmm_free_id_pages(void) {
     while(true) {
 
         if(index < (size_t)KERNEL_BBSS) {
-            kmemset((void*)index, 0x00, 0x1000);
+            memset((void*)index, 0x00, 0x1000);
             vmm_free_no_dealloc(index);
         }
 

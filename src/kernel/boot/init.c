@@ -57,8 +57,9 @@ void b_init(multiboot_info_t* _mbd, uint32_t _magic) {
     b_sc_kprintf("Debug level: %d", DEBUG_LEVEL);
     
     b_sc_kprintf("Available system memory: %i Bytes (%iKiB, %iMiB)", memSize, memSize/1024, memSize/1048576);
-    if(memSize < 16*1024) {
-        b_sc_kprintf("Not enough memory to boot AdwiduOS! This machine will not do it :(");
+    if(memSize < 30*1048576) {
+        b_sc_kprintf("Not enough memory to boot AdwiduOS!");
+        b_sc_kprintf("This machine will not do it :(");
         while(1);
     }
 

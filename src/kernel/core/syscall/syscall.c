@@ -16,11 +16,18 @@ size_t syscall_hook(void* data) {
     switch(intData->eax)
     {
         case SYS_WRITE:
-            break;
-        case SYS_READ:
             int fd = intData->ebx;
             uint8_t* buffer = (uint8_t*)intData->ecx;
             size_t size = intData->edx;
+            
+            int write = file_write(((process_t*)sched_get_current_proc())->task->fds[fd], buffer, size);
+            intData->eax = write;
+
+            break;
+        case SYS_READ:
+            fd = intData->ebx;
+            buffer = (uint8_t*)intData->ecx;
+            size = intData->edx;
             
             int read = file_read(((process_t*)sched_get_current_proc())->task->fds[fd], buffer, size);
 

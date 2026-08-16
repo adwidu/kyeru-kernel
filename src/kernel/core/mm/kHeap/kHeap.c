@@ -1,7 +1,7 @@
 #include <kernel/core/mm/vmm.h>
 
 #include <kernel/core/mm/kHeap/kHeap.h>
-#include <kernel/core/mm/memUtils/memUtils.h>
+#include <lib/string.h>
 
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/boot/drivers/vga_text/vga_text.h>
@@ -139,7 +139,7 @@ void* kmalloc(size_t size) {
 	kLog("[KMALLOC] Next memory block at 0x%x", (size_t)iter->next);
 	#endif
 
-	kmemset((void*)((size_t)iter + sizeof(heapBlock_t)), 0x00, size);
+	memset((void*)((size_t)iter + sizeof(heapBlock_t)), 0x00, size);
 	#if DEBUG_LEVEL >= 2
     kLog("[KMALLOC] Memory block ready!");
 	#endif

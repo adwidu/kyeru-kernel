@@ -1,6 +1,5 @@
 #include <kernel/cpuio.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
-#include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/direct/vga_text/vga_text.h>
 #include <kernel/core/int_handle/int_handle.h>
 #include <kernel/core/sched/sched.h>
@@ -39,17 +38,13 @@ size_t isr_hnd(struct interrupt_data* data) {
 }
 void isr_except_hnd(struct interrupt_data* data) {
 
-    tty_log_kprintf(true);
-    tty_handle_t* currentTTY = tty_get_current_handle();
-    currentTTY->cursorX = 0;
-    currentTTY->cursorY = 0;
-    currentTTY->currentScreenColor = 0x4F; // Red background, white foreground
-    kprintf("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x\n", data->err, data->int_no);
-    kprintf("REGISTERS:\nEAX:%x, EBX:%x, ECX:%x, EDX:%x\n", data->eax, data->ebx, data->ecx, data->edx);
-    kprintf("ESI:%x, EDI:%x, EBP:%x\n", data->esi, data->edi, data->ebp);
-    kprintf("ESP:%x, EIP:%x\n", data->esp_dummy, data->eip);
+ 
+    kLog("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x\n", data->err, data->int_no);
+    kLog("REGISTERS:\nEAX:%x, EBX:%x, ECX:%x, EDX:%x\n", data->eax, data->ebx, data->ecx, data->edx);
+    kLog("ESI:%x, EDI:%x, EBP:%x\n", data->esi, data->edi, data->ebp);
+    kLog("ESP:%x, EIP:%x\n", data->esp_dummy, data->eip);
 
-    kprintf("EIP CONTENTS: %x, %x, %x, %x\n", ((uint32_t*)data->eip)[0], ((uint32_t*)data->eip)[1], ((uint32_t*)data->eip)[2], ((uint32_t*)data->eip)[3]);
+    kLog("EIP CONTENTS: %x, %x, %x, %x\n", ((uint32_t*)data->eip)[0], ((uint32_t*)data->eip)[1], ((uint32_t*)data->eip)[2], ((uint32_t*)data->eip)[3]);
 
 
     __asm__ __volatile__ (
@@ -57,7 +52,7 @@ void isr_except_hnd(struct interrupt_data* data) {
         "mov %%eax, %0\n"
         : "=r" (data->eax)
     );
-    kprintf("CR0: %x, ", data->eax);
+    kLog("CR0: %x, ", data->eax);
 
 
     __asm__ __volatile__ (
@@ -65,12 +60,12 @@ void isr_except_hnd(struct interrupt_data* data) {
         "mov %%eax, %0\n"
         : "=r" (data->eax)
     );
-    kprintf("CR2: %x\n", data->eax);
+    kLog("CR2: %x\n", data->eax);
     char* taskName = sched_get_current_task_id_name();
     int taskID = sched_get_current_task_id();
     if(taskName == 0x00000000)
         taskName = "[[UNKNOWN]]";
-    kprintf("TASK: %s (%d) \n", taskName, taskID);
+    kLog("TASK: %s (%d) \n", taskName, taskID);
     if(HANG_ON_EXCEPTION) {
         while(1);
     }

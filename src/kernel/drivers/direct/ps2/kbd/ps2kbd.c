@@ -1,5 +1,5 @@
 
-#include <kernel/core/mm/memUtils/memUtils.h>
+#include <lib/string.h>
 
 #include <kernel/core/int_handle/int_handle.h>
 
@@ -30,11 +30,11 @@ bool ps2kbd_init(void*) {
     return 1;
 }
 
-size_t ps2kbd_read(void* device, void* buf) {
+size_t ps2kbd_read(void* device, void* buf, size_t s) {
     uint8_t size = keyBufIndex - keyBufTop;
     uint8_t* out = buf;
-
-    for (uint8_t i = 0; i < size; i++) {
+    uint8_t i = 0;
+    for (; i < size && i < s; i++) {
         out[i] = keyBuf[keyBufTop + i];
     }
 
@@ -48,4 +48,4 @@ size_t ps2kbd_hook(void*) {
     keyBuf[keyBufIndex++] = ps2_dat_read();
     return 0;
 }
-size_t ps2kbd_write(void*, const void* buf) {return 0x00;}
+size_t ps2kbd_write(void*, const void* buf, size_t s) {return 0x00;}

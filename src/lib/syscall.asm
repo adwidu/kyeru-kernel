@@ -1,4 +1,4 @@
-global exit, yield, read
+global exit, yield, read, write
 
 exit: 
     ; Mark process as terminated
@@ -21,6 +21,19 @@ read:
     mov ebp, esp
 
     mov eax, 1
+    mov ebx, [esp+8]
+    mov ecx, [esp+12]
+    mov edx, [esp+16]
+    int 0x80
+
+    pop ebp
+    ret
+
+write:
+    push ebp
+    mov ebp, esp
+
+    mov eax, 0
     mov ebx, [esp+8]
     mov ecx, [esp+12]
     mov edx, [esp+16]

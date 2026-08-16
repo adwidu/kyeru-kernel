@@ -4,7 +4,7 @@
 #include <kernel/core/int_handle/int_handle.h>
 
 #include <kernel/core/mm/kHeap/kHeap.h>
-#include <kernel/core/mm/memUtils/memUtils.h>
+#include <lib/string.h>
 #include <kernel/cpuio.h>
 
 #define NMI_MASK 1<<7

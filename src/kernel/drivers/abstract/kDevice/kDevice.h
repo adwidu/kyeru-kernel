@@ -4,12 +4,17 @@
 #define KDEVICE_TYPE_PS2_CONTROLLER 1
 #define KDEVICE_TYPE_KEYBOARD 2
 #define KDEVICE_TYPE_MOUSE 3
+
+
+#define KDEVICE_TYPE_TTY 4
+
 typedef struct kDevice {
     const char* name;
     size_t type;
     bool (*init)(void*);
-    size_t (*read)(void*, void* buf);
-    size_t (*write)(void*, const void* buf);
+    size_t (*read)(void*, void* buf,size_t);
+    size_t (*write)(void*, const void* buf,size_t);
+    size_t (*control)(void*, size_t, void*);
 
     void* private;
 } kDevice_t;
@@ -17,5 +22,7 @@ typedef struct kDevice {
 void kDevice_init();
 bool kDevice_register(kDevice_t*);
 kDevice_t* kDevice_open_type(size_t);
-size_t kDevice_read(kDevice_t*, void*);
+size_t kDevice_read(kDevice_t*, void*,size_t);
+size_t kDevice_write(kDevice_t*, void*,size_t);
+size_t kDevice_control(kDevice_t*, size_t, void*);
 #endif

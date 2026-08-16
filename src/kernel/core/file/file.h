@@ -7,27 +7,37 @@
 #define FILE_OPMODE_R 1
 #define FILE_OPMODE_W 2
 #define FILE_OPMODE_RW 3 
-#define FILE_BUFFER_MAX 512
-typedef struct file_ops {
+typedef struct fileOps {
     int (*read)(void*, size_t, uint8_t*);
     int (*write)(void*, size_t, uint8_t*);
-} file_ops_t;
+} fileOps_t;
 
-typedef struct file_buffer {
-    uint8_t* buf;
+#define FILE_BUFFER_MAX 512
+typedef struct fileBuffer {
+    uint8_t buf[FILE_BUFFER_MAX];
     size_t tail, head, size;
-} file_buffer_t;
+} fileBuffer_t;
+
+#define CONTEXT_TYPE_TTY 0
+#define CONTEXT_TYPE_PIPE 1
+#define CONTEXT_TYPE_PROCESS 2
+typedef struct fileContext {
+    uint8_t contextType;
+    void* context;
+} fileContext_t;
 
 typedef struct file {
 
     bool open;
-    uint32_t openBy;
     uint8_t mode;
-    file_ops_t fileOps;
-    file_buffer_t buf;
+    fileContext_t context;
+    fileOps_t fileOps;
+    fileBuffer_t buf;
+
 } file_t;
 
 
+file_t* file_create(uint8_t, fileOps_t);
 int file_read(file_t*, uint8_t*, size_t);
-file_t* file_create(uint8_t, file_ops_t);
+int file_write(file_t*, uint8_t*, size_t);
 #endif
