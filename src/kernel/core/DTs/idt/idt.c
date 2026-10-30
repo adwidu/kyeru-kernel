@@ -1,5 +1,5 @@
 #include <kernel/core/DTs/idt/idt.h>
-#include <kernel/core/int_handle/int_handle.h>
+#include <kernel/core/intHnd/intHnd.h>
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/cpuio.h>
 

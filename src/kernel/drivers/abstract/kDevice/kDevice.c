@@ -1,5 +1,6 @@
 #include <kernel/drivers/abstract/kDevice/kDevice.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
+#include <kernel/boot/drivers/vgaText/vgaText.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
 
 typedef struct kDeviceList {

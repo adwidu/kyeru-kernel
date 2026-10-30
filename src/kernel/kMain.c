@@ -1,5 +1,5 @@
 // Include just for init debugging
-#include <kernel/boot/drivers/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vgaText/vgaText.h>
 
 // Init includes
 #include <kernel/kMain.h>
@@ -14,6 +14,8 @@
 #include <kernel/core/syscall/syscall.h>
 
 #include <kernel/core/file/file.h>
+#include <kernel/core/vfs/vfs.h>
+#include <kernel/drivers/abstract/fs/fs.h>
 
 #include <kernel/core/sched/process/process.h>
 
@@ -23,16 +25,16 @@
 #include <kernel/drivers/abstract/kDevice/kDevice.h>
 
 #include <kernel/drivers/direct/ps2/ps2.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
-#include <kernel/drivers/direct/sysclock/sysclock.h>
+#include <kernel/drivers/direct/vgaText/vgaText.h>
+#include <kernel/drivers/direct/sysClock/sysClock.h>
 
 // Multiboot.h
 #include <kernel/boot/grub/multiboot.h>
 
 #include <testTasks/tasks.h>
+char mensajitoesposam[] = {0b01110100, 0b01100101, 0b00100000, 0b01100001, 0b01101101, 0b01101111, 0x0};
 void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
     cli();
-
 
     b_sc_kprintf("On kernel main!");
     b_sc_kprintf("Detected memory: %i", memSize);
@@ -49,13 +51,145 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
     
     b_sc_kprintf("GDT/IDT fully migrated");
 
-    b_sc_kprintf("Starting kLogger");
 
+    b_sc_kprintf("--------STARTING INIT PHASE 2--------");
     kLogger_init();
     kLogger_set_logger("KERNEL (INIT2)");
-    b_sc_kprintf("--------STARTING INIT PHASE 2--------");
-
     kLog("Started kLogger");
+
+
+    kLog("Starting VFS");
+    
+    // init root:
+    vfs_init(ramfs_init_partition(4096));
+
+    // create test files!!
+    vfs_create_file(vfs_lookup(NULL, "/"), "HI.TXT", 2);
+    vfs_create_file(vfs_lookup(NULL, "/"), "HI2.TXT", 4);
+
+
+    // Test file creation
+    kLog("[VFSTEST] Do those files exist?!");
+    if(vfs_lookup(NULL, "/HI.TXT") == nullptr) {
+        kLog("[VFSTEST] HI.TXT DOESNT EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    } else {
+        kLog("[VFSTEST] HI.TXT DOES EXIST");
+
+    }
+
+    if(vfs_lookup(NULL, "/HI2.TXT") == nullptr) {
+        kLog("[VFSTEST] HI2.TXT DOESNT EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    } else {
+        kLog("[VFSTEST] HI2.TXT DOES EXIST");
+    }
+
+    if(vfs_lookup(NULL, "/HI3.TXT") == nullptr) {
+        kLog("[VFSTEST] HI3.TXT DOESNT EXIST");
+
+    } else {
+        kLog("[VFSTEST] HI3.TXT DOES EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    }
+
+    kLog("[VFS] REMOVING FILES!");
+
+    
+    // Test file deletion
+    // Remove files
+    
+    vfs_remove_file(vfs_lookup(NULL, "/HI.TXT"));
+    vfs_remove_file(vfs_lookup(NULL, "/HI2.TXT"));
+     
+    // Test
+    if(vfs_lookup(NULL, "/HI.TXT") == nullptr) {
+        kLog("[VFSTEST] HI.TXT DOESNT EXIST");
+
+    } else {
+        kLog("[VFSTEST] HI.TXT DOES EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    }
+
+    if(vfs_lookup(NULL, "/HI2.TXT") == nullptr) {
+        kLog("[VFSTEST] HI2.TXT DOESNT EXIST");
+
+    } else {
+        kLog("[VFSTEST] HI2.TXT DOES EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    }
+
+    // Recursive removal test
+
+    vfs_create_file(vfs_lookup(NULL, "/"), "HI", 2);
+    vfs_create_file(vfs_lookup(NULL, "/HI"), "HI1.TXT", 4);
+    vfs_create_file(vfs_lookup(NULL, "/HI"), "HI2.TXT", 4);
+    vfs_create_file(vfs_lookup(NULL, "/HI"), "HI3.TXT", 4);
+    vfs_remove_file(vfs_lookup(NULL, "/HI"));
+
+
+    if(vfs_lookup(NULL, "/HI") == nullptr) {
+        kLog("[VFSTEST] HI/ DOESNT EXIST");
+
+    } else {
+        kLog("[VFSTEST] HI/ DOES EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    }
+
+    if(vfs_lookup(NULL, "/HI/HI1.TXT") == nullptr) {
+        kLog("[VFSTEST] HI/HI1.TXT DOESNT EXIST");
+
+    } else {
+        kLog("[VFSTEST] HI/HI1.TXT DOES EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    }
+
+    if(vfs_lookup(NULL, "/HI/HI2.TXT") == nullptr) {
+        kLog("[VFSTEST] HI/HI2.TXT DOESNT EXIST");
+
+    } else {
+        kLog("[VFSTEST] HI/HI2.TXT DOES EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    }
+
+    if(vfs_lookup(NULL, "/HI/HI3.TXT") == nullptr) {
+        kLog("[VFSTEST] HI/HI3.TXT DOESNT EXIST");
+
+    } else {
+        kLog("[VFSTEST] HI/HI3.TXT DOES EXIST");
+
+        while(1) {
+            halt_cpu();
+        }
+    }
+
+
+
+    kLog("Starting KDevice subsystem");
     kDevice_init();
 
     sysclock_init();
@@ -78,6 +212,7 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
 
 
     kLog("Added init processes, handing off to scheduler...\n");
+    kLog("--------STARTING INIT PHASE 3--------\n");
 
     sti();
     
@@ -95,15 +230,13 @@ void kWorker_init() {
     kLog("Build Date: %s\n", OSBUILDDATE);
 
     vmm_free_id_pages();
-    
-    kLog("Initializing kDevices\n");
-
+   
     kLog("Registering PS2 driver\n");
     
     kDevice_t* ps2KDevice = kmalloc(sizeof(kDevice_t));
     
     ps2KDevice->name = "PS/2 Controller";
-    ps2KDevice->type = KDEVICE_TYPE_PS2_CONTROLLER;
+    ps2KDevice->type = KDEVICE_TYPE_HUB;
     ps2KDevice->init = &ps2_init;
     kDevice_register(ps2KDevice);
 
@@ -111,7 +244,7 @@ void kWorker_init() {
     kLog("Creating framebuffer console\n");
     kDevice_t* vgaFrameBuffer = kmalloc(sizeof(kDevice_t));
     vgaFrameBuffer->name = "Console Screen";
-    vgaFrameBuffer->type = KDEVICE_TYPE_TTY;
+    vgaFrameBuffer->type = KDEVICE_TYPE_VGA;
     vgaFrameBuffer->init = &vga_init;
     vgaFrameBuffer->write = &vga_write;
     vgaFrameBuffer->read = &vga_read;
@@ -121,7 +254,7 @@ void kWorker_init() {
     kLog("Creating tty\n");
     kDevice_t* tty = kmalloc(sizeof(kDevice_t));
     tty->name = "TTY";
-    tty->type = KDEVICE_TYPE_TTY;
+    tty->type = KDEVICE_TYPE_SOFTWARE;
     tty->init = &tty_init;
     kDevice_register(tty);
 
@@ -137,8 +270,6 @@ void kWorker_init() {
     while(1) {
         halt_cpu();
     }
-
-
 }
 void dummy_task() {
     interrupt(0x20);

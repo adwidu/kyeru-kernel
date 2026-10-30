@@ -14,7 +14,7 @@ uint32_t bcd_to_bin(uint32_t val);
 
 size_t read_cmos_time(void*);
 
-typedef struct system_date {
+typedef struct systemDate {
     uint8_t second;
     uint8_t minute;
     uint8_t hour;
@@ -24,7 +24,7 @@ typedef struct system_date {
     uint8_t year;
     uint8_t century;
     uint8_t flags;
-} system_date_t;
-system_date_t* get_sysclock();
+} systemDate_t;
+systemDate_t* get_sysclock();
 
 #endif

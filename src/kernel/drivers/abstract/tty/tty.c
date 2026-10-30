@@ -2,6 +2,7 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/abstract/kDevice/kDevice.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
+#include <kernel/core/sched/sched.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
 
 #include <kernel/core/sched/process/process.h>
@@ -30,8 +31,6 @@ void tty_hook_stdio(void* tty, void* p) {
     proc->task->fds[0] = stdin;
     proc->task->fds[1] = stdout;
     proc->task->fds[2] = stderr;
-
-
 }
 bool tty_init (void* kDevice){
     kDevice_t* tty = kDevice;   
@@ -44,7 +43,9 @@ bool tty_init (void* kDevice){
 }
 
 int tty_read(void* file, size_t count, uint8_t* buf) {
-
+    kLog("[Process] Waiting for input");
+    sched_set_wait_current(file, &tty_has_input);
+    kLog("[Process] Got Input!");
     return 0;
 }
 int tty_write(void* f, size_t count, uint8_t* buf) {
@@ -52,9 +53,9 @@ int tty_write(void* f, size_t count, uint8_t* buf) {
     kDevice_t* tty = file->context.context;
     
     terminalState_t* state = tty->private;
-    size_t returnval = kDevice_write(state->backend,buf,count);
-    kDevice_control(state->backend,1,state);
-    kDevice_control(state->backend,0,state);
+    kDevice_control(state->OutputBackend,0,state);
+    size_t returnval = kDevice_write(state->OutputBackend,buf,count);
+    kDevice_control(state->OutputBackend,1,state);
 
     return returnval;
 }
@@ -63,6 +64,11 @@ void tty_set_backend(void* ttyD, void* backendD) {
     kDevice_t* backend = backendD;
 
     terminalState_t* state = tty->private;
-    state->backend = backend;
-    kDevice_read(state->backend,state,0);
+    state->OutputBackend = backend;
+    kDevice_read(state->OutputBackend,state,0);
+}
+bool tty_has_input(void* file) {
+    int returnVal = 0;
+
+    return false;
 }

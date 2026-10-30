@@ -1,4 +1,4 @@
-#include <kernel/boot/drivers/mem/kstdmem.h>
+#include <kernel/boot/drivers/mem/bstdmem.h>
 bool b_memcomp(void* block1, void* block2, size_t compareSize) {
 	uint8_t* ptr1 = (void*)block1;
 	uint8_t* ptr2 = (void*)block2;

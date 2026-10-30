@@ -26,8 +26,8 @@ SECTIONS {
         ./build/kernel/boot/core/meminit.c.o(.text )
         
         ./build/kernel/boot/drivers/com0/com0.c.o(.text)
-        ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.text)
-        ./build/kernel/boot/drivers/mem/kstdmem.c.o(.text)
+        ./build/kernel/boot/drivers/vgaText/vgaText.c.o(.text)
+        ./build/kernel/boot/drivers/mem/bstdmem.c.o(.text)
 
     }
     
@@ -46,8 +46,8 @@ SECTIONS {
         ./build/kernel/boot/core/meminit.c.o(.rodata)
         
         ./build/kernel/boot/drivers/com0/com0.c.o(.rodata)
-        ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.rodata)
-        ./build/kernel/boot/drivers/mem/kstdmem.c.o(.rodata)
+        ./build/kernel/boot/drivers/vgaText/vgaText.c.o(.rodata)
+        ./build/kernel/boot/drivers/mem/bstdmem.c.o(.rodata)
     }
     
     .b_data : { 
@@ -65,8 +65,8 @@ SECTIONS {
         ./build/kernel/boot/core/meminit.c.o(.data)
         
         ./build/kernel/boot/drivers/com0/com0.c.o(.data)
-        ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.data)
-        ./build/kernel/boot/drivers/mem/kstdmem.c.o(.data)
+        ./build/kernel/boot/drivers/vgaText/vgaText.c.o(.data)
+        ./build/kernel/boot/drivers/mem/bstdmem.c.o(.data)
     }
     . = ALIGN(0x1000);
     PROVIDE(KERNEL_BBSS = . );
@@ -85,8 +85,8 @@ SECTIONS {
         ./build/kernel/boot/core/meminit.c.o(.bss)
         
         ./build/kernel/boot/drivers/com0/com0.c.o(.bss)
-        ./build/kernel/boot/drivers/vga_text/vga_text.c.o(.bss)
-        ./build/kernel/boot/drivers/mem/kstdmem.c.o(.bss)
+        ./build/kernel/boot/drivers/vgaText/vgaText.c.o(.bss)
+        ./build/kernel/boot/drivers/mem/bstdmem.c.o(.bss)
     }
 
     PROVIDE(KERNEL_PHYSICAL_END = . );

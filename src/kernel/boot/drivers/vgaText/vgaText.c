@@ -14,7 +14,7 @@ adjust the boot level code. At the moment of writing this i cant think of such c
 */
 
 
-#include <kernel/boot/drivers/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vgaText/vgaText.h>
 #include <kernel/boot/drivers/com0/com0.h>
 #include <kernel/boot/cpuio.h>
 

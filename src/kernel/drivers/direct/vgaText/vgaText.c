@@ -7,7 +7,7 @@
 
 #include <kernel/drivers/abstract/kDevice/kDevice.h>
 #include <kernel/drivers/abstract/tty/tty.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/drivers/direct/vgaText/vgaText.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/cpuio.h>
@@ -80,8 +80,7 @@ size_t vga_control(void* kDevice, size_t ops, void* args) {
         break;
     }
 }
-
-void vga_set_cursor(void* dev, size_t x, size_t y) {
+void vga_set_cursor(void* dev, size_t x, size_t y){
     kDevice_t* device = dev;
     terminalState_t* vgaState = device->private;
     vgaState->x = x;
@@ -101,41 +100,3 @@ void vga_sync_terminal(void* kDevice, void* termState) {
     ttyState->x = vgaState->x;
     ttyState->y = vgaState->y;
 }
-
-/*
-
-bool blockedTTYSwitch = false;
-bool sc_request_show_tty(void* hnd) {
-    kLog("[VGA] TTY Requested!");
-    tty_handle_t* handle = (tty_handle_t*)hnd;
-    if(handle == 0x00 || tty_get_current_handle() == handle || blockedTTYSwitch) {
-        kLog("[VGA] Didnt switch!");
-        return false;
-    }
-    blockedTTYSwitch = true;
-    uint16_t *screenPtr = (uint16_t*)SCREEN_ADDRESS;
-    kLog("[VGA] switching, writing buffer to screen");
-
-    for(uint32_t i = 0; i < MAX_COLUMNS*MAX_ROWS; i++) {
-        screenPtr[i] = handle->buf[i];
-    }
-    kLog("[VGA] wrote buffer to screen");
-
-    sc_set_cursor_pos(handle->cursorX, handle->cursorY);
-    tty_set_current_handle(handle);
-    blockedTTYSwitch = false;
-    kLog("[VGA] switched!");
-    return true;
-}
-void sc_poll_tty_buf() {
-    tty_handle_t* handle = tty_get_current_handle();
-    if(handle == 0x00)
-        return;
-    
-    uint16_t *screenPtr = (uint16_t*)SCREEN_ADDRESS;
-
-    for(int i = 0; i < MAX_COLUMNS*MAX_ROWS; i++) {
-        screenPtr[i] = handle->buf[i];
-    }
-    sc_set_cursor_pos(handle->cursorX, handle->cursorY);
-}*/

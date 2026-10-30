@@ -1,9 +1,9 @@
 #include <kernel/boot/core/mm/pmm.h>
 #include <kernel/boot/grub/multiboot.h>
 
-#include <kernel/boot/drivers/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vgaText/vgaText.h>
 
-#include <kernel/boot/drivers/mem/kstdmem.h>
+#include <kernel/boot/drivers/mem/bstdmem.h>
 
 
 void* _bitmap;

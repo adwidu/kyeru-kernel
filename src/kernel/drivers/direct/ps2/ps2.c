@@ -2,7 +2,7 @@
 #include <kernel/drivers/direct/ps2/kbd/ps2kbd.h>
 #include <kernel/drivers/direct/ps2/aux/ps2aux.h>
 
-#include <kernel/core/int_handle/int_handle.h>
+#include <kernel/core/intHnd/intHnd.h>
 
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
@@ -92,9 +92,7 @@ bool ps2_init (void* kDevice) {
         kDevice_t* ps2Port1Dev = kmalloc(sizeof(kDevice_t));
         ps2Port1Dev->name = "PS/2 Keyboard";
         ps2Port1Dev->init = &ps2kbd_init;
-        ps2Port1Dev->write = &ps2kbd_write;
-        ps2Port1Dev->read = &ps2kbd_read;
-        ps2Port1Dev->type = KDEVICE_TYPE_KEYBOARD;
+        ps2Port1Dev->type = KDEVICE_TYPE_INPUT;
 
         kDevice_register(ps2Port1Dev);
         ps2_cmd_write(PS2_ENABLE_FIRST_PORT);
@@ -115,9 +113,7 @@ bool ps2_init (void* kDevice) {
             kDevice_t* ps2Port2Dev = kmalloc(sizeof(kDevice_t));
             ps2Port2Dev->name = "PS/2 Device";
             ps2Port2Dev->init = &ps2aux_init;
-            ps2Port2Dev->write = &ps2aux_write;
-            ps2Port2Dev->read = &ps2aux_read;
-            ps2Port2Dev->type = KDEVICE_TYPE_MOUSE;
+            ps2Port2Dev->type = KDEVICE_TYPE_INPUT;
 
             kDevice_register(ps2Port2Dev);
             ps2_cmd_write(PS2_ENABLE_SECOND_PORT);
@@ -155,14 +151,6 @@ void ps2_dat_write(uint8_t d) {
     outb(PS2_DAT,d);
 }
 
-
-void ps2_wait_write() {
-    while (inb(PS2_CMD) & PS2_STATUS_INPUT_FULL);
-}
-void ps2_wait_read() {
-    while (!(inb(PS2_CMD) & PS2_STATUS_OUTPUT_FULL));
-}
-
 uint8_t ps2_dat_read() {
     ps2_wait_read();
     return inb(PS2_DAT);
@@ -172,4 +160,11 @@ void ps2_disable_devices() {
     ps2_cmd_write(PS2_DISABLE_FIRST_PORT);
     ps2_cmd_write(PS2_DISABLE_SECOND_PORT);
 
+}
+
+void ps2_wait_write() {
+    while (inb(PS2_CMD) & PS2_STATUS_INPUT_FULL);
+}
+void ps2_wait_read() {
+    while (!(inb(PS2_CMD) & PS2_STATUS_OUTPUT_FULL));
 }

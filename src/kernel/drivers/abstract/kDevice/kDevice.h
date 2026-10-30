@@ -1,16 +1,18 @@
 #ifndef KDEVICE_H
 #define KDEVICE_H
 
-#define KDEVICE_TYPE_PS2_CONTROLLER 1
-#define KDEVICE_TYPE_KEYBOARD 2
-#define KDEVICE_TYPE_MOUSE 3
+typedef enum KDEVICE_TYPE {
+    KDEVICE_TYPE_INPUT,
+    KDEVICE_TYPE_HUB,
+    KDEVICE_TYPE_VGA,
+    KDEVICE_TYPE_SOFTWARE
 
 
-#define KDEVICE_TYPE_TTY 4
+}KDEVICE_TYPE_t;
 
 typedef struct kDevice {
     const char* name;
-    size_t type;
+    KDEVICE_TYPE_t type;
     bool (*init)(void*);
     size_t (*read)(void*, void* buf,size_t);
     size_t (*write)(void*, const void* buf,size_t);

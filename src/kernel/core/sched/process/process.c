@@ -4,7 +4,7 @@
 #include <kernel/core/mm/kHeap/kHeap.h>
 #include <lib/string.h>
 
-#include <kernel/core/int_handle/int_handle.h>
+#include <kernel/core/intHnd/intHnd.h>
 
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/drivers/direct/pit/pit.h>
@@ -30,14 +30,14 @@ void process_add_task(process_t *proc)
 {
 
     cli();
-    proc->task = kmalloc(sizeof(process_task_t));
+    proc->task = kmalloc(sizeof(processTask_t));
 
     proc->task->stack = (size_t)kmalloc(PAGE_SIZE);
     
     memset(&proc->task->frame, 0x00, sizeof(proc->task->frame));
     size_t stack_top = proc->task->stack + PAGE_SIZE;
 
-    struct interrupt_data *frame = (struct interrupt_data *)(stack_top - sizeof(struct interrupt_data));
+    interruptData_t *frame = (interruptData_t*)(stack_top - sizeof(interruptData_t));
 
     memset(frame, 0, sizeof(*frame));
 
@@ -69,41 +69,7 @@ void process_task_trampoline()
     sti();
     while (1)
     {
-        halt_cpu()
+        halt_cpu();
     };
 }
 
-int stdio_read(void *f, size_t count, uint8_t *buffer)
-{
-    file_t *file = f;
-    size_t i = 0;
-
-    while (i < count && file->buf.size > 0) {
-        buffer[i] = file->buf.buf[file->buf.tail];
-
-        file->buf.tail =
-            (file->buf.tail + 1) % FILE_BUFFER_MAX;
-
-        file->buf.size--;
-        i++;
-    }
-
-    return i;
-}
-int stdio_write(void *f, size_t count, uint8_t *buffer)
-{
-    file_t *file = f;
-    size_t i = 0;
-
-    while (i < count && file->buf.size < FILE_BUFFER_MAX) {
-        file->buf.buf[file->buf.head] = buffer[i];
-
-        file->buf.head =
-            (file->buf.head + 1) % FILE_BUFFER_MAX;
-
-        file->buf.size++;
-        i++;
-    }
-
-    return i;
-}

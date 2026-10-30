@@ -1,0 +1,1 @@
+#include <kernel/drivers/abstract/fs/ramfs/ramfs.h>

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-PMM/VMM-Boot_Alloc"
+OSVERSION="0.0.0a-Boot+Process+VFS+KDEVICE+File+DriverRewrite+RAMFS"
 
 DefaultTargets=(compile)
 

@@ -1,7 +1,7 @@
 #include <kernel/core/mm/vmm.h>
 #include <kernel/boot/core/mm/vmm.h>
 #include <kernel/core/mm/pmm.h>
-#include <kernel/boot/drivers/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vgaText/vgaText.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <lib/string.h>
 

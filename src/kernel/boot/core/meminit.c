@@ -2,7 +2,7 @@
 #include <kernel/boot/core/mm/pmm.h>
 #include <kernel/boot/core/mm/vmm.h>
 
-#include <kernel/boot/drivers/vga_text/vga_text.h>
+#include <kernel/boot/drivers/vgaText/vgaText.h>
 
 typedef struct mmu_memblk_t { 
     size_t address;

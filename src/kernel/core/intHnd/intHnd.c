@@ -1,7 +1,7 @@
 #include <kernel/cpuio.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
-#include <kernel/core/int_handle/int_handle.h>
+#include <kernel/drivers/direct/vgaText/vgaText.h>
+#include <kernel/core/intHnd/intHnd.h>
 #include <kernel/core/sched/sched.h>
 //#include <kernel/mem/mem.h>
 isr_handle_call hooks[256];
@@ -19,7 +19,7 @@ void isr_hook_call(uint8_t intNum, isr_handle_call call) {
     kLog("[ISS] Hooking interrupt %i to function at %x", intNum, call);
 }
 
-size_t isr_hnd(struct interrupt_data* data) {
+size_t isr_hnd(interruptData_t* data) {
 
     // pic ack
     if(data->int_no >= 0x20 && data->int_no < 0x30) {
@@ -36,7 +36,7 @@ size_t isr_hnd(struct interrupt_data* data) {
     
     return ret_val;
 }
-void isr_except_hnd(struct interrupt_data* data) {
+void isr_except_hnd(interruptData_t* data) {
 
  
     kLog("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x\n", data->err, data->int_no);

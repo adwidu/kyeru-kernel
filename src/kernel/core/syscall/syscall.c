@@ -4,7 +4,7 @@
 #include <kernel/core/sched/sched.h>
 #include <kernel/core/sched/process/process.h>
 
-#include <kernel/core/int_handle/int_handle.h>
+#include <kernel/core/intHnd/intHnd.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/drivers/abstract/tty/tty.h>
 
@@ -12,7 +12,7 @@ void syscall_init() {
     isr_hook_call(0x80, &syscall_hook);
 }
 size_t syscall_hook(void* data) {
-    struct interrupt_data* intData = data; 
+    interruptData_t* intData = data; 
     switch(intData->eax)
     {
         case SYS_WRITE:

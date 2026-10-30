@@ -1,7 +1,6 @@
 #include <lib/stdio.h>
 #include <lib/string.h>
 #include <lib/syscall.h>
-#include <kernel/drivers/abstract/kLogger/kLogger.h>
 
 
 #define MAX_COLUMNS 80
@@ -14,7 +13,6 @@ void put(char c) {
 }
 
 void print_string(char* string) {
-    kLog("Special printf case!: %s : %d", string, strlen(string));
     write(1,string,strlen(string));
 }
 

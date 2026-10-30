@@ -1,0 +1,106 @@
+#include <kernel/core/vfs/vfs.h>
+#include <kernel/core/mm/kHeap/kHeap.h>
+#include <lib/string.h>
+
+#include <kernel/drivers/abstract/kLogger/kLogger.h>
+
+
+vfs_node_t* rootDir;
+
+void vfs_init(vfs_node_t* root) {
+    kLog("[VFS] Initializing '/' to graph at 0x%x", root);
+    rootDir = root;
+}
+
+vfs_node_t* vfs_lookup(vfs_node_t* root, const char* name) {
+
+    kLog("[VFS] Looking for %s", name);
+    size_t strSize = strlen(name);
+    
+    char* nameDup = kstrdup(name);
+    char* tokenSave;
+    char* token = strtok_r(nameDup, "/", &tokenSave);
+    
+    
+
+    vfs_node_t* node = root;
+    if(node == nullptr)
+        node = rootDir;
+    #if DEBUG_LEVEL >= 1
+    kLog("[VFS] Root at: 0x%x", node);
+    #endif
+    bool good = false;
+    if(strcmp(name, "/") == 0) {
+        good = true;
+    }
+    while(token) {
+    #if DEBUG_LEVEL >= 1
+        kLog("[VFS] looking for '%s' in '%s'", token, node->name);
+    #endif
+        node = vfs_look_for_child(node, token);
+        
+        if(node == nullptr) {
+            good = false;
+            break;
+        }
+
+        if(strcmp(node->name, token) == 0) good = true;
+        else good = false;
+
+
+        if(node->mountPoint != nullptr)
+            node = node->mountPoint;
+
+        token = strtok_r(nullptr, "/", &tokenSave);
+
+    }
+    kfree(nameDup);
+
+    
+    #if DEBUG_LEVEL >= 1
+        kLog("[VFS] Good: %i, node @ 0x%x", good, node);
+    #endif
+    if(good) return node;
+    
+    return nullptr;
+}
+vfs_node_t* vfs_look_for_child(vfs_node_t* parent, const char* name) {
+    vfs_node_t* node = parent->firstChild;
+
+    while(node != nullptr) {
+    #if DEBUG_LEVEL >= 1
+    kLog("[VFS] looking in '%s': '%s'", parent->name, node->name);
+    #endif
+        if(strcmp(node->name, name) == 0)
+            return node;
+
+        node = node->nextSibling;
+    }
+
+    return nullptr;
+}
+
+vfs_node_t* vfs_create_file(void* parent, char name[64], size_t size) {
+    vfs_node_t* p = parent;
+
+    #if DEBUG_LEVEL >= 1
+    kLog("[VFS] Creating \"%s\" with a size of: %i at 0x%x ", name, size, parent);
+    kLog("[VFS] FileSystem OPs at 0x%x ", p->filesystemOps->create);
+    #endif
+
+    void* result = ((void*(*)(void*, char [64], size_t))p->filesystemOps->create)(p, name, size);
+    
+    return result;
+}
+
+int* vfs_remove_file(vfs_node_t* file) {
+
+    #if DEBUG_LEVEL >= 1
+    kLog("[VFS] Removing \"%s\"", file->name);
+    kLog("[VFS] FileSystem OPs at 0x%x ", file->filesystemOps->create);
+    #endif
+
+    void* result = ((void*(*)(void*))file->filesystemOps->remove)(file);
+    
+    return result;
+}

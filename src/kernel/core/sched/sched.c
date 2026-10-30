@@ -4,7 +4,7 @@
 #include <kernel/core/mm/kHeap/kHeap.h>
 #include <lib/string.h>
 
-#include <kernel/core/int_handle/int_handle.h>
+#include <kernel/core/intHnd/intHnd.h>
 
 #include <kernel/drivers/direct/pit/pit.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
@@ -59,11 +59,20 @@ size_t sched_hook(void* irqDat) {
         currentProc->task->frame = irqDat;
     }
     currentProc = currentProc->next;
-        
-    if(currentProc && currentProc->task && (currentProc->task->state == TASK_PAUSED || currentProc->task->state == TASK_DEAD)) {
+
+
+
+    if(currentProc && currentProc->task && currentProc->task->state != TASK_RUNNING) {
 
         process_t* start = currentProc;
-        while (currentProc && currentProc->task && (currentProc->task->state == TASK_PAUSED || currentProc->task->state == TASK_DEAD)) {
+        while (currentProc && currentProc->task && currentProc->task->state != TASK_RUNNING) {
+
+            if(currentProc->task->state == TASK_WAIT) {
+                if(currentProc->task->waitCondition.ready(currentProc->task->waitCondition.context)) {
+                    currentProc->task->state = TASK_RUNNING;
+                    return (size_t)currentProc->task->frame;
+                }
+            }
             currentProc = currentProc->next;
             if (currentProc == start) {
                 sched_no_tasks_left_error(); // or idle task
@@ -79,6 +88,7 @@ void sched_no_tasks_left_error() {
     cli();
     halt_cpu();
 }
+
 void sched_zombie_catcher() {
 
     while(1) {
@@ -91,9 +101,9 @@ void sched_zombie_catcher() {
 
             if(proc->task->state == TASK_DEAD || proc->procName == "dummyTask") {
                 if(pendCleanProc != nullptr) {        
-                    kfree(pendCleanProc->task->stack);
-                    kfree((size_t)pendCleanProc->task);
-                    kfree((size_t)pendCleanProc);
+                    kfree((void*)pendCleanProc->task->stack);
+                    kfree(pendCleanProc->task);
+                    kfree(pendCleanProc);
                     pendCleanProc = nullptr;
                 }
 
@@ -123,7 +133,7 @@ void sched_zombie_catcher() {
 
         do {
 
-            if(iter->task->state != TASK_RUNNING)
+            if(iter->task->state != TASK_RUNNING && iter->task->state != TASK_WAIT)
                 deadCount++;
 
             iter = iter->next;
@@ -180,10 +190,20 @@ void sched_dump() {
             iter->procName,
             iter->entry,
             iter->next,iter->prev,
-            (iter->task->state == TASK_RUNNING ? "RUNNING" : (iter->task->state == TASK_DEAD ? "DEAD" : "PAUSED")));
+            (iter->task->state == TASK_RUNNING ? "RUNNING" : (iter->task->state == TASK_DEAD ? "DEAD" : ( iter->task->state == TASK_WAIT ? "WAITING" : "PAUSED"))));
         iter = iter->next;
         if (iter == procListHead) {
             break;
         }
     }
+}
+void sched_set_wait_current(void* context, bool(*callback)(void*) ) {
+    
+    currentProc->task->waitCondition.context = context;
+    currentProc->task->waitCondition.ready = callback;
+    currentProc->task->state = TASK_WAIT;
+    
+    interrupt(0x20);
+    return;
+
 }

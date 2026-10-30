@@ -1,21 +1,20 @@
-#include <kernel/drivers/direct/sysclock/sysclock.h>
-#include <kernel/drivers/direct/vga_text/vga_text.h>
+#include <kernel/drivers/direct/sysClock/sysClock.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
-#include <kernel/core/int_handle/int_handle.h>
+#include <kernel/core/intHnd/intHnd.h>
 
 #include <kernel/core/mm/kHeap/kHeap.h>
 #include <lib/string.h>
 #include <kernel/cpuio.h>
 
 #define NMI_MASK 1<<7
-system_date_t* sysClock;
+systemDate_t* sysClock;
 char* timeString;
 void sysclock_init() {
 
     kLog("[SYSCLOCK] initializing");
 
-    sysClock = kmalloc(sizeof(system_date_t) + 0x21);
-    timeString = (void*)sysClock + sizeof(system_date_t);
+    sysClock = kmalloc(sizeof(systemDate_t) + 0x21);
+    timeString = (void*)sysClock + sizeof(systemDate_t);
     timeString = "dd/MM/yyyy hh:mm:ss";
 
     // Init thingy
@@ -77,7 +76,7 @@ size_t read_cmos_time(void* irqDat) {
 
     if(!(sysClock->flags & SYSCLOCK_BINARY_MODE)) {
         uint8_t* dat = (uint8_t*)sysClock;
-        for(int i = 0; i < sizeof(system_date_t) - 1; i++) {
+        for(int i = 0; i < sizeof(systemDate_t) - 1; i++) {
             dat[i] = bcd_to_bin(dat[i]);
         }
     }
@@ -129,6 +128,6 @@ void int_as_str(uint8_t toPrint, char* buffer) {
     }
     
 }
-system_date_t* get_sysclock() {
+systemDate_t* get_sysclock() {
     return sysClock;
 }

@@ -18,7 +18,7 @@ typedef struct process {
     size_t entry;
     char* procName;
     size_t procSize; // in pages
-    struct process_task* task;
+    struct processTask* task;
     struct process* next;
     struct process* prev;
     struct process* last;
@@ -28,12 +28,17 @@ typedef struct process {
 enum task_state {
     TASK_RUNNING,
     TASK_DEAD,
-    TASK_PAUSED
+    TASK_PAUSED,
+    TASK_WAIT
 };
 
-
-typedef struct process_task {
+typedef struct waitCondition {
+    bool (*ready)(void *);
+    void *context;
+} waitCondition_t;
+typedef struct processTask {
     
+    waitCondition_t waitCondition;
     
     struct process* proc;
     uint8_t state;
@@ -41,15 +46,16 @@ typedef struct process_task {
     uint32_t taskID;
     size_t exitCode;
     
+
     uint16_t signals;
     void* signalTraps[SIGCOUNT];
+
     void* fds[FILEDESCRIPTORS];
-
-
+    
     size_t stack;
-    struct interrupt_data* frame;
+    struct interruptData* frame;
 
-} process_task_t;
+} processTask_t;
 
 void* process_create(void*, char*);
 void process_add_task(process_t*);
@@ -57,6 +63,5 @@ void process_add_task(process_t*);
 void process_task_trampoline();
 void* process_create_stdio(process_t*);
 
-int stdio_read(void*, size_t, uint8_t*);
-int stdio_write(void*, size_t, uint8_t*);
+
 #endif
