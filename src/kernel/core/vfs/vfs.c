@@ -26,9 +26,11 @@ vfs_node_t* vfs_lookup(vfs_node_t* root, const char* name) {
     vfs_node_t* node = root;
     if(node == nullptr)
         node = rootDir;
+    
     #if DEBUG_LEVEL >= 1
     kLog("[VFS] Root at: 0x%x", node);
     #endif
+
     bool good = false;
     if(strcmp(name, "/") == 0) {
         good = true;
@@ -84,11 +86,10 @@ vfs_node_t* vfs_create_file(void* parent, char name[64], size_t size) {
     vfs_node_t* p = parent;
 
     #if DEBUG_LEVEL >= 1
-    kLog("[VFS] Creating \"%s\" with a size of: %i at 0x%x ", name, size, parent);
     kLog("[VFS] FileSystem OPs at 0x%x ", p->filesystemOps->create);
+    kLog("[VFS] Creating \"%s\" with a size of: %i at 0x%x ", name, size, parent);
     #endif
-
-    void* result = ((void*(*)(void*, char [64], size_t))p->filesystemOps->create)(p, name, size);
+    void* result = ((void*(*)(void*, char [64], size_t))p->filesystemOps->create)(parent, name, size);
     
     return result;
 }
@@ -103,4 +104,27 @@ int* vfs_remove_file(vfs_node_t* file) {
     void* result = ((void*(*)(void*))file->filesystemOps->remove)(file);
     
     return result;
+}
+
+
+
+void vfs_read_file(vfs_node_t* file, char** buf, size_t length) {
+
+    #if DEBUG_LEVEL >= 1
+    kLog("[VFS] Read \"%s\"", file->name);
+    kLog("[VFS] FileSystem OPs at 0x%x ", file->filesystemOps->create);
+    kLog("[VFS] Returning to buffer @ 0x%x -> 0x%x", buf, *buf);
+    #endif
+
+    ((void*(*)(void*, char**, size_t))file->filesystemOps->read)(file, buf, length);
+}
+
+void vfs_write_file(vfs_node_t* file, char* buf, size_t length) {
+
+    #if DEBUG_LEVEL >= 1
+    kLog("[VFS] Read \"%s\"", file->name);
+    kLog("[VFS] FileSystem OPs at 0x%x ", file->filesystemOps->create);
+    #endif
+
+    ((void*(*)(void*, char*, size_t))file->filesystemOps->write)(file, buf, length);
 }

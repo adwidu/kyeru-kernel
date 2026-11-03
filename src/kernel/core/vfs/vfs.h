@@ -24,7 +24,7 @@ typedef struct vfs_node {
 
     struct vfs_node* mountPoint;
     vfs_file_ops_t* filesystemOps;
-
+    void* fileSystemSpecificData;
     
 } vfs_node_t;
 
@@ -45,6 +45,7 @@ vfs_node_t* vfs_look_for_child(vfs_node_t*, const char*);
 vfs_node_t* vfs_create_file(void*, char name[64], size_t);
 int* vfs_remove_file(vfs_node_t* file);
 
-
+void vfs_write_file(vfs_node_t*, char* buf, size_t length);
+void vfs_read_file(vfs_node_t*, char** buf, size_t length);
 
 #endif

@@ -62,6 +62,99 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
     
     // init root:
     vfs_init(ramfs_init_partition(4096));
+    
+    #if DEBUG    
+    test_vfs();
+    #endif
+
+    kLog("Starting KDevice subsystem");
+    kDevice_init();
+
+    sysclock_init();
+    kLog("Initialized sysclock\n");
+
+    sched_init();
+    kLog("Initialized scheduler\n");
+
+    sched_add_proc(process_create(&dummy_task, "dummyProc"));    
+
+
+    sched_add_proc(process_create(&sched_zombie_catcher, "zombieCatcher"));    
+    kLog("Created zombieCatcher\n");
+    
+    sched_add_proc(process_create(&kWorker_init, "kWorker0_INIT"));
+    
+    kLog("Created kWorker0\n");
+
+
+
+
+    kLog("Added init processes, handing off to scheduler...\n");
+    kLog("--------STARTING INIT PHASE 3--------\n");
+
+    sti();
+    
+    while(1) {
+
+        halt_cpu();
+    }
+}
+
+void kWorker_init() {
+    cli();
+    kLogger_set_logger("KERNEL [KWORKER0] (INIT3)");
+    kLog("Welcome to %s!\n", OSNAME);
+    kLog("Loading version: %s\n", OSVERSION);
+    kLog("Build Date: %s\n", OSBUILDDATE);
+
+    vmm_free_id_pages();
+
+    kLog("Registering PS2 driver\n");
+    
+    kDevice_t* ps2KDevice = kmalloc(sizeof(kDevice_t));
+    
+    ps2KDevice->name = "PS/2 Controller";
+    ps2KDevice->type = KDEVICE_TYPE_HUB;
+    ps2KDevice->init = &ps2_init;
+    kDevice_register(ps2KDevice);
+
+    syscall_init();
+    kLog("Creating framebuffer console\n");
+    kDevice_t* vgaFrameBuffer = kmalloc(sizeof(kDevice_t));
+    vgaFrameBuffer->name = "Console Screen";
+    vgaFrameBuffer->type = KDEVICE_TYPE_VGA;
+    vgaFrameBuffer->init = &vga_init;
+    vgaFrameBuffer->write = &vga_write;
+    vgaFrameBuffer->read = &vga_read;
+    vgaFrameBuffer->control = &vga_control;
+    kDevice_register(vgaFrameBuffer);
+    
+    kLog("Creating tty\n");
+    kDevice_t* tty = kmalloc(sizeof(kDevice_t));
+    tty->name = "TTY";
+    tty->type = KDEVICE_TYPE_SOFTWARE;
+    tty->init = &tty_init;
+    kDevice_register(tty);
+
+    tty_set_backend(tty,vgaFrameBuffer);
+
+    kLog("Adding echo process\n");
+    
+    process_t* echotest = process_create(&test_task_1, "ECHOTEST");
+    tty_hook_stdio(tty, echotest);
+    
+    sched_add_proc(echotest);
+    sti();
+    while(1) {
+        halt_cpu();
+    }
+}
+void dummy_task() {
+    interrupt(0x20);
+    return;
+}
+
+void test_vfs() {
 
     // create test files!!
     vfs_create_file(vfs_lookup(NULL, "/"), "HI.TXT", 2);
@@ -188,90 +281,22 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
     }
 
 
+    vfs_create_file(vfs_lookup(NULL, "/"), "HI.TXT", 2);
+    vfs_write_file(vfs_lookup(NULL, "/HI.TXT"), "HI", 2);
+    char* buf = kmalloc(5);
 
-    kLog("Starting KDevice subsystem");
-    kDevice_init();
+    vfs_read_file(vfs_lookup(NULL, "/HI.TXT"), &buf, 2);
 
-    sysclock_init();
-    kLog("Initialized sysclock\n");
+    if(strcmp(buf, "HI") != 0)  {
+        kLog("[VFSTEST] DIDNT WRITE TO HI.TXT");
 
-    sched_init();
-    kLog("Initialized scheduler\n");
+        while(1) {
+            halt_cpu();
+        }
+    } else {
+        kLog("[VFSTEST] WROTE TO HI.TXT");
 
-    sched_add_proc(process_create(&dummy_task, "dummyProc"));    
-
-
-    sched_add_proc(process_create(&sched_zombie_catcher, "zombieCatcher"));    
-    kLog("Created zombieCatcher\n");
-    
-    sched_add_proc(process_create(&kWorker_init, "kWorker0_INIT"));
-    
-    kLog("Created kWorker0\n");
-
-
-
-
-    kLog("Added init processes, handing off to scheduler...\n");
-    kLog("--------STARTING INIT PHASE 3--------\n");
-
-    sti();
-    
-    while(1) {
-
-        halt_cpu();
     }
-}
-
-void kWorker_init() {
-    cli();
-    kLogger_set_logger("KERNEL [KWORKER0] (INIT3)");
-    kLog("Welcome to %s!\n", OSNAME);
-    kLog("Loading version: %s\n", OSVERSION);
-    kLog("Build Date: %s\n", OSBUILDDATE);
-
-    vmm_free_id_pages();
-   
-    kLog("Registering PS2 driver\n");
-    
-    kDevice_t* ps2KDevice = kmalloc(sizeof(kDevice_t));
-    
-    ps2KDevice->name = "PS/2 Controller";
-    ps2KDevice->type = KDEVICE_TYPE_HUB;
-    ps2KDevice->init = &ps2_init;
-    kDevice_register(ps2KDevice);
-
-    syscall_init();
-    kLog("Creating framebuffer console\n");
-    kDevice_t* vgaFrameBuffer = kmalloc(sizeof(kDevice_t));
-    vgaFrameBuffer->name = "Console Screen";
-    vgaFrameBuffer->type = KDEVICE_TYPE_VGA;
-    vgaFrameBuffer->init = &vga_init;
-    vgaFrameBuffer->write = &vga_write;
-    vgaFrameBuffer->read = &vga_read;
-    vgaFrameBuffer->control = &vga_control;
-    kDevice_register(vgaFrameBuffer);
-    
-    kLog("Creating tty\n");
-    kDevice_t* tty = kmalloc(sizeof(kDevice_t));
-    tty->name = "TTY";
-    tty->type = KDEVICE_TYPE_SOFTWARE;
-    tty->init = &tty_init;
-    kDevice_register(tty);
-
-    tty_set_backend(tty,vgaFrameBuffer);
-
-    kLog("Adding echo process\n");
-    
-    process_t* echotest = process_create(&test_task_1, "ECHOTEST");
-    tty_hook_stdio(tty, echotest);
-    
-    sched_add_proc(echotest);
-    sti();
-    while(1) {
-        halt_cpu();
-    }
-}
-void dummy_task() {
-    interrupt(0x20);
+    kfree(buf);
     return;
 }

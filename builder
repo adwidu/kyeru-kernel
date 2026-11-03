@@ -1,7 +1,7 @@
 #!/bin/bash
 
 OSNAME="adwiduOS"
-OSVERSION="0.0.0a-Boot+Process+VFS+KDEVICE+File+DriverRewrite+RAMFS"
+OSVERSION="0.0.0a-VFS+RAMFS"
 
 DefaultTargets=(compile)
 
@@ -12,7 +12,7 @@ ISOdir=iso
 VMName=testOS
 
 DEBUG=1
-DEBUG_LEVEL=0
+DEBUG_LEVEL=1
 DEBUG_WAIT=0xFFFFFFFF
 
 HANG_ON_EXCEPTION=1
