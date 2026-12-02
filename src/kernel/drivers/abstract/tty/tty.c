@@ -1,11 +1,11 @@
 
 #include <kernel/drivers/abstract/tty/tty.h>
-#include <kernel/drivers/abstract/kDevice/kDevice.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/core/sched/sched.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
 
 #include <kernel/core/sched/process/process.h>
+#include <kernel/core/kDevice/kDevice.h>
 #include <kernel/core/file/file.h>
 
 static const fileOps_t ttyFileOps = { 

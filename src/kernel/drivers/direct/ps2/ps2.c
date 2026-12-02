@@ -7,7 +7,7 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 
-#include <kernel/drivers/abstract/kDevice/kDevice.h>
+#include <kernel/core/kDevice/kDevice.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
 #include <kernel/cpuio.h>
 
@@ -91,7 +91,9 @@ bool ps2_init (void* kDevice) {
     if(selftestResult == 0x00) {
         kDevice_t* ps2Port1Dev = kmalloc(sizeof(kDevice_t));
         ps2Port1Dev->name = "PS/2 Keyboard";
+        ps2Port1Dev->fileName = "ps2kbd";
         ps2Port1Dev->init = &ps2kbd_init;
+        ps2Port1Dev->read = &ps2kbd_read;
         ps2Port1Dev->type = KDEVICE_TYPE_INPUT;
 
         kDevice_register(ps2Port1Dev);
@@ -112,6 +114,7 @@ bool ps2_init (void* kDevice) {
         if(selftestResult == 0x00) {
             kDevice_t* ps2Port2Dev = kmalloc(sizeof(kDevice_t));
             ps2Port2Dev->name = "PS/2 Device";
+            ps2Port2Dev->fileName = "ps2dev";
             ps2Port2Dev->init = &ps2aux_init;
             ps2Port2Dev->type = KDEVICE_TYPE_INPUT;
 

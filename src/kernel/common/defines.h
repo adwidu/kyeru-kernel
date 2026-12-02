@@ -53,6 +53,7 @@ extern char KERNEL_BBSS[];
 #ifdef DEBUG
 
 #define DEBUG_STOP for(int i = 0; i < DEBUGWAIT; i++);
+#define DEBUG_FSTOP for(int i = 0; i < DEBUGWAIT/0xFFF; i++);
 #define EMERGENCY_TEST(expr)      \
 do {                              \
     __asm__ volatile ("nop");     \

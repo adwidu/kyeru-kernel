@@ -5,11 +5,11 @@
 #define MAX_COLUMNS 80
 #define MAX_ROWS 25
 
-#include <kernel/drivers/abstract/kDevice/kDevice.h>
 #include <kernel/drivers/abstract/tty/tty.h>
+#include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/drivers/direct/vgaText/vgaText.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
-#include <kernel/drivers/abstract/kLogger/kLogger.h>
+#include <kernel/core/kDevice/kDevice.h>
 #include <kernel/cpuio.h>
 
 bool vga_init(void* device) {
@@ -43,6 +43,23 @@ size_t vga_write(void* device, const void* buf, size_t size) {
     uint16_t *screenPtr = (uint16_t*)SCREEN_ADDRESS;
     size_t curX = vgaState->x;
     for(uint32_t i = 0; i < size; i++) {
+        if(vgaState->y >= vgaState->height) {
+            vgaState->y--;
+            vgaState->x=0;
+            curX = vgaState->x;
+
+
+            for(int scrollCursorY = 0; scrollCursorY < vgaState->height-1; scrollCursorY++) {
+                for(int scrollCursorX = 0; scrollCursorX < vgaState->width; scrollCursorX++) {
+                    screenPtr[(scrollCursorY*MAX_COLUMNS)+scrollCursorX] = screenPtr[((scrollCursorY+1)*MAX_COLUMNS)+scrollCursorX];
+                }
+            }
+            for(int j = 0; j < vgaState->width; j++) {
+
+                screenPtr[(vgaState->y*MAX_COLUMNS)+j] = 0x0F00 | ' ';
+            
+            }
+        }
         switch(buffer[i])
         {
             case '\n':
@@ -60,6 +77,7 @@ size_t vga_write(void* device, const void* buf, size_t size) {
                     vgaState->y += vgaState->x / vgaState->width;
                     vgaState->x %= vgaState->width;
                 }
+                
             break;
         }
     }

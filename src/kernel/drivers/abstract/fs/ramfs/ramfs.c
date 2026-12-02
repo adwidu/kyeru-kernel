@@ -1,6 +1,8 @@
 
 #include <kernel/drivers/abstract/fs/ramfs/ramfs.h>
 
+#include <kernel/core/file/file.h>
+
 #include <kernel/core/vfs/vfs.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
@@ -29,7 +31,6 @@ void* ramfs_init_partition(size_t size) {
     tree->firstChild = nullptr;
     tree->nextSibling = nullptr;
     memset(tree->name, 0x0, 64);
-    tree->type = FILETYPEROOT;
     tree->parent = buf;
     tree->filesystemOps = &ramfsOps;
     tree->fileSystemSpecificData = kmalloc(sizeof(ramfsSpecificData_t));
@@ -46,7 +47,7 @@ bool ramfs_remove_partition(void* treeRoot) {
 
     vfs_node_t* root = treeRoot;
 
-    if(root->type != FILETYPEROOT)
+    if(root->flags != FILE_FLAGS_KERNEL_FILESYSTEM_ROOT)
         return 0;
     
     if(strcmp(root->name, "") != 0) 
@@ -76,6 +77,9 @@ void ramfs_remove_file(void* treeRoot) {
     
     if(root->firstChild == nullptr) {
         root->parent->firstChild = root->nextSibling;
+        size_t size = ((ramfsSpecificData_t*)root->fileSystemSpecificData)->size;
+        ((ramfsSpecificData_t*)root->fileSystemSpecificData)->size= 0x00;
+        ((ramfsSpecificData_t*)root->fileSystemSpecificData)->offset = size;
         kfree(root);
     }
 
@@ -85,22 +89,34 @@ void ramfs_remove_file(void* treeRoot) {
     }
 
 }
-void* ramfs_create_file(void* parent, char name[64], size_t size) {
+void* ramfs_create_file(void* parent, char name[64], size_t size, size_t flags) {
 
+    
+    #if DEBUG_LEVEL >= 1
+    kLog("[RAMFS] Looking for block buffer!");
+    #endif
     
     vfs_node_t* root = parent;
 
-    while(root->type != FILETYPEROOT) root = root->parent;
-    uint8_t* buf = (void*)root->parent;
     #if DEBUG_LEVEL >= 1
-    kLog("Got block buffer at 0x%x", buf);
+    kLog("[RAMFS] Starting to look from node at 0x%x, parent = 0x%x", parent, root->parent);
+    #endif
+
+    while(!(root->flags & FILE_FLAGS_KERNEL_FILESYSTEM_ROOT)) root = root->parent;
+
+
+
+    uint8_t* buf = (void*)root->parent;
+
+    #if DEBUG_LEVEL >= 1
+    kLog("[RAMFS] Got block buffer at 0x%x", buf);
     #endif
 
     int i = 0;
     while((((size_t*)buf+i)[0] != 0x00)) i += ((size_t*)buf+i)[0];
 
     #if DEBUG_LEVEL >= 1
-    kLog("Got block at offset %i and size 0x%x", i, ((size_t*)buf+i)[0]);
+    kLog("[RAMFS] Got block at offset %i and size 0x%x", i, ((size_t*)buf+i)[0]);
     #endif
     
     ((size_t*)buf+i)[0] = size;
@@ -114,6 +130,8 @@ void* ramfs_create_file(void* parent, char name[64], size_t size) {
     this->fileSystemSpecificData = kmalloc(sizeof(ramfsSpecificData_t));
     ((ramfsSpecificData_t*)this->fileSystemSpecificData)->size = size;
     ((ramfsSpecificData_t*)this->fileSystemSpecificData)->offset = i;
+    
+    this->flags = flags;
 
     #if DEBUG_LEVEL >= 1
     kLog("[RAMFS] Hey! New file! ");
@@ -149,7 +167,7 @@ void ramfs_read_file(void* f, char** buf, size_t length) {
     vfs_node_t* file = f;
     vfs_node_t* root = f;
 
-    while(root->type != FILETYPEROOT) root = root->parent;
+    while(root->flags != FILE_FLAGS_KERNEL_FILESYSTEM_ROOT) root = root->parent;
 
     uint8_t* b = (uint8_t*)root->parent;
     #if DEBUG_LEVEL >= 1
@@ -181,7 +199,7 @@ void ramfs_write_file(void* f, char* buf, size_t length) {
     vfs_node_t* file = f;
     vfs_node_t* root = f;
 
-    while(root->type != FILETYPEROOT) root = root->parent;
+    while(root->flags != FILE_FLAGS_KERNEL_FILESYSTEM_ROOT) root = root->parent;
 
     uint8_t* b = (uint8_t*)root->parent;
 
@@ -209,4 +227,20 @@ void ramfs_write_file(void* f, char* buf, size_t length) {
 
 
 
+}
+void* ramfs_open_file(void* node) {
+    vfs_node_t* fnode = node;
+
+    file_t* f = kmalloc(sizeof(file_t));
+    f->open = true;
+    f->fileOps.write = &ramfs_write_fileOBJ; 
+    f->fileOps.read = &ramfs_read_fileOBJ; 
+    return f;
+}
+
+int ramfs_write_fileOBJ(void*, size_t, uint8_t*) {
+    return 0;
+}
+int ramfs_read_fileOBJ(void*, size_t, uint8_t*) {
+    return 0;
 }

@@ -12,6 +12,7 @@ typedef enum KDEVICE_TYPE {
 
 typedef struct kDevice {
     const char* name;
+    const char* fileName;
     KDEVICE_TYPE_t type;
     bool (*init)(void*);
     size_t (*read)(void*, void* buf,size_t);

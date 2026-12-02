@@ -4,11 +4,12 @@
 #include <kernel/core/intHnd/intHnd.h>
 #include <kernel/core/file/file.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
+#include <kernel/cpuio.h> 
 
 #include <kernel/drivers/direct/ps2/kbd/ps2kbd.h>
 #include <kernel/drivers/direct/ps2/ps2.h>
 
-#include <kernel/drivers/abstract/kDevice/kDevice.h>
+#include <kernel/core/kDevice/kDevice.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 
 
@@ -23,10 +24,6 @@ typedef struct ps2kbdInfo {
 } ps2kbdInfo_t;
 
 
-fileOps_t keyboardCallbacks ={ 
-    .read = &ps2kbd_read,
-    .write = &ps2kbd_write
-};
 
 uint8_t keyBuf[256];
 uint8_t keyBufIndex = 0x00, keyBufTop = 0x00;
@@ -76,8 +73,10 @@ bool ps2kbd_init(void* device) {
     isr_hook_call(0x21, &ps2kbd_hook);
     return 1;
 }
-
-int ps2kbd_read(void* device, size_t s, uint8_t* buf) {
+size_t ps2kbd_read(void* device, void* b, size_t s) {
+    kLog("[PS2 HOOK] Hey! Readingg!!");
+ 
+    uint8_t* buf = b;
     uint8_t size = keyBufIndex - keyBufTop;
     uint8_t* out = buf;
     uint8_t i = 0;
@@ -96,8 +95,15 @@ int ps2kbd_write(void*, size_t s, uint8_t* buf) {
 
 }
 
-size_t ps2kbd_hook(void*) {
+#define PS2_STATUS_OUTPUT_FULL (1 << 0)
+#define PS2_DAT 0x60
+#define PS2_CMD 0x64
+size_t ps2kbd_hook(void* irqDat) {
+    while (inb(PS2_CMD) & PS2_STATUS_OUTPUT_FULL) {
 
-    
+        keyBuf[keyBufTop++] = inb(PS2_DAT);
+        
+    }
+
     return 0;
 }

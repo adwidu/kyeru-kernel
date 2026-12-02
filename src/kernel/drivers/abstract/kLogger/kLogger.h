@@ -8,6 +8,6 @@ void kLogger_put_string(char*);
 
 void kLog(char*, ...);
 void kLog_head();
-
+void kLog_exception(char*, ...);
 
 #endif

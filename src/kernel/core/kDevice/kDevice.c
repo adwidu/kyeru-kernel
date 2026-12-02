@@ -1,7 +1,11 @@
-#include <kernel/drivers/abstract/kDevice/kDevice.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
-#include <kernel/boot/drivers/vgaText/vgaText.h>
+
+#include <kernel/drivers/abstract/fs/devfs/devfs.h>
+#include <kernel/core/vfs/vfs.h>
+
+
 #include <kernel/core/mm/kHeap/kHeap.h>
+#include <kernel/core/kDevice/kDevice.h>
 
 typedef struct kDeviceList {
     kDevice_t* dev;
@@ -16,7 +20,7 @@ void kDevice_init(){
     return;
 }
 bool kDevice_register(kDevice_t* newKDevice) {
-    kLog("[KDEVICE] Adding device \"%s\" @ 0x%x", newKDevice->name, newKDevice);
+    kLog("[KDEVICE] Adding device \"%s\" @ 0x%x (/dev/%s)", newKDevice->name, newKDevice, newKDevice->fileName);
 
     kDeviceList_t* iter = &kDevices;
     while(iter->next) iter = iter->next;
@@ -24,8 +28,12 @@ bool kDevice_register(kDevice_t* newKDevice) {
     iter->next = kmalloc(sizeof(kDeviceList_t));
     iter->dev = newKDevice;
 
-    if(newKDevice->init != nullptr)
-        return newKDevice->init(newKDevice);
+    
+    if(newKDevice->init != nullptr) {
+        devfs_create_file(vfs_lookup(nullptr, "/dev"), (char*)newKDevice->fileName, (size_t)newKDevice, FILE_FLAGS_KERNEL_OWNED);
+        return newKDevice->init(newKDevice); 
+    
+    }
     return 0;
 }
 kDevice_t* kDevice_open_type(size_t type) {

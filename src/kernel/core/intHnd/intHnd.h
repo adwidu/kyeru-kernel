@@ -17,10 +17,11 @@ typedef struct interruptData {
     size_t eflags;
 }__attribute__((packed)) interruptData_t;
 
-typedef size_t (*isr_handle_call)(void*);
+typedef size_t(*isr_handle_call)(void*);
 void isr_hook_call(uint8_t, isr_handle_call);
 
 void isr_init_call_hook_array();
 size_t isr_hnd(interruptData_t*);
 void isr_except_hnd(interruptData_t*);
+void isr_except(size_t code, char* errorString);
 #endif

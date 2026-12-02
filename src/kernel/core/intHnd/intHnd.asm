@@ -1,6 +1,21 @@
 extern isr_hnd
 extern isr_except_hnd
+global except
 
+except:
+    push ebp
+    mov ebp, esp
+
+    pushfd                      ; EFLAGS
+    push cs                     ; CS
+    push dword .resume          ; EIP: where iretd will return to
+    push dword [ebp+8]          ; "error code" (first argument)
+    push dword 0x100            ; vector number
+    jmp except_hnd_internal
+
+.resume:                        ; iretd lands here, esp -> saved ebp
+    pop ebp
+    ret
 
 %macro _err_hnd 1
 global int_hnd_%1

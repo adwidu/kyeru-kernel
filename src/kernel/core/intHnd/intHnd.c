@@ -5,6 +5,7 @@
 #include <kernel/core/sched/sched.h>
 //#include <kernel/mem/mem.h>
 isr_handle_call hooks[256];
+extern void except(uint32_t, uint32_t);
 
 void isr_init_call_hook_array() 
 {
@@ -36,36 +37,37 @@ size_t isr_hnd(interruptData_t* data) {
     
     return ret_val;
 }
+void isr_except(size_t code, char* errorString) {
+    kLog_exception("----------SOFTWARE EXCEPTION----------");
+    kLog_exception("SOFTWARE EXCEPTION: %s\n", errorString);
+    kLog_exception("CALLED AT 0x%x",__builtin_return_address(1));
+
+    except(code, (uint32_t)__builtin_return_address(1));
+    return;
+}
 void isr_except_hnd(interruptData_t* data) {
+    kLog_exception("----------EXCEPTION----------");
+    kLog_exception("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x\n", data->err, data->int_no);
+    kLog_exception("REGISTERS:\nEAX:%x, EBX:%x, ECX:%x, EDX:%x\n", data->eax, data->ebx, data->ecx, data->edx);
+    kLog_exception("ESI:%x, EDI:%x, EBP:%x\n", data->esi, data->edi, data->ebp);
+    kLog_exception("ESP:%x, EIP:%x\n", data->esp_dummy, data->eip);
 
- 
-    kLog("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x\n", data->err, data->int_no);
-    kLog("REGISTERS:\nEAX:%x, EBX:%x, ECX:%x, EDX:%x\n", data->eax, data->ebx, data->ecx, data->edx);
-    kLog("ESI:%x, EDI:%x, EBP:%x\n", data->esi, data->edi, data->ebp);
-    kLog("ESP:%x, EIP:%x\n", data->esp_dummy, data->eip);
+    kLog_exception("EIP CONTENTS: %x, %x, %x, %x\n", ((uint32_t*)data->eip)[0], ((uint32_t*)data->eip)[1], ((uint32_t*)data->eip)[2], ((uint32_t*)data->eip)[3]);
 
-    kLog("EIP CONTENTS: %x, %x, %x, %x\n", ((uint32_t*)data->eip)[0], ((uint32_t*)data->eip)[1], ((uint32_t*)data->eip)[2], ((uint32_t*)data->eip)[3]);
+    uint32_t cr0;
+    uint32_t cr2;
 
+    __asm__ volatile("mov %%cr0, %0" : "=r"(cr0));
+    __asm__ volatile("mov %%cr2, %0" : "=r"(cr2));
 
-    __asm__ __volatile__ (
-        "mov %%cr0, %%eax\n"
-        "mov %%eax, %0\n"
-        : "=r" (data->eax)
-    );
-    kLog("CR0: %x, ", data->eax);
-
-
-    __asm__ __volatile__ (
-        "mov %%cr2, %%eax\n"
-        "mov %%eax, %0\n"
-        : "=r" (data->eax)
-    );
-    kLog("CR2: %x\n", data->eax);
-    char* taskName = sched_get_current_task_id_name();
-    int taskID = sched_get_current_task_id();
-    if(taskName == 0x00000000)
-        taskName = "[[UNKNOWN]]";
-    kLog("TASK: %s (%d) \n", taskName, taskID);
+    kLog_exception("CR0: %x\nCR2: %x\n", cr0, cr2);
+    if(sched_get_current_proc() != nullptr) {
+        char* taskName = sched_get_current_task_id_name();
+        int taskID = sched_get_current_task_id();
+        if(taskName == 0x00000000)
+            taskName = "[[UNKNOWN]]";
+        kLog_exception("TASK: %s (%d) \n", taskName, taskID);
+    }
     if(HANG_ON_EXCEPTION) {
         while(1);
     }
