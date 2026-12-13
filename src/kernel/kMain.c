@@ -22,7 +22,8 @@
 #include <kernel/drivers/abstract/tty/tty.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 
-#include <kernel/core/kDevice/kDevice.h>
+#include <kernel/core/deviceRecon/kDevice/kDevice.h>
+#include <kernel/core/deviceRecon/kBus/kBus.h>
 
 #include <kernel/drivers/direct/ps2/ps2.h>
 #include <kernel/drivers/direct/vgaText/vgaText.h>
@@ -53,9 +54,12 @@ void kMain(size_t memSize, void* bitmap, size_t basePhAddr) {
 
 
     b_sc_kprintf("--------STARTING INIT PHASE 2--------");
+    
+    
     kLogger_init();
-    kLogger_set_logger("KERNEL (INIT2)");
+    kLogger_set_logger("KERNEL (INIT3)");
     kLog("Started kLogger");
+    kBus_init();
 
 
     kLog("Starting VFS");
@@ -117,7 +121,6 @@ void kWorker_init() {
     kDevice_t* ps2KDevice = kmalloc(sizeof(kDevice_t));
     
     ps2KDevice->name = "PS/2 Controller";
-    ps2KDevice->fileName = "ps2ctr";
     ps2KDevice->type = KDEVICE_TYPE_HUB;
     ps2KDevice->init = &ps2_init;
     kDevice_register(ps2KDevice);
@@ -126,7 +129,6 @@ void kWorker_init() {
     kLog("Creating framebuffer console\n");
     kDevice_t* vgaFrameBuffer = kmalloc(sizeof(kDevice_t));
     vgaFrameBuffer->name = "Console Screen";
-    vgaFrameBuffer->fileName = "vgaConsole";
     vgaFrameBuffer->type = KDEVICE_TYPE_VGA;
     vgaFrameBuffer->init = &vga_init;
     vgaFrameBuffer->write = &vga_write;
@@ -137,7 +139,6 @@ void kWorker_init() {
     kLog("Creating tty\n");
     kDevice_t* tty = kmalloc(sizeof(kDevice_t));
     tty->name = "TTY";
-    tty->fileName = "tty0";
     tty->type = KDEVICE_TYPE_SOFTWARE;
     tty->init = &tty_init;
     kDevice_register(tty);
@@ -151,9 +152,7 @@ void kWorker_init() {
     
     sched_add_proc(echotest);
     sti();
-    while(1) {
-        halt_cpu();
-    }
+
 }
 void dummy_task() {
     interrupt(0x20);

@@ -9,7 +9,7 @@
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <kernel/drivers/direct/vgaText/vgaText.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
-#include <kernel/core/kDevice/kDevice.h>
+#include <kernel/core/deviceRecon/kDevice/kDevice.h>
 #include <kernel/cpuio.h>
 
 bool vga_init(void* device) {

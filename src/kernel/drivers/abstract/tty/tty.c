@@ -5,7 +5,7 @@
 #include <kernel/core/mm/kHeap/kHeap.h>
 
 #include <kernel/core/sched/process/process.h>
-#include <kernel/core/kDevice/kDevice.h>
+#include <kernel/core/deviceRecon/kDevice/kDevice.h>
 #include <kernel/core/file/file.h>
 
 static const fileOps_t ttyFileOps = { 

@@ -17,6 +17,15 @@ uint16_t inw(uint16_t port) {
 void outw(uint16_t port, uint16_t data) {
     __asm__ ("out %%ax, %%dx" : :"a" (data), "d" (port));
 }
+
+uint32_t ind(uint16_t port) {
+    uint32_t result;
+    __asm__ ("in %%dx, %%eax" : "=a" (result) : "d" (port));
+    return result;
+}
+void outd(uint16_t port, uint32_t data) {
+    __asm__ ("out %%eax, %%dx" : :"a" (data), "d" (port));
+}
 void io_wait() {
     outb(0x80, 0);  
 }

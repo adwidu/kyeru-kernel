@@ -29,9 +29,9 @@ void test_task_1() {
     printf("BUFFER AT 0x%x\n", fileBuf);
     
     while(1) {    
-        memset(fileBuf, 0x0, 3);
-        vfs_read_file(ps2kbd, &fileBuf, 3);
-        if(fileBuf[0] != 0x00)
+        memset(fileBuf, 0x0, 4);
+        vfs_read_file(ps2kbd, &fileBuf, 4);
+        if(((uint32_t*)fileBuf)[0] != 0x00)
             printf("KEY!: 0x%x\n", ((uint32_t*)fileBuf)[0]);
     }
     

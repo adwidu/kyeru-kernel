@@ -3,6 +3,7 @@
 #include <kernel/drivers/direct/vgaText/vgaText.h>
 #include <kernel/core/intHnd/intHnd.h>
 #include <kernel/core/sched/sched.h>
+#include <kernel/core/sched/process/process.h>
 //#include <kernel/mem/mem.h>
 isr_handle_call hooks[256];
 extern void except(uint32_t, uint32_t);
@@ -45,7 +46,7 @@ void isr_except(size_t code, char* errorString) {
     except(code, (uint32_t)__builtin_return_address(1));
     return;
 }
-void isr_except_hnd(interruptData_t* data) {
+size_t isr_except_hnd(interruptData_t* data) {
     kLog_exception("----------EXCEPTION----------");
     kLog_exception("KERNEL EXCEPTION OCCURED: CODE %x\nINT %x\n", data->err, data->int_no);
     kLog_exception("REGISTERS:\nEAX:%x, EBX:%x, ECX:%x, EDX:%x\n", data->eax, data->ebx, data->ecx, data->edx);
@@ -67,8 +68,16 @@ void isr_except_hnd(interruptData_t* data) {
         if(taskName == 0x00000000)
             taskName = "[[UNKNOWN]]";
         kLog_exception("TASK: %s (%d) \n", taskName, taskID);
-    }
-    if(HANG_ON_EXCEPTION) {
-        while(1);
+
+        ((processTask_t*)(((process_t*)sched_get_current_proc())->task))->state = TASK_DEAD;
+        kLog_exception("[ERROR HANDLER] TASK: %s (%d) WAS KILLED BY THE KERNEL\n", taskName, taskID);
+        sched_dump();
+        interrupt(0x20);
+        return 0x00;
+
+    } else {
+        if(HANG_ON_EXCEPTION) {
+            while(1);
+        }
     }
 }

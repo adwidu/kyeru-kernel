@@ -3,7 +3,7 @@
 #include <kernel/core/vfs/vfs.h>
 #include <kernel/core/file/file.h>
 
-#include <kernel/core/kDevice/kDevice.h>
+#include <kernel/core/deviceRecon/kDevice/kDevice.h>
 #include <kernel/core/mm/kHeap/kHeap.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 #include <lib/string.h>

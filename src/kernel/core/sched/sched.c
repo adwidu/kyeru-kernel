@@ -84,7 +84,8 @@ size_t sched_hook(void* irqDat) {
 }
 
 void sched_no_tasks_left_error() {
-    kLog("No tasks or all idle, halting system");
+    kLog("[SCHEDULER] No tasks or all idle, halting system");
+    sched_dump();
     cli();
     halt_cpu();
 }

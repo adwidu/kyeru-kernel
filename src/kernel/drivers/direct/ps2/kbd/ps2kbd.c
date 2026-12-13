@@ -9,7 +9,7 @@
 #include <kernel/drivers/direct/ps2/kbd/ps2kbd.h>
 #include <kernel/drivers/direct/ps2/ps2.h>
 
-#include <kernel/core/kDevice/kDevice.h>
+#include <kernel/core/deviceRecon/kDevice/kDevice.h>
 #include <kernel/drivers/abstract/kLogger/kLogger.h>
 
 
@@ -18,15 +18,17 @@
 #define PS2_ACK 0xFA
 #define PS2_SGET_CURRENT_SCANCODE 0xF0
 
+#define PS2_STATUS_OUTPUT_FULL (1 << 0)
+#define PS2_DAT 0x60
+#define PS2_CMD 0x64
 typedef struct ps2kbdInfo { 
     uint8_t scancodeSet;
 
 } ps2kbdInfo_t;
 
+ps2kbdInfo_t* kbdInfo; 
 
-
-uint8_t keyBuf[256];
-uint8_t keyBufIndex = 0x00, keyBufTop = 0x00;
+uint8_t keyBuf[8];
 
 bool ps2kbd_init(void* device) {
 
@@ -40,7 +42,7 @@ bool ps2kbd_init(void* device) {
     kLog("[PS/2] Keyboard Reset success");
 
 
-    ps2kbdInfo_t* devInfo = kmalloc(sizeof(ps2kbdInfo_t));
+    kbdInfo = kmalloc(sizeof(ps2kbdInfo_t));
 
     getScancode:
         ps2_dat_write(PS2_SGET_CURRENT_SCANCODE);
@@ -64,29 +66,30 @@ bool ps2kbd_init(void* device) {
             goto getScancode;
         response = ps2_dat_read();
 
-    devInfo->scancodeSet = response;
+    kbdInfo->scancodeSet = response;
 
-    kLog("[PS/2] Keyboard scancode: 0x%x", devInfo->scancodeSet);
+    kLog("[PS/2] Keyboard scancode: 0x%x", kbdInfo->scancodeSet);
 
-    ((kDevice_t*)device)->private = devInfo;
+    ((kDevice_t*)device)->private = kbdInfo;
 
+    while (inb(PS2_CMD) & PS2_STATUS_OUTPUT_FULL) {
+        inb(PS2_DAT);
+    }
+    
     isr_hook_call(0x21, &ps2kbd_hook);
     return 1;
 }
 size_t ps2kbd_read(void* device, void* b, size_t s) {
-    kLog("[PS2 HOOK] Hey! Readingg!!");
  
     uint8_t* buf = b;
-    uint8_t size = keyBufIndex - keyBufTop;
     uint8_t* out = buf;
     uint8_t i = 0;
-    for (; i < size && i < s; i++) {
-        out[i] = keyBuf[keyBufTop + i];
+    for (; i < 8 && i < s; i++) {
+        out[i] = keyBuf[i];
     }
 
-    keyBufTop = keyBufIndex;
 
-    return size;
+    return s;
 }
 
 int ps2kbd_write(void*, size_t s, uint8_t* buf) {
@@ -95,15 +98,38 @@ int ps2kbd_write(void*, size_t s, uint8_t* buf) {
 
 }
 
-#define PS2_STATUS_OUTPUT_FULL (1 << 0)
-#define PS2_DAT 0x60
-#define PS2_CMD 0x64
 size_t ps2kbd_hook(void* irqDat) {
+    uint8_t i = 0;
     while (inb(PS2_CMD) & PS2_STATUS_OUTPUT_FULL) {
-
-        keyBuf[keyBufTop++] = inb(PS2_DAT);
         
+        keyBuf[i++] = inb(PS2_DAT);
     }
-
+    ps2kbd_scancode_to_keycode();
+    
     return 0;
+}
+void* ps2kbd_scancode_to_keycode() {
+    /*kLog("[PS2] Scancode -> Keycode : set %i ", kbdInfo->scancodeSet);
+    a* keyCode = kmalloc(sizeof(kbd))
+    switch(kbdInfo->scancodeSet) {
+
+        case 1:
+
+        break;
+
+        case 2: 
+            
+            for(int i = 0; i < 8; i++) {
+                switch(keyBuf[0]) {
+                    case 0xF0:
+                        break;
+                }
+            }
+        break;
+
+        case 3:
+        
+        break;
+
+    }*/
 }

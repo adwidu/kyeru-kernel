@@ -5,7 +5,7 @@
 
 
 #include <kernel/core/mm/kHeap/kHeap.h>
-#include <kernel/core/kDevice/kDevice.h>
+#include <kernel/core/deviceRecon/kDevice/kDevice.h>
 
 typedef struct kDeviceList {
     kDevice_t* dev;
@@ -20,7 +20,6 @@ void kDevice_init(){
     return;
 }
 bool kDevice_register(kDevice_t* newKDevice) {
-    kLog("[KDEVICE] Adding device \"%s\" @ 0x%x (/dev/%s)", newKDevice->name, newKDevice, newKDevice->fileName);
 
     kDeviceList_t* iter = &kDevices;
     while(iter->next) iter = iter->next;
@@ -30,7 +29,6 @@ bool kDevice_register(kDevice_t* newKDevice) {
 
     
     if(newKDevice->init != nullptr) {
-        devfs_create_file(vfs_lookup(nullptr, "/dev"), (char*)newKDevice->fileName, (size_t)newKDevice, FILE_FLAGS_KERNEL_OWNED);
         return newKDevice->init(newKDevice); 
     
     }

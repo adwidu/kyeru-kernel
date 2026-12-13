@@ -1,7 +1,7 @@
 #!/bin/bash
 
-OSNAME="adwiduOS"
-OSVERSION="0.0.0a-PS2KBD"
+OSNAME="Kyeru"
+OSVERSION="0.0.0a-KBUS+PCIEnumLog+rename"
 
 DefaultTargets=(compile)
 
