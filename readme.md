@@ -155,5 +155,13 @@ include relevant build or boot-testing details.
 
 ## License
 
-No license has been selected yet. A license and the required notices will be
-added once the project's licensing is finalized.
+This project is licensed under the GNU General Public License, version 2 only
+(GPL-2.0-only). The full license text is available in [LICENSE](./LICENSE).
+
+Project source, build, and linker files carrying an SPDX license identifier
+are intended to be licensed GPL-2.0-only. Third-party components, embedded
+files, binaries, and other repository content may have separate licenses;
+refer to the applicable notices or provenance for those components.
+
+Unless otherwise stated in a file or accompanying notice, contribution
+copyright and licensing terms must be compatible with GPL-2.0-only.
